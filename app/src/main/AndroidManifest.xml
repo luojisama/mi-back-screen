@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!--
-        The only permissions this app requests. None gives access to your data, and there is
-        NO internet permission. (Shizuku access is separate and is approved by you inside the
-        Shizuku app.)
-    -->
+    <!-- City search and current conditions for the optional dot-matrix clock. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- A small service keeps the wallpaper on the back screen while the app is closed. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />

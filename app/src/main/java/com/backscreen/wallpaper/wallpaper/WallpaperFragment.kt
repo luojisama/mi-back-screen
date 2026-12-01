@@ -12,9 +12,11 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.text.InputFilter
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.PickVisualMediaRequest
@@ -93,6 +95,9 @@ class WallpaperFragment : Fragment(R.layout.fragment_wallpaper), Refreshable {
     private lateinit var clockSwitch: MaterialSwitch
     private lateinit var clockOptions: View
     private lateinit var clockStyles: ChipGroup
+    private lateinit var dotClockOptions: View
+    private lateinit var weatherCity: Button
+    private lateinit var clockColorRow: View
     private lateinit var alignX: MaterialButtonToggleGroup
     private lateinit var alignY: MaterialButtonToggleGroup
     private lateinit var clockColorValue: TextView
@@ -604,6 +609,10 @@ class WallpaperFragment : Fragment(R.layout.fragment_wallpaper), Refreshable {
     }
 
     private fun setUpClock(view: View) {
+        dotClockOptions = view.findViewById(R.id.dotClockOptions)
+        weatherCity = view.findViewById(R.id.weatherCity)
+        clockColorRow = view.findViewById(R.id.clockColorRow)
+        weatherCity.setOnClickListener { chooseWeatherCity() }
         SwitchRow.bind(view.findViewById(R.id.clockRow), clockSwitch)
         clockSwitch.isChecked = WallpaperSettings.showClock(ctx)
         clockSwitch.setOnCheckedChangeListener { _, checked ->
@@ -614,6 +623,17 @@ class WallpaperFragment : Fragment(R.layout.fragment_wallpaper), Refreshable {
             WallpaperSettings.setClockStyle(ctx, style)
             clockChanged()
         }
+        val settings = WallpaperSettings.clockSettings(ctx)
+        view.findViewById<ChipGroup>(R.id.dotThemeChoices)
+            .addChoiceChips(DotTheme.entries, settings.dotTheme, { getString(it.label) }) { theme ->
+                WallpaperSettings.setDotTheme(ctx, theme)
+                clockChanged()
+            }
+        view.findViewById<ChipGroup>(R.id.dotTimeChoices)
+            .addChoiceChips(DotTimeFormat.entries, settings.dotTimeFormat, { getString(it.label) }) { format ->
+                WallpaperSettings.setDotTimeFormat(ctx, format)
+                clockChanged()
+            }
 
         // Position: buttons for the edges and middle, or drag it in the preview.
         val xs = mapOf(R.id.alignLeft to 0f, R.id.alignCentre to 0.5f, R.id.alignRight to 1f)
@@ -637,7 +657,7 @@ class WallpaperFragment : Fragment(R.layout.fragment_wallpaper), Refreshable {
         clock.backdrop = preview
         preview.onPanned = clock::backdropMoved
         clock.onColorsChanged = { showClockColors() }
-        view.findViewById<View>(R.id.clockColorRow).setOnClickListener {
+        clockColorRow.setOnClickListener {
             ColorPicker.show(
                 ctx, R.string.clock_colour, R.string.colour_auto_text, clock.settings.color, clock.autoTextColor
             ) { color ->
@@ -664,6 +684,61 @@ class WallpaperFragment : Fragment(R.layout.fragment_wallpaper), Refreshable {
         showClock()
     }
 
+    private fun chooseWeatherCity() {
+        val currentView = view ?: return
+        val editing = EditText(ctx).apply {
+            setSingleLine()
+            setHint(R.string.weather_city_hint)
+            filters = arrayOf(InputFilter.LengthFilter(80))
+        }
+        val padding = (24 * resources.displayMetrics.density).roundToInt()
+        val input = LinearLayout(ctx).apply {
+            setPadding(padding, 0, padding, 0)
+            addView(editing, LinearLayout.LayoutParams(-1, -2))
+        }
+        val dialog = MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.weather_city)
+            .setMessage(R.string.weather_attribution)
+            .setView(input)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.weather_search, null)
+        if (DotWeather.city(ctx) != null) dialog.setNeutralButton(R.string.weather_remove) { _, _ ->
+            DotWeather.setCity(ctx, null)
+            clockChanged()
+        }
+        val search = dialog.show()
+        val submit = search.getButton(android.app.AlertDialog.BUTTON_POSITIVE)
+        submit.setOnClickListener {
+            val query = editing.text.toString().trim()
+            if (query.length < 2) {
+                editing.error = getString(R.string.weather_city_hint)
+                return@setOnClickListener
+            }
+            editing.error = null
+            submit.isEnabled = false
+            submit.setText(R.string.weather_loading)
+            DotWeather.search(query, resources.configuration.locales[0].language) { result ->
+                if (view !== currentView || !search.isShowing) return@search
+                submit.isEnabled = true
+                submit.setText(R.string.weather_search)
+                val cities = result.getOrNull()
+                if (cities.isNullOrEmpty()) {
+                    editing.error = getString(if (cities == null) R.string.weather_search_failed else R.string.weather_city_empty)
+                    return@search
+                }
+                MaterialAlertDialogBuilder(ctx)
+                    .setTitle(R.string.weather_city)
+                    .setItems(cities.map { it.label }.toTypedArray()) { _, index ->
+                        DotWeather.setCity(ctx, cities[index])
+                        clockChanged()
+                        search.dismiss()
+                    }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
+            }
+        }
+    }
+
     /** A clock setting changed: show it here and on the back screen. */
     private fun clockChanged() {
         showClock()
@@ -677,6 +752,11 @@ class WallpaperFragment : Fragment(R.layout.fragment_wallpaper), Refreshable {
         clock.visibility = if (show) View.VISIBLE else View.GONE
         clockOptions.visibility = if (show) View.VISIBLE else View.GONE
         clock.settings = settings
+        val dot = settings.style == ClockStyle.DOT
+        dotClockOptions.visibility = if (dot) View.VISIBLE else View.GONE
+        clockColorRow.visibility = if (dot) View.GONE else View.VISIBLE
+        weatherCity.text = DotWeather.city(ctx)?.let { getString(R.string.weather_city_selected, it.label) }
+            ?: getString(R.string.weather_city)
         showEmptyState()
 
         syncingClock = true

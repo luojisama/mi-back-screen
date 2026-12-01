@@ -15,6 +15,8 @@ object WallpaperSettings : FeatureSettings("backscreen") {
     private const val KEY_AVOID_CAMERA = "avoid_camera"
     private const val KEY_CLOCK = "clock"
     private const val KEY_CLOCK_STYLE = "clock_style"
+    private const val KEY_DOT_THEME = "dot_theme"
+    private const val KEY_DOT_TIME_FORMAT = "dot_time_format"
     private const val KEY_CLOCK_X = "clock_x"
     private const val KEY_CLOCK_Y = "clock_y"
     private const val KEY_CLOCK_COLOR = "clock_color"
@@ -101,23 +103,35 @@ object WallpaperSettings : FeatureSettings("backscreen") {
         prefs(context).edit().putString(KEY_CLOCK_STYLE, style.name).apply()
     }
 
+    fun setDotTheme(context: Context, theme: DotTheme) {
+        prefs(context).edit().putString(KEY_DOT_THEME, theme.name).apply()
+    }
+
+    fun setDotTimeFormat(context: Context, format: DotTimeFormat) {
+        prefs(context).edit().putString(KEY_DOT_TIME_FORMAT, format.name).apply()
+    }
+
     /** Everything about how the clock looks and where it sits. */
     fun clockSettings(context: Context): ClockSettings {
         val p = prefs(context)
         val style = clockStyle(context)
+        val suffix = if (style == ClockStyle.DOT) "_dot" else ""
         return ClockSettings(
             style = style,
             // Until it's been moved, each style has its own place.
-            x = p.getFloat(KEY_CLOCK_X, style.x),
-            y = p.getFloat(KEY_CLOCK_Y, style.y),
+            x = p.getFloat(KEY_CLOCK_X + suffix, style.x),
+            y = p.getFloat(KEY_CLOCK_Y + suffix, style.y),
             color = if (p.contains(KEY_CLOCK_COLOR)) p.getInt(KEY_CLOCK_COLOR, 0) else null,
             bgColor = if (p.contains(KEY_CLOCK_BG_COLOR)) p.getInt(KEY_CLOCK_BG_COLOR, 0) else null,
             bgOpacity = p.getInt(KEY_CLOCK_BG_OPACITY, 0),
+            dotTheme = DotTheme.entries.firstOrNull { it.name == p.getString(KEY_DOT_THEME, null) } ?: DotTheme.AUTO,
+            dotTimeFormat = DotTimeFormat.entries.firstOrNull { it.name == p.getString(KEY_DOT_TIME_FORMAT, null) } ?: DotTimeFormat.SYSTEM,
         )
     }
 
     fun setClockPosition(context: Context, x: Float, y: Float) {
-        prefs(context).edit().putFloat(KEY_CLOCK_X, x).putFloat(KEY_CLOCK_Y, y).apply()
+        val suffix = if (clockStyle(context) == ClockStyle.DOT) "_dot" else ""
+        prefs(context).edit().putFloat(KEY_CLOCK_X + suffix, x).putFloat(KEY_CLOCK_Y + suffix, y).apply()
     }
 
     /** The clock's text colour; null picks one that stands out from the image. */

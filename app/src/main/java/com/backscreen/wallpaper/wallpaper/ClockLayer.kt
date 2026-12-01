@@ -26,6 +26,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import com.backscreen.wallpaper.R
+import com.backscreen.wallpaper.battery.ChargingStatus
 import com.backscreen.wallpaper.core.BackScreen
 import java.util.Calendar
 import java.util.Locale
@@ -41,6 +42,7 @@ enum class ClockStyle(val label: Int, val x: Float, val y: Float) {
     STACKED(R.string.clock_stacked, 1f, 0.5f),
     DIGITAL(R.string.clock_digital, 1f, 1f),
     SERIF(R.string.clock_serif, 0.5f, 0f),
+    DOT(R.string.clock_dot, 0f, 0.5f),
 }
 
 /**
@@ -54,6 +56,8 @@ data class ClockSettings(
     val color: Int? = null,
     val bgColor: Int? = null,
     val bgOpacity: Int = 0,
+    val dotTheme: DotTheme = DotTheme.AUTO,
+    val dotTimeFormat: DotTimeFormat = DotTimeFormat.SYSTEM,
 )
 
 /**
@@ -86,7 +90,12 @@ class ClockLayer @JvmOverloads constructor(
         set(value) {
             val old = field
             field = value
-            if (value.style != old.style) build() else applyLook()
+            if (value.style != old.style) {
+                build()
+            } else {
+                applyLook()
+                if (value.dotTimeFormat != old.dotTimeFormat) updateTime()
+            }
             requestLayout()
         }
 
@@ -112,7 +121,12 @@ class ClockLayer @JvmOverloads constructor(
 
     /** The colours Auto gives right now, and the colours in use. */
     val autoTextColor get() = if (lightText) shadeLight else shadeDark
-    val textColor get() = settings.color ?: autoTextColor
+    val textColor: Int
+        get() {
+            if (settings.style != ClockStyle.DOT) return settings.color ?: autoTextColor
+            val base = autoTextColor
+            return ColorUtils.blendARGB(base, settings.dotTheme.accent(base), 0.28f)
+        }
     val autoBgColor get() = if (isLight(textColor)) shadeDark else shadeLight
     val bgColor get() = settings.bgColor ?: autoBgColor
 
@@ -122,6 +136,9 @@ class ClockLayer @JvmOverloads constructor(
     private class Field(val view: TextView, val size: Float, val format12: String, val format24: String)
 
     private val fields = mutableListOf<Field>()
+    private var dotFace: DotClockFace? = null
+    private var dotDatePattern = ""
+    private val weatherChanged: () -> Unit = { if (isShown) updateTime() }
 
     // The date formats depend on the language, so they're rebuilt when it changes.
     private var builtFor: Locale? = null
@@ -159,6 +176,7 @@ class ClockLayer @JvmOverloads constructor(
     private fun build() {
         box.removeAllViews()
         fields.clear()
+        dotFace = null
         builtFor = Locale.getDefault()
         when (settings.style) {
             ClockStyle.CLASSIC -> {
@@ -181,6 +199,10 @@ class ClockLayer @JvmOverloads constructor(
             ClockStyle.SERIF -> {
                 addDate("EEEEdMMMM", 0.05f, "serif") { isAllCaps = true; letterSpacing = 0.2f }
                 addTime(0.28f, "serif")
+            }
+            ClockStyle.DOT -> {
+                dotDatePattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), "MMMdEEE")
+                dotFace = DotClockFace(context).also { box.addView(it, LinearLayout.LayoutParams(0, 0)) }
             }
         }
         applyLook()
@@ -214,6 +236,29 @@ class ClockLayer @JvmOverloads constructor(
         if (Locale.getDefault() != builtFor) return build()
         val now = Calendar.getInstance()
         val is24 = DateFormat.is24HourFormat(context)
+        dotFace?.let { face ->
+            val city = DotWeather.city(context)
+            val weather = city?.let {
+                DotWeather.reading(context, it, refresh = isAttachedToWindow && isShown && windowVisibility == VISIBLE)
+            }
+            val conditions = when {
+                city == null -> context.getString(R.string.weather_no_city)
+                weather != null -> context.getString(R.string.weather_reading, context.getString(weather.kind.label), weather.celsius)
+                DotWeather.isLoading(city) -> context.getString(R.string.weather_loading)
+                else -> context.getString(R.string.weather_unavailable)
+            }
+            val battery = ChargingStatus.read(context)?.level?.let { context.getString(R.string.percent, it) } ?: "—"
+            val dot24 = when (settings.dotTimeFormat) {
+                DotTimeFormat.SYSTEM -> is24
+                DotTimeFormat.TWELVE -> false
+                DotTimeFormat.TWENTY_FOUR -> true
+            }
+            val time = DateFormat.format(if (dot24) "HH:mm" else "h:mm", now).toString()
+            val period = if (dot24) "" else DateFormat.format("a", now).toString()
+            val date = DateFormat.format(dotDatePattern, now).toString()
+            if (face.show(time, date, conditions, weather?.kind, battery, period)) onTextChanged?.invoke()
+            return
+        }
         var changed = false
         for (field in fields) {
             val text = DateFormat.format(if (is24) field.format24 else field.format12, now).toString()
@@ -233,11 +278,13 @@ class ClockLayer @JvmOverloads constructor(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         ClockTicker.add(context, this)
+        DotWeather.addListener(weatherChanged)
         updateTime()
     }
 
     override fun onDetachedFromWindow() {
         ClockTicker.remove(this)
+        DotWeather.removeListener(weatherChanged)
         stopFade()
         super.onDetachedFromWindow()
     }
@@ -268,13 +315,26 @@ class ClockLayer @JvmOverloads constructor(
             settings.x > 2 / 3f -> Gravity.END
             else -> Gravity.CENTER_HORIZONTAL
         }
+        val face = dotFace
         if (bgAlpha() > 0) {
-            val pad = (0.035f * h).toInt()
-            box.setPadding(pad * 2, pad, pad * 2, pad)
+            val pad = ((if (face != null) 0.015f else 0.035f) * h).toInt()
+            val side = if (face != null) pad else pad * 2
+            box.setPadding(side, pad, side, pad)
             box.background = GradientDrawable().apply { cornerRadius = 0.05f * h }
         } else {
             box.setPadding(0, 0, 0, 0)
             box.background = null
+        }
+        if (face != null) {
+            val padding = box.paddingLeft + box.paddingRight
+            val width = (min((0.465f * h).roundToInt(), area().width()) - padding).coerceAtLeast(0)
+            val height = (width * DotClockFace.HEIGHT / DotClockFace.WIDTH).roundToInt()
+            val params = face.layoutParams
+            if (params.width != width || params.height != height) {
+                params.width = width
+                params.height = height
+                face.layoutParams = params
+            }
         }
         applyColors()
     }
@@ -311,6 +371,7 @@ class ClockLayer @JvmOverloads constructor(
     private fun applyColors() {
         val h = height
         val look = shownLook()
+        dotFace?.tint(look.text, settings.dotTheme.accent(look.text))
         for (field in fields) {
             field.view.setTextColor(look.text)
             field.view.setShadowLayer(max(0.02f * h, 0.01f), 0f, 0.005f * h, look.shadow)
@@ -399,7 +460,7 @@ class ClockLayer @JvmOverloads constructor(
     fun backdropMoved() {
         if (!isShown || dragging) return
         // Both colours chosen, so there's nothing automatic to keep up with.
-        if (settings.color != null && (settings.bgColor != null || settings.bgOpacity == 0)) return
+        if (dotFace == null && settings.color != null && (settings.bgColor != null || settings.bgOpacity == 0)) return
         sampleBackdrop(moving = true)
     }
 

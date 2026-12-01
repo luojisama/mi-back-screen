@@ -37,7 +37,7 @@ The app has five tabs, each with its own switch.
 **Wallpaper**
 - Images and looping GIFs from the photo picker, or a gallery (several images or a folder) that changes every 1 minute to 1 day, in order or shuffled. **Add images** adds to the ones you've picked; switching between them and a folder asks first.
 - Fill, Fit, Stretch or actual size. With **Panning** on, images that don't fit the screen's shape glide slowly across it while the back screen is lit, and **Skip short pans** keeps nearly-fitting ones still.
-- An optional clock in five styles: drag it anywhere, pick any colour (or Auto to stand out from the image) and an optional background. It stays on time on the dimmed back screen.
+- An optional clock in six styles: drag it anywhere, choose a colour and an optional background. The Dot matrix style pairs a choice of palettes and 12/24-hour time with a date, pixel weather icon and battery level. It fits beside the camera, with room for a GIF to the right, and stays on time on the dimmed back screen.
 - **Back screen display:** choose how long it stays lit (5 s to 5 min), keep it fully lit while unlocked, and light it again when you pick the phone up.
 - A Quick Settings tile, a home-screen widget, and schedules (e.g. off overnight). It puts itself back after anything closes it, and after a restart once Shizuku is running.
 
@@ -49,7 +49,7 @@ The app has five tabs, each with its own switch.
 
 **Camera** — swipe left on the wallpaper and Xiaomi Camera opens on the back screen in its own back-screen mode, locked or unlocked. Cover the camera, use Xiaomi's back strip or tap the notification to close it.
 
-No internet permission, no storage permission.
+There is no storage permission. Optional weather uses Internet access for [Open-Meteo](https://open-meteo.com/en/docs).
 
 ## Requirements
 
@@ -91,7 +91,9 @@ Measured on a 17 Pro Max over an hour, locked, with the clock on the dimmed back
 
 ## Privacy
 
-Only the images or folder you pick are shared with the app, and chosen images are copied into its private storage (**Remove images** deletes them). Notifications are read only with Notification access and only while that tab is on; their text is shown on the back screen, kept in memory only while it's in your shade, and never stored or sent. Quick Switch reads only the names of apps with a launcher icon. There's no camera permission: Xiaomi Camera takes and saves the photos. Nothing leaves the phone, and the app's data is left out of backups and transfers to a new phone.
+Only the images or folder you pick are shared with the app, and chosen images are copied into its private storage (**Remove images** deletes them). Notifications are read only with Notification access and only while that tab is on. Their text is shown on the back screen, kept in memory only while it's in your shade, and never stored or sent. Quick Switch reads only the names of apps with a launcher icon. There's no camera permission: Xiaomi Camera takes and saves the photos. The app's data is left out of backups and transfers to a new phone.
+
+In Dot matrix, **Weather city** sends your search term and the coordinates of the city you choose to [Open-Meteo](https://open-meteo.com/en/docs). Weather refreshes about every 30 minutes while the clock is shown and can be disabled from that same menu. This feature uses no GPS permission.
 
 ## Building
 
