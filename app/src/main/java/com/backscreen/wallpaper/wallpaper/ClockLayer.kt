@@ -42,7 +42,7 @@ enum class ClockStyle(val label: Int, val x: Float, val y: Float) {
     STACKED(R.string.clock_stacked, 1f, 0.5f),
     DIGITAL(R.string.clock_digital, 1f, 1f),
     SERIF(R.string.clock_serif, 0.5f, 0f),
-    DOT(R.string.clock_dot, 0f, 0.5f),
+    DOT(R.string.clock_dot, 0f, 0.42f),
 }
 
 /**
@@ -166,6 +166,8 @@ class ClockLayer @JvmOverloads constructor(
         pathEffect = DashPathEffect(floatArrayOf(12f, 8f), 0f)
     }
     private val scratch = RectF()
+    private val dotDecor = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
+    private var backgroundDots = FloatArray(0)
 
     init {
         addView(box, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
@@ -201,7 +203,8 @@ class ClockLayer @JvmOverloads constructor(
                 addTime(0.28f, "serif")
             }
             ClockStyle.DOT -> {
-                dotDatePattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), "MMMdEEE")
+                dotDatePattern = if (builtFor?.language == "zh") "M月d日 EEE"
+                    else DateFormat.getBestDateTimePattern(Locale.getDefault(), "MMMdEEE")
                 dotFace = DotClockFace(context).also { box.addView(it, LinearLayout.LayoutParams(0, 0)) }
             }
         }
@@ -237,15 +240,24 @@ class ClockLayer @JvmOverloads constructor(
         val now = Calendar.getInstance()
         val is24 = DateFormat.is24HourFormat(context)
         dotFace?.let { face ->
+            val showing = isAttachedToWindow && isShown && windowVisibility == VISIBLE
+            if (showing && hasWindowFocus()) DotWeather.locate(context)
             val city = DotWeather.city(context)
             val weather = city?.let {
-                DotWeather.reading(context, it, refresh = isAttachedToWindow && isShown && windowVisibility == VISIBLE)
+                DotWeather.reading(context, it, refresh = showing)
             }
             val conditions = when {
-                city == null -> context.getString(R.string.weather_no_city)
-                weather != null -> context.getString(R.string.weather_reading, context.getString(weather.kind.label), weather.celsius)
+                city == null -> context.getString(DotWeather.locationMessage(context))
+                weather != null -> context.getString(R.string.weather_reading, weather.celsius, context.getString(weather.kind.label))
                 DotWeather.isLoading(city) -> context.getString(R.string.weather_loading)
                 else -> context.getString(R.string.weather_unavailable)
+            }
+            val location = if (city == null && !DotWeather.isEnabled(context)) {
+                context.getString(R.string.weather_in_app)
+            } else if (city == null) {
+                ""
+            } else {
+                city.label.ifBlank { context.getString(R.string.weather_current_location) }
             }
             val battery = ChargingStatus.read(context)?.level?.let { context.getString(R.string.percent, it) } ?: "—"
             val dot24 = when (settings.dotTimeFormat) {
@@ -256,7 +268,7 @@ class ClockLayer @JvmOverloads constructor(
             val time = DateFormat.format(if (dot24) "HH:mm" else "h:mm", now).toString()
             val period = if (dot24) "" else DateFormat.format("a", now).toString()
             val date = DateFormat.format(dotDatePattern, now).toString()
-            if (face.show(time, date, conditions, weather?.kind, battery, period)) onTextChanged?.invoke()
+            if (face.show(time, date, conditions, weather?.kind, battery, period, location)) onTextChanged?.invoke()
             return
         }
         var changed = false
@@ -300,6 +312,12 @@ class ClockLayer @JvmOverloads constructor(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
+        val pitch = (h * 0.02f).roundToInt().coerceAtLeast(3)
+        val columns = w / pitch
+        backgroundDots = FloatArray(columns * (h / pitch) * 2) { index ->
+            val dot = index / 2
+            (if (index % 2 == 0) dot % columns else dot / columns) * pitch + pitch * 0.5f
+        }
         // Changing sizes during layout needs another pass, so do it just after.
         post { applyLook() }
     }
@@ -327,7 +345,7 @@ class ClockLayer @JvmOverloads constructor(
         }
         if (face != null) {
             val padding = box.paddingLeft + box.paddingRight
-            val width = (min((0.465f * h).roundToInt(), area().width()) - padding).coerceAtLeast(0)
+            val width = (min((0.513f * h).roundToInt(), area().width()) - padding).coerceAtLeast(0)
             val height = (width * DotClockFace.HEIGHT / DotClockFace.WIDTH).roundToInt()
             val params = face.layoutParams
             if (params.width != width || params.height != height) {
@@ -372,6 +390,7 @@ class ClockLayer @JvmOverloads constructor(
         val h = height
         val look = shownLook()
         dotFace?.tint(look.text, settings.dotTheme.accent(look.text))
+        if (dotFace != null) invalidate()
         for (field in fields) {
             field.view.setTextColor(look.text)
             field.view.setShadowLayer(max(0.02f * h, 0.01f), 0f, 0.005f * h, look.shadow)
@@ -421,7 +440,7 @@ class ClockLayer @JvmOverloads constructor(
 
     /** The space the clock can move in: inside the padding, less a margin. */
     private fun area(): Rect {
-        val margin = (MARGIN * height).toInt()
+        val margin = ((if (dotFace != null) 0.03f else MARGIN) * height).toInt()
         return Rect(
             paddingLeft + margin, paddingTop + margin,
             max(paddingLeft + margin, width - paddingRight - margin),
@@ -600,6 +619,31 @@ class ClockLayer @JvmOverloads constructor(
     }
 
     private fun Float.isSnapPoint() = this in SNAP_POINTS
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        if (dotFace == null || height == 0) return
+        val accent = settings.dotTheme.accent(shownLook().text)
+        dotDecor.color = ColorUtils.setAlphaComponent(accent, 38)
+        dotDecor.strokeWidth = height * 0.0027f
+        canvas.drawPoints(backgroundDots, dotDecor)
+
+        val left = width * 0.632f
+        val right = width * 0.966f
+        val top = height * 0.086f
+        val bottom = height * 0.79f
+        val arm = height * 0.034f
+        dotDecor.color = ColorUtils.setAlphaComponent(accent, 155)
+        dotDecor.strokeWidth = height * 0.0028f
+        canvas.drawLine(left, top, left + arm, top, dotDecor)
+        canvas.drawLine(left, top, left, top + arm, dotDecor)
+        canvas.drawLine(right, top, right - arm, top, dotDecor)
+        canvas.drawLine(right, top, right, top + arm, dotDecor)
+        canvas.drawLine(left, bottom, left + arm, bottom, dotDecor)
+        canvas.drawLine(left, bottom, left, bottom - arm, dotDecor)
+        canvas.drawLine(right, bottom, right - arm, bottom, dotDecor)
+        canvas.drawLine(right, bottom, right, bottom - arm, dotDecor)
+    }
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)

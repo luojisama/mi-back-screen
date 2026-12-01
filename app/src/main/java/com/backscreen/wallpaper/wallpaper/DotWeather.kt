@@ -1,6 +1,12 @@
 package com.backscreen.wallpaper.wallpaper
 
+import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Geocoder
+import android.location.LocationManager
+import android.location.LocationRequest
 import android.net.Uri
 import android.os.SystemClock
 import com.backscreen.wallpaper.R
@@ -11,7 +17,10 @@ import java.util.concurrent.Executors
 import javax.net.ssl.HttpsURLConnection
 import kotlin.math.roundToInt
 
-internal data class WeatherCity(val label: String, val latitude: Double, val longitude: Double)
+internal data class WeatherCity(val label: String, val latitude: Double, val longitude: Double) {
+    fun samePoint(other: WeatherCity?) = other != null &&
+        latitude == other.latitude && longitude == other.longitude
+}
 
 internal enum class WeatherKind(val label: Int, vararg val rows: String) {
     CLEAR(R.string.weather_clear, "...#...", "#.....#", "..###..", "#.###.#", "..###..", "#.....#", "...#..."),
@@ -44,40 +53,140 @@ internal object DotWeather {
     private const val REFRESH_MS = 30 * 60_000L
     private const val RETRY_MS = 5 * 60_000L
     private const val EXPIRY_MS = 2 * 60 * 60_000L
+    private const val POSITION_REFRESH_MS = 60 * 60_000L
+    private const val POSITION_RETRY_MS = 10 * 60_000L
     private val worker = Executors.newSingleThreadExecutor()
     private var refreshing: WeatherCity? = null
     private var failedCity: WeatherCity? = null
     private var retryAfter = 0L
     private val listeners = mutableSetOf<() -> Unit>()
+    private var positioning = false
+    private var positionVersion = 0
+    private var positionFailed = false
+    private var nextPositionCheck = 0L
 
     private fun prefs(context: Context) = context.getSharedPreferences("dot_weather", Context.MODE_PRIVATE)
 
-    fun city(context: Context): WeatherCity? = prefs(context).getString("city", null)?.let { json ->
-        val value = JSONObject(json)
-        WeatherCity(value.getString("label"), value.getDouble("latitude"), value.getDouble("longitude"))
+    fun isEnabled(context: Context) = prefs(context).getBoolean("use_location", false)
+
+    fun hasPermission(context: Context) =
+        context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    fun setEnabled(context: Context, enabled: Boolean) {
+        val edit = prefs(context).edit().putBoolean("use_location", enabled)
+        if (!enabled) {
+            edit.remove("city").remove("reading")
+            positionVersion++
+            positioning = false
+            positionFailed = false
+            nextPositionCheck = 0L
+        }
+        edit.apply()
+        changed()
     }
 
-    fun setCity(context: Context, city: WeatherCity?) {
-        val store = prefs(context)
-        if (city == city(context)) return
-        val editor = store.edit().remove("reading")
-        if (city == null) editor.remove("city") else editor.putString("city", JSONObject()
+    fun city(context: Context): WeatherCity? {
+        if (!isEnabled(context) || !hasPermission(context)) return null
+        val json = prefs(context).getString("city", null) ?: return null
+        val value = JSONObject(json)
+        return WeatherCity(value.getString("label"), value.getDouble("latitude"), value.getDouble("longitude"))
+    }
+
+    private fun setCity(context: Context, city: WeatherCity) {
+        val previous = city(context)
+        if (city == previous) return
+        val editor = prefs(context).edit()
+        if (!city.samePoint(previous)) {
+            editor.remove("reading")
+            failedCity = null
+        }
+        editor.putString("city", JSONObject()
             .put("label", city.label).put("latitude", city.latitude).put("longitude", city.longitude).toString())
         editor.apply()
-        failedCity = null
-        listeners.toList().forEach { it() }
+        changed()
     }
 
     fun addListener(listener: () -> Unit) { listeners.add(listener) }
     fun removeListener(listener: () -> Unit) { listeners.remove(listener) }
-    fun isLoading(city: WeatherCity) = refreshing == city || failedCity != city
+    private fun changed() = listeners.toList().forEach { it() }
+    fun isLoading(city: WeatherCity) = city.samePoint(refreshing) || !city.samePoint(failedCity)
+
+    fun locationMessage(context: Context): Int = when {
+        !isEnabled(context) -> R.string.weather_no_location
+        !hasPermission(context) -> R.string.weather_permission
+        positionFailed -> R.string.weather_location_failed
+        else -> R.string.weather_locating
+    }
+
+    /** Called from visible screens only. Weather can continue with the last fix when the device locks. */
+    @SuppressLint("MissingPermission")
+    fun locate(context: Context, force: Boolean = false) {
+        if (!isEnabled(context) || !hasPermission(context) || positioning) return
+        if (!force && SystemClock.elapsedRealtime() < nextPositionCheck) return
+        val app = context.applicationContext
+        val service = app.getSystemService(LocationManager::class.java)
+        val providers = listOf(LocationManager.FUSED_PROVIDER, LocationManager.NETWORK_PROVIDER)
+            .filter(service::isProviderEnabled)
+        val version = ++positionVersion
+        val locale = context.resources.configuration.locales[0]
+        positioning = true
+        positionFailed = false
+        val request = LocationRequest.Builder(0L).setDurationMillis(12_000L).build()
+
+        fun attempt(index: Int) {
+            if (version != positionVersion) return
+            if (index >= providers.size || !hasPermission(app)) {
+                positioning = false
+                positionFailed = true
+                nextPositionCheck = SystemClock.elapsedRealtime() + POSITION_RETRY_MS
+                changed()
+                return
+            }
+            try {
+                service.getCurrentLocation(providers[index], request, null, app.mainExecutor) { fix ->
+                    if (version != positionVersion) return@getCurrentLocation
+                    if (fix == null || !hasPermission(app)) {
+                        attempt(index + 1)
+                    } else {
+                        positioning = false
+                        nextPositionCheck = SystemClock.elapsedRealtime() + POSITION_REFRESH_MS
+                        val lat = (fix.latitude * 100).roundToInt() / 100.0
+                        val lon = (fix.longitude * 100).roundToInt() / 100.0
+                        val previous = city(app)
+                        val place = WeatherCity("", lat, lon)
+                        if (place.samePoint(previous)) {
+                            changed()
+                            return@getCurrentLocation
+                        }
+                        setCity(app, place)
+                        if (Geocoder.isPresent()) runCatching {
+                            Geocoder(app, locale).getFromLocation(lat, lon, 1) { hits ->
+                                val address = hits.firstOrNull()
+                                val name = address?.locality ?: address?.subAdminArea ?: address?.adminArea
+                                if (name != null) BackScreen.mainHandler.post {
+                                    if (version == positionVersion && place.samePoint(city(app))) {
+                                        setCity(app, place.copy(label = name))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (_: SecurityException) {
+                attempt(index + 1)
+            } catch (_: IllegalArgumentException) {
+                attempt(index + 1)
+            }
+        }
+        attempt(0)
+    }
 
     fun reading(context: Context, city: WeatherCity, refresh: Boolean): WeatherReading? {
         val store = prefs(context)
         val value = store.getString("reading", null)?.let(::JSONObject)
         val age = value?.let { System.currentTimeMillis() - it.getLong("at") }
         if (refresh && (age == null || age !in 0 until REFRESH_MS) && refreshing == null &&
-            (failedCity != city || SystemClock.elapsedRealtime() >= retryAfter)
+            (!city.samePoint(failedCity) || SystemClock.elapsedRealtime() >= retryAfter)
         ) {
             refreshing = city
             val app = context.applicationContext
@@ -95,7 +204,7 @@ internal object DotWeather {
                 }.getOrNull()
                 BackScreen.mainHandler.post {
                     refreshing = null
-                    if (city == city(app)) {
+                    if (city.samePoint(city(app))) {
                         if (result == null) {
                             failedCity = city
                             retryAfter = SystemClock.elapsedRealtime() + RETRY_MS
@@ -104,29 +213,13 @@ internal object DotWeather {
                             store.edit().putString("reading", result.toString()).apply()
                         }
                     }
-                    listeners.toList().forEach { it() }
+                    changed()
                 }
             }
         }
         return if (value != null && age != null && age in 0 until EXPIRY_MS) {
             WeatherReading(value.getInt("celsius"), WeatherKind.fromCode(value.getInt("code")))
         } else null
-    }
-
-    fun search(name: String, language: String, onResult: (Result<List<WeatherCity>>) -> Unit) {
-        worker.execute {
-            val result = runCatching {
-                val hits = request("geocoding-api.open-meteo.com", "/v1/search",
-                    mapOf("name" to name, "count" to "8", "language" to language)).optJSONArray("results")
-                List(hits?.length() ?: 0) { index ->
-                    val hit = checkNotNull(hits).getJSONObject(index)
-                    val label = listOf(hit.optString("name"), hit.optString("admin1"), hit.optString("country"))
-                        .filter { it.isNotBlank() }.distinct().joinToString(" · ")
-                    WeatherCity(label, hit.getDouble("latitude"), hit.getDouble("longitude"))
-                }
-            }
-            BackScreen.mainHandler.post { onResult(result) }
-        }
     }
 
     private fun request(host: String, path: String, query: Map<String, String>): JSONObject {

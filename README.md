@@ -93,7 +93,7 @@ Measured on a 17 Pro Max over an hour, locked, with the clock on the dimmed back
 
 Only the images or folder you pick are shared with the app, and chosen images are copied into its private storage (**Remove images** deletes them). Notifications are read only with Notification access and only while that tab is on. Their text is shown on the back screen, kept in memory only while it's in your shade, and never stored or sent. Quick Switch reads only the names of apps with a launcher icon. There's no camera permission: Xiaomi Camera takes and saves the photos. The app's data is left out of backups and transfers to a new phone.
 
-In Dot matrix, **Weather city** sends your search term and the coordinates of the city you choose to [Open-Meteo](https://open-meteo.com/en/docs). Weather refreshes about every 30 minutes while the clock is shown and can be disabled from that same menu. This feature uses no GPS permission.
+In Dot matrix, **Local weather** uses Android’s approximate-location permission. It sends rounded coordinates to [Open-Meteo](https://open-meteo.com/en/docs) to update conditions about every 30 minutes while the clock is shown. When a new location can’t be read while the phone is locked, the clock uses the last location. You can turn it off from the same menu.
 
 ## Building
 

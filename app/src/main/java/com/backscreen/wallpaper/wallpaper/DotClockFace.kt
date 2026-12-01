@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.view.View
 import androidx.core.graphics.ColorUtils
@@ -29,25 +30,31 @@ enum class DotTimeFormat(val label: Int) {
 
 /** Scales the same pixel grid and text together in the wallpaper preview and on the panel. */
 internal class DotClockFace(context: Context) : View(context) {
-    private val block = Paint()
+    private val block = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     }
+    private val card = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val cardBounds = RectF(1f, 198f, WIDTH - 1f, HEIGHT - 1f)
     private var time = ""
-    private val date = DotLine(2f, 136f, end = 217f)
-    private val weather = DotLine(40f, 191f)
-    private val battery = DotLine(40f, 241f)
-    private val period = DotLine(225f, 136f, dotSize = 1.65f, fontSize = 12f)
+    private val date = DotLine(2f, 163f, end = 231f)
+    private val weather = DotLine(56f, 235f, fontSize = 15f, end = 223f)
+    private val location = DotLine(56f, 265f, dotSize = 1.55f, fontSize = 11f, end = 220f)
+    private val battery = DotLine(235f, 265f, dotSize = 1.7f, fontSize = 13f, end = 294f)
+    private val period = DotLine(235f, 163f, dotSize = 1.65f, fontSize = 12f)
     private var kind: WeatherKind? = null
     private var ink = 0xFFE9F2FF.toInt()
     private var accent = ink
 
-    fun show(time: String, date: String, weather: String, kind: WeatherKind?, battery: String, period: String = ""): Boolean {
-        val changed = this.date.set(date) or this.weather.set(weather) or this.battery.set(battery) or this.period.set(period)
+    fun show(time: String, date: String, weather: String, kind: WeatherKind?, battery: String,
+             period: String = "", location: String = ""): Boolean {
+        val changed = this.date.set(date) or this.weather.set(weather) or this.location.set(location) or
+            this.battery.set(battery) or this.period.set(period)
         if (!changed && this.time == time && this.kind == kind) return false
         this.time = time
         this.kind = kind
-        contentDescription = listOf(listOf(time, period).filter(String::isNotEmpty).joinToString(" "), date, weather, battery).joinToString("\n")
+        contentDescription = listOf(listOf(time, period).filter(String::isNotEmpty).joinToString(" "),
+            date, weather, location, battery).joinToString("\n")
         invalidate()
         return true
     }
@@ -63,31 +70,41 @@ internal class DotClockFace(context: Context) : View(context) {
         super.onDraw(canvas)
         canvas.save()
         canvas.scale(width / WIDTH, height / HEIGHT)
-        var x = 2f
+        block.color = accent
+        canvas.drawRect(2f, 5f, 38f, 9f, block)
+        var x = 14f
         for (character in time) {
             val digit = character.digitToIntOrNull()
             if (digit != null) {
-                pattern(canvas, DIGITS[digit], x, 5f, DigitGrid, ink)
-                x += 60f
+                pattern(canvas, DIGITS[digit], x, 53f, DigitGrid, ink)
+                x += 62f
             } else if (character == ':') {
                 block.color = accent
-                canvas.drawRect(x, 28f, x + 8f, 36f, block)
-                canvas.drawRect(x, 52f, x + 8f, 60f, block)
-                x += 20f
+                canvas.drawCircle(x + 4f, 78f, 4f, block)
+                canvas.drawCircle(x + 4f, 100f, 4f, block)
+                x += 24f
             }
         }
         date.draw(canvas, ink)
         period.draw(canvas, accent)
-        block.color = ColorUtils.setAlphaComponent(accent, 100)
-        for (column in 0 until 44) {
-            val left = 2f + column * 6f
-            canvas.drawRect(left, 152f, left + 3f, 154f, block)
-        }
-        pattern(canvas, (kind ?: WeatherKind.UNKNOWN).rows, 2f, 163f, IconGrid, accent)
-        weather.draw(canvas, accent)
-        pattern(canvas, BATTERY, 2f, 214f, IconGrid, accent)
+        drawCard(canvas)
+        pattern(canvas, (kind ?: WeatherKind.UNKNOWN).rows, 17f, 227f, IconGrid, accent)
+        weather.draw(canvas, ink)
+        location.draw(canvas, ColorUtils.blendARGB(ink, accent, 0.55f))
+        pattern(canvas, BATTERY, 246f, 217f, BatteryGrid, accent)
         battery.draw(canvas, accent)
         canvas.restore()
+    }
+
+    private fun drawCard(canvas: Canvas) {
+        card.style = Paint.Style.FILL
+        card.color = if (ColorUtils.calculateLuminance(ink) > 0.4) 0xE6101D2C.toInt() else 0xEEF6F8FC.toInt()
+        canvas.drawRoundRect(cardBounds, 14f, 14f, card)
+        card.style = Paint.Style.STROKE
+        card.strokeWidth = 1f
+        card.color = ColorUtils.setAlphaComponent(accent, 96)
+        canvas.drawRoundRect(cardBounds, 14f, 14f, card)
+        canvas.drawLine(229f, 215f, 229f, 269f, card)
     }
 
     private fun pattern(canvas: Canvas, rows: Array<out String>, x: Float, y: Float, grid: Grid, color: Int) {
@@ -97,7 +114,7 @@ internal class DotClockFace(context: Context) : View(context) {
                 if (pixel == '#') {
                     val left = x + column * grid.x
                     val top = y + row * grid.y
-                    canvas.drawRect(left, top, left + grid.size, top + grid.size, block)
+                    canvas.drawCircle(left + grid.radius, top + grid.radius, grid.radius, block)
                 }
             }
         }
@@ -147,14 +164,15 @@ internal class DotClockFace(context: Context) : View(context) {
         }
     }
 
-    private data class Grid(val x: Float, val y: Float, val size: Float)
+    private data class Grid(val x: Float, val y: Float, val radius: Float)
 
     companion object {
-        const val WIDTH = 280f
-        const val HEIGHT = 266f
+        const val WIDTH = 307f
+        const val HEIGHT = 285f
         private const val TEXT_PITCH = 2.2f
-        private val DigitGrid = Grid(10f, 12f, 8.4f)
-        private val IconGrid = Grid(4.3f, 4.3f, 3.3f)
+        private val DigitGrid = Grid(10.6f, 11f, 4.25f)
+        private val IconGrid = Grid(4.8f, 4.8f, 1.8f)
+        private val BatteryGrid = Grid(4.2f, 3.8f, 1.4f)
         private val BATTERY = arrayOf(".......", "######.", "#....##", "#.##.##", "#....##", "######.", ".......")
         private val DIGITS = arrayOf(
             arrayOf(".###.", "##.##", "##.##", "##.##", "##.##", "##.##", ".###."),

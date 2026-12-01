@@ -1,5 +1,6 @@
 package com.backscreen.wallpaper.wallpaper
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.content.Context
@@ -12,17 +13,16 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
-import android.text.InputFilter
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree
 import androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
 import com.backscreen.wallpaper.R
@@ -135,6 +135,22 @@ class WallpaperFragment : Fragment(R.layout.fragment_wallpaper), Refreshable {
 
     // System folder picker: access to just that folder, which you can take back in Settings.
     private val pickFolder = registerForActivityResult(OpenDocumentTree()) { uri -> uri?.let(::onFolderPicked) }
+    private val locationPermission = registerForActivityResult(RequestPermission()) { granted ->
+        if (view == null) return@registerForActivityResult
+        if (granted) {
+            DotWeather.locate(ctx, force = true)
+        } else {
+            MaterialAlertDialogBuilder(ctx)
+                .setTitle(R.string.weather_city)
+                .setMessage(R.string.weather_permission_help)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.weather_app_settings) { _, _ ->
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")))
+                }
+                .show()
+        }
+        clockChanged()
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         mainSwitch = view.findViewById(R.id.mainSwitch)
@@ -257,6 +273,7 @@ class WallpaperFragment : Fragment(R.layout.fragment_wallpaper), Refreshable {
         // A chosen folder may have changed while we were away.
         showGallery()
         refresh()
+        refreshWeatherLocation()
     }
 
     override fun onPause() {
@@ -268,6 +285,7 @@ class WallpaperFragment : Fragment(R.layout.fragment_wallpaper), Refreshable {
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
         preview.moving = !hidden && isResumed
+        if (!hidden && isResumed) refreshWeatherLocation()
     }
 
     override fun onDestroy() {
@@ -612,7 +630,7 @@ class WallpaperFragment : Fragment(R.layout.fragment_wallpaper), Refreshable {
         dotClockOptions = view.findViewById(R.id.dotClockOptions)
         weatherCity = view.findViewById(R.id.weatherCity)
         clockColorRow = view.findViewById(R.id.clockColorRow)
-        weatherCity.setOnClickListener { chooseWeatherCity() }
+        weatherCity.setOnClickListener { configureWeatherLocation() }
         SwitchRow.bind(view.findViewById(R.id.clockRow), clockSwitch)
         clockSwitch.isChecked = WallpaperSettings.showClock(ctx)
         clockSwitch.setOnCheckedChangeListener { _, checked ->
@@ -684,59 +702,31 @@ class WallpaperFragment : Fragment(R.layout.fragment_wallpaper), Refreshable {
         showClock()
     }
 
-    private fun chooseWeatherCity() {
-        val currentView = view ?: return
-        val editing = EditText(ctx).apply {
-            setSingleLine()
-            setHint(R.string.weather_city_hint)
-            filters = arrayOf(InputFilter.LengthFilter(80))
-        }
-        val padding = (24 * resources.displayMetrics.density).roundToInt()
-        val input = LinearLayout(ctx).apply {
-            setPadding(padding, 0, padding, 0)
-            addView(editing, LinearLayout.LayoutParams(-1, -2))
-        }
+    private fun configureWeatherLocation() {
         val dialog = MaterialAlertDialogBuilder(ctx)
             .setTitle(R.string.weather_city)
             .setMessage(R.string.weather_attribution)
-            .setView(input)
             .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.weather_search, null)
-        if (DotWeather.city(ctx) != null) dialog.setNeutralButton(R.string.weather_remove) { _, _ ->
-            DotWeather.setCity(ctx, null)
+            .setPositiveButton(R.string.weather_use_location) { _, _ ->
+                DotWeather.setEnabled(ctx, true)
+                if (DotWeather.hasPermission(ctx)) {
+                    DotWeather.locate(ctx, force = true)
+                } else {
+                    locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                }
+                clockChanged()
+            }
+        if (DotWeather.isEnabled(ctx)) dialog.setNeutralButton(R.string.weather_remove) { _, _ ->
+            DotWeather.setEnabled(ctx, false)
             clockChanged()
         }
-        val search = dialog.show()
-        val submit = search.getButton(android.app.AlertDialog.BUTTON_POSITIVE)
-        submit.setOnClickListener {
-            val query = editing.text.toString().trim()
-            if (query.length < 2) {
-                editing.error = getString(R.string.weather_city_hint)
-                return@setOnClickListener
-            }
-            editing.error = null
-            submit.isEnabled = false
-            submit.setText(R.string.weather_loading)
-            DotWeather.search(query, resources.configuration.locales[0].language) { result ->
-                if (view !== currentView || !search.isShowing) return@search
-                submit.isEnabled = true
-                submit.setText(R.string.weather_search)
-                val cities = result.getOrNull()
-                if (cities.isNullOrEmpty()) {
-                    editing.error = getString(if (cities == null) R.string.weather_search_failed else R.string.weather_city_empty)
-                    return@search
-                }
-                MaterialAlertDialogBuilder(ctx)
-                    .setTitle(R.string.weather_city)
-                    .setItems(cities.map { it.label }.toTypedArray()) { _, index ->
-                        DotWeather.setCity(ctx, cities[index])
-                        clockChanged()
-                        search.dismiss()
-                    }
-                    .setNegativeButton(R.string.cancel, null)
-                    .show()
-            }
-        }
+        dialog.show()
+    }
+
+    private fun refreshWeatherLocation() {
+        if (view == null || isHidden || !WallpaperSettings.showClock(ctx) || WallpaperSettings.clockStyle(ctx) != ClockStyle.DOT) return
+        DotWeather.locate(ctx)
+        showClock()
     }
 
     /** A clock setting changed: show it here and on the back screen. */
@@ -755,8 +745,10 @@ class WallpaperFragment : Fragment(R.layout.fragment_wallpaper), Refreshable {
         val dot = settings.style == ClockStyle.DOT
         dotClockOptions.visibility = if (dot) View.VISIBLE else View.GONE
         clockColorRow.visibility = if (dot) View.GONE else View.VISIBLE
-        weatherCity.text = DotWeather.city(ctx)?.let { getString(R.string.weather_city_selected, it.label) }
-            ?: getString(R.string.weather_city)
+        weatherCity.setText(
+            if (DotWeather.isEnabled(ctx) && DotWeather.hasPermission(ctx)) R.string.weather_location_enabled
+            else R.string.weather_city
+        )
         showEmptyState()
 
         syncingClock = true
