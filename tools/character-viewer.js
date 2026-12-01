@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const stage = document.getElementById("stage");
 const message = document.getElementById("message");
+const retry = document.getElementById("retry");
 const chinese = navigator.language.startsWith("zh");
 const longPressMs = 350;
 const touchSlop = 12;
@@ -40,6 +41,8 @@ function animationQueue(names, first) {
 }
 
 message.textContent = chinese ? "正在加载模型…" : "Loading model…";
+retry.textContent = chinese ? "重试" : "Retry";
+retry.addEventListener("click", () => location.reload());
 
 function useTextureColors(model) {
   const materials = new Map();
@@ -81,8 +84,7 @@ async function start() {
   const nextVariation = animationQueue(variants);
   useTextureColors(model);
 
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false });
   renderer.setClearColor(0, 0);
   const canvas = renderer.domElement;
   canvas.setAttribute("aria-label", chinese ? "互动角色" : "Interactive character");
@@ -121,14 +123,22 @@ async function start() {
   let nextIdle = Infinity;
   let gestureStarted = -Infinity;
   let lastFrame;
+  let expanded = false;
+  let viewportReady = false;
   const fading = new Map();
 
   function resize() {
-    const width = Math.max(1, stage.clientWidth);
-    const heightPx = Math.max(1, stage.clientHeight);
+    const width = stage.clientWidth;
+    const heightPx = stage.clientHeight;
+    viewportReady = width > 1 && heightPx > 1;
+    if (!viewportReady) return;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(1_350_000 / (width * heightPx))));
     renderer.setSize(width, heightPx, false);
     const aspect = width / heightPx;
-    const vertical = height * Math.max(1.37, 1.15 / aspect);
+    const vertical = expanded
+      ? Math.max(1.2 * height, 1.12 * Math.max(size.x, .65 * size.z) / aspect)
+      : height * Math.max(1.37, 1.15 / aspect);
+    camera.lookAt(0, height * (expanded ? .52 : .56), 0);
     camera.left = -vertical * aspect / 2;
     camera.right = -camera.left;
     camera.top = vertical / 2;
@@ -185,7 +195,8 @@ async function start() {
   }
 
   canvas.addEventListener("pointerdown", (event) => {
-    if (window.characterPlaying === false || press || !event.isPrimary || event.button !== 0 || !hitsModel(event)) return;
+    if (window.characterPlaying === false || press || !event.isPrimary || event.button !== 0 ||
+        (!expanded && !hitsModel(event))) return;
     event.preventDefault();
     canvas.setPointerCapture(event.pointerId);
     press = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, swiped: false };
@@ -234,6 +245,7 @@ async function start() {
   });
 
   function frame(now) {
+    if (!viewportReady) return;
     const dt = lastFrame === undefined ? 0 : Math.min(.05, (now - lastFrame) / 1000);
     lastFrame = now;
     mixer.update(dt);
@@ -260,15 +272,29 @@ async function start() {
     lastFrame = undefined;
     renderer.setAnimationLoop(playing ? frame : null);
   };
+  window.setCharacterExpanded = (value) => {
+    expanded = value;
+    stage.dataset.expanded = String(value);
+    resize();
+  };
+  canvas.addEventListener("webglcontextlost", () => {
+    message.textContent = chinese ? "模型渲染中断" : "Model rendering stopped";
+    message.hidden = retry.hidden = false;
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    message.hidden = retry.hidden = true;
+    resize();
+  });
   idle();
   new ResizeObserver(resize).observe(stage);
-  resize();
+  window.setCharacterExpanded(window.characterExpanded === true);
   message.hidden = true;
   window.setCharacterPlaying(window.characterPlaying !== false);
 }
 
 start().catch((error) => {
   message.textContent = chinese ? "无法加载 3D 模型" : "The 3D model could not load";
+  retry.hidden = false;
   stage.dataset.mode = "error";
   console.error(error);
 });

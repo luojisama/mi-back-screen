@@ -3,29 +3,36 @@ package com.backscreen.wallpaper.character
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
+import android.view.Gravity
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Button
 import android.widget.FrameLayout
+import com.backscreen.wallpaper.R
 import java.io.ByteArrayInputStream
 import java.io.IOException
 
 /** One local WebView, allocated only while the character page is open. */
 internal class CharacterLayer(context: Context) : FrameLayout(context) {
     private var web: WebView? = null
-    private var modelId: String? = null
+    private var shownModel: CharacterModel? = null
     private var playing = true
+    private var expanded = false
 
     @SuppressLint("SetJavaScriptEnabled")
     fun show(model: CharacterModel) {
-        if (modelId == model.id) return
+        if (shownModel?.id == model.id) return
         close()
         val view = WebView(context)
         web = view
-        modelId = model.id
-        view.setBackgroundColor(Color.TRANSPARENT)
+        shownModel = model
+        view.setBackgroundColor(SURFACE)
         view.overScrollMode = OVER_SCROLL_NEVER
         view.isHapticFeedbackEnabled = false
         view.settings.apply {
@@ -33,17 +40,21 @@ internal class CharacterLayer(context: Context) : FrameLayout(context) {
             allowFileAccess = false
             allowContentAccess = false
             useWideViewPort = true
+            cacheMode = WebSettings.LOAD_NO_CACHE
         }
         val modelFile = CharacterModels.file(context, model)
         view.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
+                !request.isForMainFrame || request.url.toString() != ENTRY
 
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
                 return try {
                     when (request.url.toString()) {
                         ENTRY -> WebResourceResponse("text/html", "utf-8", context.assets.open("character/viewer.html"))
                         SCRIPT -> WebResourceResponse("text/javascript", "utf-8", context.assets.open("character/viewer.js"))
-                        MODEL -> WebResourceResponse("model/gltf-binary", null, modelFile.inputStream())
+                        MODEL -> WebResourceResponse("model/gltf-binary", null, 200, "OK",
+                            mapOf("Cache-Control" to "no-store", "Content-Length" to modelFile.length().toString()),
+                            modelFile.inputStream())
                         else -> blocked()
                     }
                 } catch (_: IOException) {
@@ -52,12 +63,50 @@ internal class CharacterLayer(context: Context) : FrameLayout(context) {
             }
 
             override fun onPageFinished(view: WebView, url: String) {
-                applyPlayback()
+                if (web === view) {
+                    applyPresentation()
+                    applyPlayback()
+                }
+            }
+
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                if (web === view) {
+                    web = null
+                    removeView(view)
+                    view.destroy()
+                    val retry = Button(context).apply {
+                        setText(R.string.character_render_retry)
+                        setOnClickListener { reload() }
+                    }
+                    addView(retry, LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
+                }
+                return true
             }
         }
         addView(view, MATCH_PARENT, MATCH_PARENT)
         view.loadUrl(ENTRY)
+        applyPresentation()
         applyPlayback()
+    }
+
+    fun reload() {
+        val model = shownModel ?: return
+        shownModel = null
+        show(model)
+    }
+
+    fun setExpanded(value: Boolean) {
+        if (expanded == value) return
+        expanded = value
+        setBackgroundColor(if (value) SURFACE else Color.TRANSPARENT)
+        applyPresentation()
+    }
+
+    private fun applyPresentation() {
+        web?.evaluateJavascript(
+            "window.characterExpanded = $expanded; window.setCharacterExpanded?.($expanded);",
+            null,
+        )
     }
 
     fun setPlaying(value: Boolean) {
@@ -74,14 +123,15 @@ internal class CharacterLayer(context: Context) : FrameLayout(context) {
     }
 
     fun close() {
-        val view = web ?: return
+        val view = web
         web = null
-        modelId = null
-        removeView(view)
-        view.destroy()
+        shownModel = null
+        removeAllViews()
+        view?.destroy()
     }
 
     private companion object {
+        val SURFACE = Color.rgb(10, 16, 27)
         const val ORIGIN = "https://appassets.androidplatform.net"
         const val ENTRY = "$ORIGIN/character/index.html"
         const val SCRIPT = "$ORIGIN/character/viewer.js"

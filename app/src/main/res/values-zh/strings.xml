@@ -464,5 +464,9 @@
     <string name="character_needs_model">请先下载一个模型</string>
     <string name="character_needs_wallpaper">请在「壁纸」开启「在背屏显示」</string>
     <string name="character_ready">在背屏壁纸上向右滑即可进入</string>
-    <string name="character_gesture_help">可以搜索角色名、服装或拼音。模型下载后可离线预览。在背屏壁纸上右滑进入互动页，左滑返回。轻点角色轮换互动动作，长按后拖动可提起。</string>
+    <string name="character_gesture_help">可以搜索角色名、服装或拼音。在背屏壁纸上右滑进入互动页，再右滑进入全屏。左滑逐级返回。轻点播放互动动作，长按后拖动可提起角色。</string>
+    <string name="character_preview_back">关闭预览</string>
+    <string name="character_preview_reload">重新加载模型</string>
+    <string name="character_preview_missing">本机模型文件缺失，请回目录重新下载。</string>
+    <string name="character_render_retry">模型渲染中断，点按重试。</string>
 </resources>

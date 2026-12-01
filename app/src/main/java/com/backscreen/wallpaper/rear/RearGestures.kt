@@ -70,14 +70,19 @@ object Swipes {
 
     /**
      * What letting go of a pull down does, from ([x0], [y0]) to ([x1], [y1]) in [durationMs]. A
-     * pull starts as soon as a touch moves a little downward, so a swipe left that begins slightly
-     * down becomes one; if it doesn't open what it pulls but is a swipe left overall, it counts as
-     * that.
+     * pull starts as soon as the touch moves down a little. It can still become a horizontal
+     * swipe if the pull does not go far enough to open the shade.
      */
-    fun release(x0: Float, y0: Float, x1: Float, y1: Float, durationMs: Long, width: Int, height: Int): PullRelease = when {
-        pullOpens(x1 - x0, y1 - y0, height) -> PullRelease.OPEN
-        classify(x0, y0, x1, y1, durationMs, width, height) == Swipe.LEFT -> PullRelease.SWIPE_LEFT
-        else -> PullRelease.BACK
+    fun release(
+        x0: Float, y0: Float, x1: Float, y1: Float, durationMs: Long, width: Int, height: Int,
+        allowRight: Boolean = false,
+    ): PullRelease {
+        if (pullOpens(x1 - x0, y1 - y0, height)) return PullRelease.OPEN
+        return when (classify(x0, y0, x1, y1, durationMs, width, height, allowRight)) {
+            Swipe.LEFT -> PullRelease.SWIPE_LEFT
+            Swipe.RIGHT -> PullRelease.SWIPE_RIGHT
+            else -> PullRelease.BACK
+        }
     }
 }
 
@@ -91,6 +96,7 @@ enum class PullRelease {
 
     /** It goes back up, and the touch was a swipe left. */
     SWIPE_LEFT,
+    SWIPE_RIGHT,
 }
 
 /**
@@ -205,9 +211,10 @@ class RearGestures(context: Context, private val listener: Listener) : SensorEve
                 if (characterPage && !moved && ms >= CHARACTER_HOLD_MS) return
                 if (pulling) {
                     pulling = false
-                    val release = Swipes.release(startX, startY, event.x, event.y, ms, width, height)
+                    val release = Swipes.release(startX, startY, event.x, event.y, ms, width, height, swipeToCharacter)
                     listener.onPullEnd(release == PullRelease.OPEN)
                     if (release == PullRelease.SWIPE_LEFT) listener.onSwipe(Swipe.LEFT)
+                    if (release == PullRelease.SWIPE_RIGHT) listener.onSwipe(Swipe.RIGHT)
                     return
                 }
                 val swipe = Swipes.classify(startX, startY, event.x, event.y, ms, width, height, swipeToCharacter)

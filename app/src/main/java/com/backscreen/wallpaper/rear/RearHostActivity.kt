@@ -77,6 +77,7 @@ class RearHostActivity : Activity() {
     private var charging: ChargingLayer? = null
     private var notifications: NotificationLayer? = null
     private var character: CharacterLayer? = null
+    private var characterExpanded = false
 
     private var onRear = false
     private var popover = false
@@ -121,8 +122,8 @@ class RearHostActivity : Activity() {
     private val swipes = object : RearGestures.Listener {
         override fun onSwipe(swipe: Swipe) {
             when (swipe) {
-                Swipe.LEFT -> if (character != null) closeCharacter() else openCamera("swipe left")
-                Swipe.RIGHT -> if (character == null) openCharacter()
+                Swipe.LEFT -> if (character != null) backFromCharacter() else openCamera("swipe left")
+                Swipe.RIGHT -> if (character == null) openCharacter() else expandCharacter(true)
                 Swipe.DOWN -> if (gestures.pullDown && startShade()) notifications?.openShade()
             }
         }
@@ -423,7 +424,7 @@ class RearHostActivity : Activity() {
         when {
             notifications?.isShadeOpen == true -> notifications?.closeShade(animate = true)
             !started || !isLit() -> {}
-            character != null -> closeCharacter()
+            character != null -> backFromCharacter()
             !popover && EdgeSwipe.opensCamera(SystemClock.uptimeMillis() - startedAt) ->
                 openCamera("swipe left from the back strip")
         }
@@ -446,18 +447,9 @@ class RearHostActivity : Activity() {
         if (popover || !started || !isLit() || !CharacterSettings.isEnabled(this)) return
         val model = CharacterModels.selected(this) ?: return
         val root = wallpaper?.parent as? FrameLayout ?: return
-        val camera = BackScreen.cameraInsets(display ?: return)
-        val width = root.width - camera.left - camera.right
-        val height = root.height - camera.top - camera.bottom
-        if (width <= 0 || height <= 0) return
         val layer = CharacterLayer(this)
-        val params = FrameLayout.LayoutParams((width * .48f).toInt(), (height * .76f).toInt(),
-            Gravity.RIGHT or Gravity.CENTER_VERTICAL).apply {
-            rightMargin = camera.right + (width * .035f).toInt()
-            topMargin = camera.top
-            bottomMargin = camera.bottom
-        }
-        root.addView(layer, root.indexOfChild(clock), params)
+        if (!layoutCharacter(layer, root, expanded = false)) return
+        root.addView(layer, root.indexOfChild(clock))
         character = layer
         layer.show(model)
         updateGestures()
@@ -465,9 +457,47 @@ class RearHostActivity : Activity() {
         BackScreen.log("Character page opened")
     }
 
+    private fun layoutCharacter(layer: CharacterLayer, root: FrameLayout, expanded: Boolean): Boolean {
+        val camera = BackScreen.cameraInsets(display ?: return false)
+        val width = root.width - camera.left - camera.right
+        val height = root.height - camera.top - camera.bottom
+        if (width <= 0 || height <= 0) return false
+        layer.layoutParams = if (expanded) {
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+        } else {
+            FrameLayout.LayoutParams((width * .48f).toInt(), (height * .76f).toInt(),
+                Gravity.RIGHT or Gravity.CENTER_VERTICAL).apply {
+                rightMargin = camera.right + (width * .035f).toInt()
+                topMargin = camera.top
+                bottomMargin = camera.bottom
+            }
+        }
+        if (expanded) layer.setPadding(camera.left, camera.top, camera.right, camera.bottom)
+        else layer.setPadding(0, 0, 0, 0)
+        // The opaque full-screen view covers every native overlay without restarting the renderer.
+        layer.translationZ = if (expanded) 1f else 0f
+        layer.setExpanded(expanded)
+        return true
+    }
+
+    private fun expandCharacter(expanded: Boolean) {
+        if (expanded == characterExpanded) return
+        val layer = character ?: return
+        val root = layer.parent as? FrameLayout ?: return
+        if (!layoutCharacter(layer, root, expanded)) return
+        characterExpanded = expanded
+        updateGestures()
+        BackScreen.log(if (expanded) "Character page expanded" else "Character page returned to panel")
+    }
+
+    private fun backFromCharacter() {
+        if (characterExpanded) expandCharacter(false) else closeCharacter()
+    }
+
     private fun closeCharacter() {
         val layer = character ?: return
         character = null
+        characterExpanded = false
         layer.close()
         (layer.parent as? FrameLayout)?.removeView(layer)
         updateGestures()
@@ -493,7 +523,7 @@ class RearHostActivity : Activity() {
             RearNotificationListener.isListening &&
             NotificationFormatter.showsAny(PhoneLock.hidesContent(this), NotificationAccess.lockScreen(this))
         gestures.characterPage = character != null
-        gestures.swipeToCharacter = character == null && CharacterSettings.isEnabled(this)
+        gestures.swipeToCharacter = !characterExpanded && CharacterSettings.isEnabled(this)
         gestures.enabled = !popover && (CameraSettings.isEnabled(this) || shade ||
             gestures.swipeToCharacter || character != null)
         gestures.pullDown = shade && character == null

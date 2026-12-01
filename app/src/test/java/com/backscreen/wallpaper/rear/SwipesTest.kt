@@ -57,6 +57,13 @@ class SwipesTest {
     }
 
     @Test
+    fun downwardStartCanBecomeRightSwipeForTheCharacterPage() {
+        assertTrue(Swipes.startsPull(340f, 200f, 341f, 215f, slop = 12f, height = h))
+        assertEquals(PullRelease.SWIPE_RIGHT, Swipes.release(340f, 200f, 790f, 260f, 200, w, h, allowRight = true))
+        assertEquals(PullRelease.BACK, Swipes.release(340f, 200f, 790f, 260f, 200, w, h))
+    }
+
+    @Test
     fun xiaomisGestureStripsDontCount() {
         // Starting in Xiaomi's back strip down the right edge.
         assertNull(swipe(930, 300, 500, 300))

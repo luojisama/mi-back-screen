@@ -34,9 +34,9 @@ Your own images, animated GIFs, a clock and your notifications on the **Xiaomi 1
 
 The Simplified Chinese build also has a Character tab with the full
 [Blue Archive Wiki model catalog](https://bluearchive.wiki/wiki/Models). Search by name,
-outfit, alias or pinyin, and download a model to preview it offline. Swipe right on the
-wallpaper to enter and left to return. On the character page, tap to cycle through reactions,
-or hold and then drag to pick the character up. The app verifies each download against the
+outfit, alias or pinyin, and download a model to open its offline preview. Swipe right on the
+wallpaper to enter, then right again for a full-screen model. Swipe left to go back one page.
+Tap to cycle through reactions, or hold and then drag to pick the character up. The app verifies each download against the
 pinned [Blue Archive Models](https://github.com/lihaohong6/BlueArchiveModels) Git tree.
 Chinese names and aliases use [Schale DB](https://schaledb.com/) localization data.
 

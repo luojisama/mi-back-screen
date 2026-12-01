@@ -7,7 +7,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -22,7 +21,6 @@ import com.backscreen.wallpaper.ui.Refreshable
 import com.backscreen.wallpaper.wallpaper.WallpaperSettings
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 
 class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
@@ -34,7 +32,6 @@ class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
     private lateinit var resultCount: TextView
     private lateinit var empty: TextView
     private lateinit var adapter: ModelAdapter
-    private var preview: AlertDialog? = null
     private var lastState: CatalogState? = null
     private var saved = emptySet<String>()
 
@@ -127,26 +124,10 @@ class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
     }
 
     private fun showPreview(model: CharacterModel) {
-        preview?.dismiss()
-        val layer = CharacterLayer(requireContext())
-        val height = resources.configuration.screenHeightDp
-        layer.minimumHeight = ((height * .54f).toInt().coerceIn(140, 360) * resources.displayMetrics.density).toInt()
-        layer.show(model)
-        preview = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(displayName(model))
-            .setView(layer)
-            .setPositiveButton(android.R.string.ok, null)
-            .create().also { dialog ->
-                dialog.setOnDismissListener {
-                    layer.close()
-                    if (preview === dialog) preview = null
-                }
-                dialog.show()
-            }
+        startActivity(CharacterPreviewActivity.intent(requireContext(), model))
     }
 
     override fun onDestroyView() {
-        preview?.dismiss()
         results.adapter = null
         lastState = null
         super.onDestroyView()

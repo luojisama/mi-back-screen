@@ -498,5 +498,9 @@
     <string name="character_needs_model">Download a model first</string>
     <string name="character_needs_wallpaper">Turn on Show on back screen in Wallpaper</string>
     <string name="character_ready">Swipe right on the rear wallpaper</string>
-    <string name="character_gesture_help">Search by character, outfit, or alias. Preview downloads the model for offline use. Swipe right on the rear wallpaper to open the character page and left to return. Tap to cycle through reactions, or hold before dragging to pick the character up.</string>
+    <string name="character_gesture_help">Search by character, outfit, or alias. Swipe right on the rear wallpaper to open the character page, then swipe right again for full screen. Swipe left to go back one page. Tap to cycle through reactions, or hold before dragging to pick the character up.</string>
+    <string name="character_preview_back">Close preview</string>
+    <string name="character_preview_reload">Reload model</string>
+    <string name="character_preview_missing">This model is missing. Download it again from the catalog.</string>
+    <string name="character_render_retry">Model rendering stopped. Tap to retry.</string>
 </resources>
