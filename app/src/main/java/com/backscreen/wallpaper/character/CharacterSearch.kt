@@ -9,17 +9,17 @@ internal class CharacterSearch(models: List<CharacterModel>, private val romaniz
     private data class Entry(val model: CharacterModel, val words: Set<String>, val phrases: Set<String>)
 
     private val pinyin = mutableMapOf<String, String>()
-    private fun forms(text: String): Set<String> {
+    private fun forms(text: String, includeInitials: Boolean = true): Set<String> {
         val exact = normalized(text)
         if (exact.none(::isHan)) return setOf(exact)
         val latin = pinyin.getOrPut(text) { romanize(text) }
-        val initials = wordBreak.findAll(latin).map { it.value.first() }.joinToString("")
+        val initials = if (includeInitials) wordBreak.findAll(latin).map { it.value.first() }.joinToString("") else ""
         return setOf(exact, normalized(latin), normalized(initials)).filterTo(mutableSetOf()) { it.isNotEmpty() }
     }
 
     private val entries = models.map { model ->
-        val names = (listOf(model.name, model.nameEn) + model.aliases).flatMap(::forms).toSet()
-        val variants = (listOf(model.variant, model.variantZh) + model.variantAliases).flatMap(::forms).toSet()
+        val names = (listOf(model.name, model.nameEn) + model.aliases).flatMap { forms(it) }.toSet()
+        val variants = (listOf(model.variant, model.variantZh) + model.variantAliases).flatMap { forms(it) }.toSet()
         val words = names + variants + normalized(model.id)
         val phrases = buildSet {
             for (name in names) for (variant in variants) {
@@ -34,8 +34,8 @@ internal class CharacterSearch(models: List<CharacterModel>, private val romaniz
         val query = normalized(input.take(80))
         if (query.isEmpty()) return entries.map { it.model }
         // Preserve Han runs, so e.g. "女仆tok" can match across both writing systems.
-        val tokens = wordBreak.findAll(input.take(80)).map { forms(it.value) }.toList()
-        val queries = forms(input.take(80))
+        val tokens = wordBreak.findAll(input.take(80)).map { forms(it.value, includeInitials = false) }.toList()
+        val queries = forms(input.take(80), includeInitials = false)
         return entries.mapNotNull { entry ->
             val whole = queries.minOf { spelling ->
                 min(
