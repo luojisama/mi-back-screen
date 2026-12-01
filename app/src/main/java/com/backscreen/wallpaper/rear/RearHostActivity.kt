@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.os.SystemClock
 import android.view.Display
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -20,6 +21,9 @@ import com.backscreen.wallpaper.battery.ChargingLayer
 import com.backscreen.wallpaper.battery.ChargingStatus
 import com.backscreen.wallpaper.battery.ChargingStyle
 import com.backscreen.wallpaper.camera.CameraSettings
+import com.backscreen.wallpaper.character.CharacterLayer
+import com.backscreen.wallpaper.character.CharacterModels
+import com.backscreen.wallpaper.character.CharacterSettings
 import com.backscreen.wallpaper.core.BackScreen
 import com.backscreen.wallpaper.core.HostMode
 import com.backscreen.wallpaper.core.KeeperService
@@ -51,8 +55,8 @@ import java.lang.ref.WeakReference
  * - notifications ([NotificationLayer]): a banner when one arrives, and the list of the ones you
  *   haven't cleared, which you pull down from the top.
  *
- * [RearGestures] reads swipes on it: down for the notification list, left for Xiaomi Camera,
- * which opens over it as another app lent the back screen.
+ * [RearGestures] reads swipes on it: down for notifications, right for the interactive character,
+ * and left for Xiaomi Camera. The character stays in this window; Camera opens as a lent app.
  *
  * KeeperService launches it straight onto the rear; if HyperOS won't allow that, it's launched
  * on the main display (transparent, so it doesn't flash) and its task moved to the rear, where
@@ -72,6 +76,7 @@ class RearHostActivity : Activity() {
     private var clock: ClockLayer? = null
     private var charging: ChargingLayer? = null
     private var notifications: NotificationLayer? = null
+    private var character: CharacterLayer? = null
 
     private var onRear = false
     private var popover = false
@@ -115,9 +120,9 @@ class RearHostActivity : Activity() {
 
     private val swipes = object : RearGestures.Listener {
         override fun onSwipe(swipe: Swipe) {
-            BackScreen.log(if (swipe == Swipe.LEFT) "Swiped left on the back screen" else "Swiped down on the back screen")
             when (swipe) {
-                Swipe.LEFT -> openCamera("swipe left")
+                Swipe.LEFT -> if (character != null) closeCharacter() else openCamera("swipe left")
+                Swipe.RIGHT -> if (character == null) openCharacter()
                 Swipe.DOWN -> if (gestures.pullDown && startShade()) notifications?.openShade()
             }
         }
@@ -385,6 +390,7 @@ class RearHostActivity : Activity() {
         if (onRear) {
             getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener)
             wallpaper?.release()
+            character?.close()
             gestures.release()
             ClockAlarm.update(this)
             // Closed by someone else: Xiaomi's back screen service taking the rear back.
@@ -417,13 +423,9 @@ class RearHostActivity : Activity() {
         when {
             notifications?.isShadeOpen == true -> notifications?.closeShade(animate = true)
             !started || !isLit() -> {}
-            // Not a swipe for the camera unless that's on.
-            popover || !CameraSettings.isEnabled(this) -> {}
-            EdgeSwipe.opensCamera(SystemClock.uptimeMillis() - startedAt) -> {
-                BackScreen.log("Swiped left from Xiaomi's back strip")
+            character != null -> closeCharacter()
+            !popover && EdgeSwipe.opensCamera(SystemClock.uptimeMillis() - startedAt) ->
                 openCamera("swipe left from the back strip")
-            }
-            else -> BackScreen.log("BACK just after the wallpaper came back; not opening the camera")
         }
     }
 
@@ -435,10 +437,41 @@ class RearHostActivity : Activity() {
         return super.onKeyUp(keyCode, event)
     }
 
-    /** A swipe left: Xiaomi Camera, while that section is on. */
     private fun openCamera(why: String) {
-        if (popover || !CameraSettings.isEnabled(this)) return
+        if (popover || !started || !isLit() || !CameraSettings.isEnabled(this)) return
         KeeperService.instance?.openCamera(why)
+    }
+
+    private fun openCharacter() {
+        if (popover || !started || !isLit() || !CharacterSettings.isEnabled(this)) return
+        val model = CharacterModels.selected(this) ?: return
+        val root = wallpaper?.parent as? FrameLayout ?: return
+        val camera = BackScreen.cameraInsets(display ?: return)
+        val width = root.width - camera.left - camera.right
+        val height = root.height - camera.top - camera.bottom
+        if (width <= 0 || height <= 0) return
+        val layer = CharacterLayer(this)
+        val params = FrameLayout.LayoutParams((width * .48f).toInt(), (height * .76f).toInt(),
+            Gravity.RIGHT or Gravity.CENTER_VERTICAL).apply {
+            rightMargin = camera.right + (width * .035f).toInt()
+            topMargin = camera.top
+            bottomMargin = camera.bottom
+        }
+        root.addView(layer, root.indexOfChild(clock), params)
+        character = layer
+        layer.show(model)
+        updateGestures()
+        updateMotion()
+        BackScreen.log("Character page opened")
+    }
+
+    private fun closeCharacter() {
+        val layer = character ?: return
+        character = null
+        layer.close()
+        (layer.parent as? FrameLayout)?.removeView(layer)
+        updateGestures()
+        updateMotion()
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -459,15 +492,20 @@ class RearHostActivity : Activity() {
         val shade = !popover && NotificationSettings.isEnabled(this) && NotificationSettings.swipeDown(this) &&
             RearNotificationListener.isListening &&
             NotificationFormatter.showsAny(PhoneLock.hidesContent(this), NotificationAccess.lockScreen(this))
-        gestures.enabled = !popover && (CameraSettings.isEnabled(this) || shade)
-        gestures.pullDown = shade
+        gestures.characterPage = character != null
+        gestures.swipeToCharacter = character == null && CharacterSettings.isEnabled(this)
+        gestures.enabled = !popover && (CameraSettings.isEnabled(this) || shade ||
+            gestures.swipeToCharacter || character != null)
+        gestures.pullDown = shade && character == null
         gestures.setLit(started && isLit())
         if (!shade) notifications?.closeShade(animate = false)
     }
 
     /** Images pan and GIFs play only while the rear is lit: a dimmed one shows none of it. */
     private fun updateMotion() {
-        wallpaper?.moving = started && isLit()
+        val moving = started && isLit()
+        wallpaper?.moving = moving && character == null
+        character?.setPlaying(moving)
     }
 
     /** The notification list starts coming down, if it may. */
@@ -935,12 +973,15 @@ class RearHostActivity : Activity() {
             if (host.notifications?.isShadeOpen == true) host.refreshShade()
         }
 
-        /**
-         * Swipe left for Xiaomi Camera was switched. Like [notificationsChanged], there's nothing
-         * new to see, so the back screen isn't woken for it.
-         */
+        /** Apply Camera and Character settings without waking the back screen. */
         fun swipesChanged() {
-            showingWallpaper()?.updateGestures()
+            val host = showingWallpaper() ?: return
+            host.character?.let { layer ->
+                val model = CharacterModels.selected(host)
+                if (!CharacterSettings.isEnabled(host) || model == null) host.closeCharacter()
+                else layer.show(model)
+            }
+            host.updateGestures()
         }
 
         /**

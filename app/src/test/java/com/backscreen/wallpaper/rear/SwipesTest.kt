@@ -50,6 +50,13 @@ class SwipesTest {
     }
 
     @Test
+    fun rightSwipeOpensTheCharacterOnlyWhenAllowed() {
+        assertEquals(Swipe.RIGHT, Swipes.classify(330f, 270f, 755f, 278f, 190, w, h, allowRight = true))
+        assertNull(Swipes.classify(330f, 560f, 755f, 560f, 190, w, h, allowRight = true))
+        assertEquals(Swipe.LEFT, Swipes.classify(755f, 278f, 330f, 270f, 190, w, h, allowRight = true))
+    }
+
+    @Test
     fun xiaomisGestureStripsDontCount() {
         // Starting in Xiaomi's back strip down the right edge.
         assertNull(swipe(930, 300, 500, 300))

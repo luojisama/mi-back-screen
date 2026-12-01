@@ -1,3 +1,4 @@
 * text=auto
 gradlew text eol=lf
 *.jar binary
+app/src/main/assets/character/viewer.js text eol=lf linguist-generated=true whitespace=-blank-at-eol

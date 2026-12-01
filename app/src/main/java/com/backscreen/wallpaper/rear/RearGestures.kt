@@ -9,9 +9,10 @@ import android.view.MotionEvent
 import android.view.ViewConfiguration
 import com.backscreen.wallpaper.core.BackScreen
 import kotlin.math.abs
+import kotlin.math.hypot
 
 /** A swipe on the back screen that means something. */
-enum class Swipe { LEFT, DOWN }
+enum class Swipe { LEFT, RIGHT, DOWN }
 
 /**
  * Which swipe a touch was, from where it started and ended. Plain Kotlin, so it's unit tested.
@@ -31,7 +32,10 @@ object Swipes {
     const val HOME_STRIP = 90f / 596
 
     /** The swipe from ([x0], [y0]) to ([x1], [y1]) in [durationMs] on a [width] x [height] screen, if any. */
-    fun classify(x0: Float, y0: Float, x1: Float, y1: Float, durationMs: Long, width: Int, height: Int): Swipe? {
+    fun classify(
+        x0: Float, y0: Float, x1: Float, y1: Float, durationMs: Long, width: Int, height: Int,
+        allowRight: Boolean = false,
+    ): Swipe? {
         if (width <= 0 || height <= 0 || durationMs > MAX_DURATION_MS) return null
         if (y0 > height * (1 - HOME_STRIP)) return null
         val dx = x1 - x0
@@ -39,6 +43,7 @@ object Swipes {
         // Mostly in one direction: at least twice as far that way as across.
         return when {
             -dx >= width * LEFT_TRAVEL && -dx >= 2 * abs(dy) && x0 <= width * LEFT_START_MAX -> Swipe.LEFT
+            allowRight && dx >= width * LEFT_TRAVEL && dx >= 2 * abs(dy) -> Swipe.RIGHT
             dy >= height * DOWN_TRAVEL && dy >= 2 * abs(dx) && y0 <= height / 2f -> Swipe.DOWN
             else -> null
         }
@@ -141,10 +146,15 @@ class RearGestures(context: Context, private val listener: Listener) : SensorEve
     /** A swipe down follows the finger, as a pull (see [Listener.onPull]). */
     var pullDown = false
 
+    /** While the character is interactive, a hold followed by a drag belongs to the model. */
+    var characterPage = false
+    var swipeToCharacter = false
+
     private var lit = false
     private val sensors = context.getSystemService(SensorManager::class.java)
     private val proximity: Sensor? = BackSensor.find(sensors)
     private val slop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+    private val characterSlop = 12f * context.resources.displayMetrics.density
     private var listening = false
     private var covered = false
 
@@ -153,6 +163,7 @@ class RearGestures(context: Context, private val listener: Listener) : SensorEve
     private var startX = 0f
     private var startY = 0f
     private var startTime = 0L
+    private var moved = false
 
     /** Whether the back screen is lit, which is the only time touches reach it. */
     fun setLit(lit: Boolean) {
@@ -170,9 +181,15 @@ class RearGestures(context: Context, private val listener: Listener) : SensorEve
                 startX = event.x
                 startY = event.y
                 startTime = event.eventTime
+                moved = false
             }
             MotionEvent.ACTION_MOVE -> {
-                if (!tracking || !pullDown) return
+                if (!tracking) return
+                if (characterPage && !moved && hypot(event.x - startX, event.y - startY) >= characterSlop) {
+                    if (event.eventTime - startTime >= CHARACTER_HOLD_MS) return stopTracking()
+                    moved = true
+                }
+                if (!pullDown) return
                 if (!pulling) {
                     if (startY > height * (1 - Swipes.HOME_STRIP)) return
                     pulling = Swipes.startsPull(startX, startY, event.x, event.y, slop, height)
@@ -185,6 +202,7 @@ class RearGestures(context: Context, private val listener: Listener) : SensorEve
                 if (!tracking || covered) return stopTracking()
                 tracking = false
                 val ms = event.eventTime - startTime
+                if (characterPage && !moved && ms >= CHARACTER_HOLD_MS) return
                 if (pulling) {
                     pulling = false
                     val release = Swipes.release(startX, startY, event.x, event.y, ms, width, height)
@@ -192,7 +210,7 @@ class RearGestures(context: Context, private val listener: Listener) : SensorEve
                     if (release == PullRelease.SWIPE_LEFT) listener.onSwipe(Swipe.LEFT)
                     return
                 }
-                val swipe = Swipes.classify(startX, startY, event.x, event.y, ms, width, height)
+                val swipe = Swipes.classify(startX, startY, event.x, event.y, ms, width, height, swipeToCharacter)
                 // For tuning: where each touch that moved went, and whether it counted.
                 if (abs(event.x - startX) > slop || abs(event.y - startY) > slop) {
                     BackScreen.trace(
@@ -241,4 +259,9 @@ class RearGestures(context: Context, private val listener: Listener) : SensorEve
     }
 
     override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {}
+
+    private companion object {
+        // Matches the renderer's long press threshold.
+        const val CHARACTER_HOLD_MS = 350L
+    }
 }

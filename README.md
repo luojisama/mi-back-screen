@@ -32,7 +32,17 @@ Your own images, animated GIFs, a clock and your notifications on the **Xiaomi 1
 
 ## Features
 
-The app has five tabs, each with its own switch.
+The Simplified Chinese build also has a Character tab. Select a costume, download it for
+offline use, and enable the rear-screen character. Swipe right on the wallpaper to enter and
+left to return. The wallpaper's left swipe for Xiaomi Camera still works. Tap the character to
+play an interaction, or hold and then drag to pick it up. The models are downloaded from a
+pinned revision of [Blue Archive Models](https://github.com/lihaohong6/BlueArchiveModels),
+as listed by the [Blue Archive Wiki](https://bluearchive.wiki/wiki/Models).
+
+The viewer bundle is checked in for Android builds. To rebuild it after editing
+`tools/character-viewer.js`, run `npm ci` followed by `npm run build:character` in `tools`.
+
+The five original tabs each have their own switch.
 
 **Wallpaper**
 - Images and looping GIFs from the photo picker, or a gallery (several images or a folder) that changes every 1 minute to 1 day, in order or shuffled. **Add images** adds to the ones you've picked; switching between them and a folder asks first.

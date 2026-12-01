@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "scripts": {
+    "build:character": "esbuild character-viewer.js --bundle --format=iife --minify --legal-comments=inline --outfile=../app/src/main/assets/character/viewer.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "three": "0.180.0"
+  }
+}

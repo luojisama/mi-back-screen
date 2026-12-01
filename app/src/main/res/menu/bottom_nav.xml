@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The five sections, one tab each (see Feature). -->
+<!-- One tab per section (see Feature). -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_wallpaper"
@@ -21,4 +21,8 @@
         android:id="@+id/nav_camera"
         android:icon="@drawable/ic_camera"
         android:title="@string/tab_camera" />
+    <item
+        android:id="@+id/nav_character"
+        android:icon="@drawable/ic_character"
+        android:title="@string/tab_character" />
 </menu>

@@ -6,7 +6,7 @@ import com.backscreen.wallpaper.R
 data class HelpSection(val title: Int, val text: Int)
 
 /**
- * The app's five sections, one tab each: its place in the bottom bar, its name, and its help,
+ * The app's sections, one tab each: its place in the bottom bar, its name, and its help,
  * behind the ? in the top bar.
  */
 enum class Feature(
@@ -51,6 +51,10 @@ enum class Feature(
             HelpSection(R.string.camera_close_title, R.string.camera_close),
             HelpSection(R.string.good_to_know, R.string.camera_limits),
         ),
+    ),
+    CHARACTER(
+        R.id.nav_character, R.string.tab_character,
+        listOf(HelpSection(R.string.character_switch, R.string.character_gesture_help)),
     );
 
     companion object {

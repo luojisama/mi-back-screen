@@ -1,0 +1,146 @@
+[
+  {
+    "id": "KY01",
+    "name": "凯伊",
+    "variant": "Default",
+    "variantZh": "默认",
+    "path": "Kei.glb",
+    "bytes": 9627520,
+    "sha256": "eae652421d870907e5b450eac067e99bc07fe232a82af886b464d617956fa158"
+  },
+  {
+    "id": "AL01",
+    "name": "爱丽丝",
+    "variant": "Default",
+    "variantZh": "默认",
+    "path": "Arisu.glb",
+    "bytes": 7230720,
+    "sha256": "0ca6751997eb29ff6d555496cef1a921db0f4807e29b996b8be3a16569694740"
+  },
+  {
+    "id": "AL02",
+    "name": "爱丽丝",
+    "variant": "Battle",
+    "variantZh": "武装",
+    "path": "Arisu%20%28Battle%29.glb",
+    "bytes": 10569384,
+    "sha256": "11a1fbf7b5fde9252e09e8aec0fbdbe7fc91e946038682fb8e6c7c9f427fd89b"
+  },
+  {
+    "id": "AL05",
+    "name": "爱丽丝",
+    "variant": "Maid",
+    "variantZh": "女仆",
+    "path": "Arisu%20%28Maid%29.glb",
+    "bytes": 10588352,
+    "sha256": "52405f4d29a0c77f25f415a8db8d05f766da379fa796d5bcf6bcc7ee41859da1"
+  },
+  {
+    "id": "YK01",
+    "name": "优香",
+    "variant": "Default",
+    "variantZh": "默认",
+    "path": "Yuuka.glb",
+    "bytes": 5083936,
+    "sha256": "9986383537011aca594b5ce8129ef87e325f559583ed77d975170127f5fecc64"
+  },
+  {
+    "id": "YK02",
+    "name": "优香",
+    "variant": "Pajama",
+    "variantZh": "睡衣",
+    "path": "Yuuka%20%28Pajama%29.glb",
+    "bytes": 7901488,
+    "sha256": "aefed585a67fe6ab8ae2e959aa2de31ff2b973f09e361e54b5177e56317dffe1"
+  },
+  {
+    "id": "YK03",
+    "name": "优香",
+    "variant": "Sportswear",
+    "variantZh": "体操服",
+    "path": "Yuuka%20%28Sportswear%29.glb",
+    "bytes": 9093156,
+    "sha256": "35af31acac47a5267ac276119e09842cdf4b46c66554276f3af0de169eb00475"
+  },
+  {
+    "id": "TK01",
+    "name": "Toki",
+    "variant": "Default",
+    "variantZh": "默认",
+    "path": "Toki.glb",
+    "bytes": 14009820,
+    "sha256": "0c4262b5299eee40c2cc986196b04cf9bf2b8c2dbc7d135f575302cc81eeb016"
+  },
+  {
+    "id": "TK02",
+    "name": "Toki",
+    "variant": "Battle",
+    "variantZh": "武装",
+    "path": "Toki%20%28Battle%29.glb",
+    "bytes": 11141812,
+    "sha256": "56eba6e74a6f80fbeef834bcf1d70705e0fb997b2eb4ead2a6aa9a532ef7e50a"
+  },
+  {
+    "id": "TK04",
+    "name": "Toki",
+    "variant": "Bunny Girl",
+    "variantZh": "兔女郎",
+    "path": "Toki%20%28Bunny%20Girl%29.glb",
+    "bytes": 10283360,
+    "sha256": "68d19c077e952d86153b1dd93eec52b5e5d5202b2d6e986bdc744d1f65c3c082"
+  },
+  {
+    "id": "HI01",
+    "name": "日奈",
+    "variant": "Default",
+    "variantZh": "默认",
+    "path": "Hina.glb",
+    "bytes": 6712016,
+    "sha256": "0bbffb3f2e498974ae82c2d9660376d6165bf9b25c0a5e2c3fbbceb451e0d8ff"
+  },
+  {
+    "id": "HI02",
+    "name": "日奈",
+    "variant": "Dress",
+    "variantZh": "礼服",
+    "path": "Hina%20%28Dress%29.glb",
+    "bytes": 10698272,
+    "sha256": "d6ce30b87b0bbf2788e9f0ad861b78ef7696151d59ad3050957635ce417f94a9"
+  },
+  {
+    "id": "HI03",
+    "name": "日奈",
+    "variant": "Swimsuit",
+    "variantZh": "泳装",
+    "path": "Hina%20%28Swimsuit%29.glb",
+    "bytes": 5805824,
+    "sha256": "dc924a0d66e69a0cd143b160a1a27d8cd3acef5f4844e8f14558949dadda51be"
+  },
+  {
+    "id": "SH01",
+    "name": "白子",
+    "variant": "Default",
+    "variantZh": "默认",
+    "path": "Shiroko.glb",
+    "bytes": 4889640,
+    "sha256": "3d9e5c74a3e85833631f734100b5773765395902bfea8997de9aa430385f10ad"
+  },
+  {
+    "id": "SH02",
+    "name": "白子",
+    "variant": "Riding",
+    "variantZh": "骑行",
+    "path": "Shiroko%20%28Riding%29.glb",
+    "bytes": 4652964,
+    "sha256": "c717a7f131379199f50430a08512152663205c2b2879e0cec90a4b239a8a6a4e"
+  },
+  {
+    "id": "ST01",
+    "name": "白子＊恐怖",
+    "variant": "Default",
+    "variantZh": "默认",
+    "path": "Shiroko%EF%BC%8ATerror.glb",
+    "bytes": 8962464,
+    "sha256": "caba92ea7c376fced7fa8b1f516122c7b766a97f3a461a8340fa67dbb1544d47"
+  }
+]

@@ -479,4 +479,19 @@
     <string name="keeper_putting_back">Putting Xiaomi\'s back screen settings back once Shizuku is running</string>
     <string name="keeper_folder_lost">Can\'t open your wallpaper folder. Tap to choose it again.</string>
     <string name="hide">Hide</string>
+    <string name="tab_character">Character</string>
+    <string name="character_switch">Character on the rear screen</string>
+    <string name="character_choose">Choose a model</string>
+    <string name="character_download">Download and use</string>
+    <string name="character_use">Use this model</string>
+    <string name="character_using">In use</string>
+    <string name="character_preview">Preview interaction</string>
+    <string name="character_downloading">Downloading model…</string>
+    <string name="character_other_download">Another model is downloading…</string>
+    <string name="character_downloaded">Available offline</string>
+    <string name="character_download_failed">Download failed. Tap to try again.</string>
+    <string name="character_needs_model">Download a model first</string>
+    <string name="character_needs_wallpaper">Turn on Show on back screen in Wallpaper</string>
+    <string name="character_ready">Swipe right on the rear wallpaper</string>
+    <string name="character_gesture_help">Swipe right on the rear wallpaper to open the character page and left to return. Tap the character to interact, or hold before dragging to pick it up.</string>
 </resources>

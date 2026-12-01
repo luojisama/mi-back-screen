@@ -445,4 +445,19 @@
     <string name="keeper_putting_back">Shizuku 启动后将恢复小米背屏设置</string>
     <string name="keeper_folder_lost">无法打开壁纸文件夹，点按重新选择。</string>
     <string name="hide">隐藏</string>
+    <string name="tab_character">互动</string>
+    <string name="character_switch">在背屏显示互动角色</string>
+    <string name="character_choose">选择角色和服装</string>
+    <string name="character_download">下载并使用</string>
+    <string name="character_use">使用此模型</string>
+    <string name="character_using">正在使用</string>
+    <string name="character_preview">预览互动</string>
+    <string name="character_downloading">正在下载模型…</string>
+    <string name="character_other_download">另一个模型正在下载…</string>
+    <string name="character_downloaded">已下载，可离线使用</string>
+    <string name="character_download_failed">下载失败，点按重试。</string>
+    <string name="character_needs_model">请先下载一个模型</string>
+    <string name="character_needs_wallpaper">请在「壁纸」开启「在背屏显示」</string>
+    <string name="character_ready">在背屏壁纸上向右滑即可进入</string>
+    <string name="character_gesture_help">在背屏壁纸上右滑进入互动页，左滑返回。轻点角色触发互动，长按后拖动可提起。</string>
 </resources>

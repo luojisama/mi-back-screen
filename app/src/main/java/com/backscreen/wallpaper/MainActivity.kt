@@ -17,6 +17,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.backscreen.wallpaper.battery.BatteryFragment
 import com.backscreen.wallpaper.camera.CameraFragment
+import com.backscreen.wallpaper.character.CharacterFragment
 import com.backscreen.wallpaper.core.BackScreen
 import com.backscreen.wallpaper.core.KeeperService
 import com.backscreen.wallpaper.core.RearCommands
@@ -226,6 +227,7 @@ class MainActivity : AppCompatActivity() {
         Feature.BATTERY -> BatteryFragment()
         Feature.MIRROR -> MirrorFragment()
         Feature.CAMERA -> CameraFragment()
+        Feature.CHARACTER -> CharacterFragment()
     }
 
     private fun refresh() {
