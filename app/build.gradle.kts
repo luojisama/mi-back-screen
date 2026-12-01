@@ -21,11 +21,11 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.backscreen.wallpaper"
+        applicationId = "com.backscreen.wallpaper.zh"
         minSdk = 35 // Android 15 and up; the one phone it's for runs Android 16 (HyperOS 3)
         targetSdk = 36
         versionCode = 10
-        versionName = "2.1"
+        versionName = "2.1-zh.1"
     }
 
     signingConfigs {

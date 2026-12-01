@@ -1,6 +1,7 @@
 package com.backscreen.wallpaper.core
 
 import android.content.pm.PackageManager
+import com.backscreen.wallpaper.rear.RearHostActivity
 import rikka.shizuku.Shizuku
 import java.io.ByteArrayOutputStream
 import java.io.Closeable
@@ -57,7 +58,8 @@ object RearCommands {
      * It stays only if it carries [token], the one the keeper gave this launch.
      */
     fun launchHost(packageName: String, displayId: Int, token: String) = run(
-        AM, "start", "--display", displayId.toString(), "-n", "$packageName/.rear.RearHostActivity",
+        AM, "start", "--display", displayId.toString(), "-n",
+        "$packageName/${RearHostActivity::class.java.name}",
         "--es", EXTRA_TOKEN, token,
     )
 
