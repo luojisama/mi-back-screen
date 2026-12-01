@@ -42,6 +42,7 @@ import com.backscreen.wallpaper.core.RearOwner
 import com.backscreen.wallpaper.core.RearState
 import com.backscreen.wallpaper.core.RearTweaks
 import com.backscreen.wallpaper.core.ShizukuState
+import com.backscreen.wallpaper.core.RootAccess
 import com.backscreen.wallpaper.mirror.AppLabels
 import com.backscreen.wallpaper.mirror.MirrorSettings
 import com.backscreen.wallpaper.notifications.NotificationAccess
@@ -185,6 +186,7 @@ object AppDialogs {
         val rear = BackScreen.findRearDisplay(context)
         return listOfNotNull(
             context.getString(R.string.diag_version, info.versionName, info.longVersionCode.toInt()),
+            context.getString(if (RootAccess.ready) R.string.root_ready else R.string.root_not_active),
             context.getString(R.string.diag_shizuku, context.getString(shizukuStatus(ShizukuState.read(context)))),
             context.getString(R.string.diag_owner, ownerName(context)),
             context.getString(R.string.diag_rear_state, BackScreen.stateName(rear?.state)),
@@ -256,7 +258,8 @@ object AppDialogs {
     /** Fills [list] with Setup help's steps, unless they're as [shown]; returns what it shows. */
     fun fillSetupSteps(activity: Activity, list: LinearLayout, shown: List<Any>?): List<Any> {
         val shizuku = ShizukuState.read(activity)
-        val shizukuReady = shizuku == ShizukuState.READY
+        val rootReady = RootAccess.ready
+        val accessReady = rootReady || shizuku == ShizukuState.READY
         val alarms = activity.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
         val battery = activity.getSystemService(PowerManager::class.java)
             .isIgnoringBatteryOptimizations(activity.packageName)
@@ -276,14 +279,22 @@ object AppDialogs {
         // The keeper's own notification, once it has run and made its channel.
         val keeperRan = nm.getNotificationChannel(KeeperService.KEEPER_CHANNEL_ID) != null
         val keeperShown = KeeperService.isNotificationShown(activity)
-        val state = listOf(shizuku, alarms, battery, notifications, notificationAccess, mirror, posting, keeperRan, keeperShown)
+        val state = listOf(shizuku, rootReady, alarms, battery, notifications, notificationAccess, mirror, posting, keeperRan, keeperShown)
         if (state == shown) return state
         list.removeAllViews()
         addStep(
-            list, R.string.shizuku_title,
-            activity.getString(R.string.setup_shizuku_text) + "\n" + activity.getString(shizukuStatus(shizuku)),
-            Step.of(shizukuReady), shizukuAction(shizuku),
-        ) { (activity as? MainActivity)?.fixShizuku(shizuku) }
+            list, R.string.use_root,
+            activity.getString(if (rootReady) R.string.root_ready else R.string.setup_root_text),
+            if (rootReady) Step.of(true) else Step.UNKNOWN,
+            if (rootReady) null else R.string.use_root,
+        ) { (activity as? MainActivity)?.requestRoot() }
+        if (!rootReady) {
+            addStep(
+                list, R.string.shizuku_title,
+                activity.getString(R.string.setup_shizuku_text) + "\n" + activity.getString(shizukuStatus(shizuku)),
+                Step.of(accessReady), shizukuAction(shizuku),
+            ) { (activity as? MainActivity)?.fixShizuku(shizuku) }
+        }
         addStep(
             list, R.string.setup_alarms_title, activity.getString(R.string.setup_alarms_text), Step.of(alarms),
             R.string.allow_alarms,
@@ -304,9 +315,9 @@ object AppDialogs {
         if (notifications) {
             addStep(
                 list, R.string.access_title, activity.getString(R.string.setup_notifications_text), Step.of(notificationAccess),
-                if (shizukuReady) R.string.allow_access else R.string.open_settings,
+                if (accessReady) R.string.allow_access else R.string.open_settings,
             ) {
-                if (shizukuReady) NotificationAccess.grant(activity) {} else NotificationAccess.openSettings(activity)
+                if (accessReady) NotificationAccess.grant(activity) {} else NotificationAccess.openSettings(activity)
             }
         }
         if (mirror) {

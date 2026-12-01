@@ -22,6 +22,7 @@ import com.backscreen.wallpaper.core.KeeperService
 import com.backscreen.wallpaper.core.RearCommands
 import com.backscreen.wallpaper.core.RearState
 import com.backscreen.wallpaper.core.ShizukuState
+import com.backscreen.wallpaper.core.RootAccess
 import com.backscreen.wallpaper.mirror.MirrorFragment
 import com.backscreen.wallpaper.notifications.NotificationsFragment
 import com.backscreen.wallpaper.ui.AppDialogs
@@ -113,6 +114,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.menu_refresh -> refreshBackScreen()
                 R.id.menu_diagnostics -> DiagnosticsDialog.show(supportFragmentManager)
                 R.id.menu_setup_help -> showSetupHelp()
+                R.id.menu_root -> requestRoot()
                 R.id.menu_about -> AppDialogs.about(this)
                 else -> return@setOnMenuItemClickListener false
             }
@@ -239,7 +241,7 @@ class MainActivity : AppCompatActivity() {
         val state = ShizukuState.read(this)
         val running = state == ShizukuState.NOT_ALLOWED || state == ShizukuState.BLOCKED
         val settled = SystemClock.uptimeMillis() - createdAt > BANNER_GRACE_MS
-        shizukuMissing = state != ShizukuState.READY && (running || settled)
+        shizukuMissing = !RootAccess.ready && state != ShizukuState.READY && (running || settled)
         banner.visibility = if (shizukuMissing) View.VISIBLE else View.GONE
         val (title, text, button) = when (state) {
             ShizukuState.READY -> return
@@ -303,6 +305,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showSetupHelp() = SetupHelpDialog.show(supportFragmentManager)
+
+    fun requestRoot() {
+        if (RootAccess.checking) return
+        snackbar(R.string.root_checking, Snackbar.LENGTH_LONG)
+        RootAccess.request(this) { granted ->
+            if (isFinishing || isDestroyed) return@request
+            refresh()
+            snackbar(if (granted) R.string.root_ready else R.string.root_unavailable, Snackbar.LENGTH_LONG)
+        }
+    }
 
     /** Something needs Shizuku, which isn't ready: says so, with Setup help to sort it out. */
     fun needShizuku() {

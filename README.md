@@ -4,7 +4,9 @@
 
 基于上游 [Mi Back Screen 2.1](https://github.com/totallynotkasai/mi-back-screen/releases/tag/v2.1) 的简体中文本地化。系统使用简体中文时，应用显示为「妙享背屏工具」。也可在 Android 的「应用语言」设置里切换简体中文和英文。
 
-中文版使用独立包名 `com.backscreen.wallpaper.zh`，可以与上游版同时安装。使用时请在 Shizuku 中给中文版单独授权。若需要切换版本，先关闭原先正在运行的背屏壁纸，再开启另一个版本。
+中文版使用独立包名 `com.backscreen.wallpaper.zh`，可以与上游版同时安装。若需要切换版本，先关闭原先正在运行的背屏壁纸，再开启另一个版本。
+
+已有 Root 时，在右上角菜单点「使用 Root」，然后在 Root 管理器中允许「妙享背屏工具」。授权后可直接使用背屏，也可以沿用 Shizuku 授权方式。
 
 在「壁纸」中点「选择图片」，选择 GIF 后开启「在背屏显示」。需要叠加时间时，打开同页「时钟」设置。
 

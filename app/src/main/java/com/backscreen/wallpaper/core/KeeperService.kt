@@ -421,7 +421,11 @@ class KeeperService : Service() {
      * Shizuku connected or allowed this app: the wallpaper goes up if it was waiting, and Xiaomi's
      * settings are put back if anything is owed.
      */
-    private fun onShizukuReady() {
+    private fun onShizukuReady() = onAccessReady()
+
+    internal fun onAccessReady() {
+        if (!RearCommands.isReady()) return
+        shellRunner.runWaiting()
         applyIfWaiting()
         putBackTweaksIfIdle()
         checkLitTime()
@@ -430,7 +434,7 @@ class KeeperService : Service() {
     private fun applyIfWaiting() {
         if (!isWaitingForShizuku || !RearCommands.isReady()) return
         stopWaiting()
-        BackScreen.log("Shizuku is ready")
+        BackScreen.log("Privileged access is ready")
         if (RearState.snapshot(this).guardsWallpaper) apply()
     }
 

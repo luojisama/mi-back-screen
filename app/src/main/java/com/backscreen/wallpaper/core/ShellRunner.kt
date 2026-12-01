@@ -34,12 +34,12 @@ class ShellRunner {
                 stopped -> BackScreen.trace("The keeper has stopped; shell work dropped")
                 RearCommands.isReady() -> execute(block)
                 else -> {
-                    BackScreen.log("Shizuku isn't running or this app isn't allowed")
+                    BackScreen.log("Privileged access isn't ready")
                     onUnavailable()
                 }
             }
         }
-        if (Shizuku.pingBinder()) {
+        if (RearCommands.isReady() || (Shizuku.pingBinder() && !RootAccess.checking)) {
             task()
         } else {
             waiting += task

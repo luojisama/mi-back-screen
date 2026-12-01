@@ -1,6 +1,7 @@
 package com.backscreen.wallpaper
 
 import android.app.Application
+import com.backscreen.wallpaper.core.RootAccess
 import com.backscreen.wallpaper.core.Schedules
 import com.backscreen.wallpaper.wallpaper.Gallery
 import com.google.android.material.color.DynamicColors
@@ -8,6 +9,7 @@ import com.google.android.material.color.DynamicColors
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
+        RootAccess.restore(this)
         // Material You: take the app's colours from the phone's wallpaper.
         DynamicColors.applyToActivitiesIfAvailable(this)
         Gallery.migrate(this)

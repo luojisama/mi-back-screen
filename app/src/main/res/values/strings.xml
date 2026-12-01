@@ -58,20 +58,26 @@
     <string name="shizuku_blocked">Running, but it won\'t ask again for this app. Open Shizuku, go to Authorized apps and switch Mi Back Screen on.</string>
     <string name="shizuku_not_installed">Not installed. Get the free Shizuku app, start it, then come back.</string>
     <string name="shizuku_banner_not_running">Shizuku isn\'t running</string>
-    <string name="shizuku_banner_not_running_text">Mi Back Screen needs Shizuku to use the back screen. Start it with wireless debugging or from your computer, then come back.</string>
+    <string name="shizuku_banner_not_running_text">Start Shizuku with wireless debugging or from your computer. On a rooted phone, you can choose Use Root from the menu.</string>
     <string name="shizuku_banner_not_allowed">Allow Shizuku access</string>
     <string name="shizuku_banner_not_allowed_text">Shizuku is running, but Mi Back Screen isn\'t allowed to use it yet.</string>
     <string name="shizuku_banner_blocked">Allow in Shizuku</string>
     <string name="shizuku_banner_blocked_text">Shizuku won\'t ask again for Mi Back Screen. Open Shizuku, go to Authorized apps and switch Mi Back Screen on.</string>
     <string name="shizuku_banner_not_installed">Shizuku isn\'t installed</string>
-    <string name="shizuku_banner_not_installed_text">Mi Back Screen needs the free Shizuku app to use the back screen. Get it, start it, then come back.</string>
+    <string name="shizuku_banner_not_installed_text">Install and start Shizuku, or choose Use Root from the menu if your phone is rooted.</string>
     <string name="allow_access">Allow access</string>
     <string name="open_shizuku">Open Shizuku</string>
     <string name="get_shizuku">Get Shizuku</string>
     <string name="shizuku_denied">Shizuku access wasn\'t allowed</string>
     <string name="shizuku_cant_open">Couldn\'t open Shizuku</string>
     <string name="no_browser">No browser to open it in</string>
-    <string name="need_shizuku">Shizuku isn\'t ready</string>
+    <string name="need_shizuku">Allow Root or Shizuku first</string>
+    <string name="use_root">Use Root</string>
+    <string name="root_checking">Requesting Root authorization…</string>
+    <string name="root_ready">Root access is ready</string>
+    <string name="root_unavailable">Root access was not granted. Check your Root manager.</string>
+    <string name="root_not_active">Root access is not active</string>
+    <string name="setup_root_text">If this phone is rooted, authorize this app in your Root manager.</string>
 
     <!-- Setup help. -->
     <string name="setup_shizuku_text">Mi Back Screen runs a few fixed commands through Shizuku to use the back screen.</string>
@@ -299,7 +305,7 @@
     <string name="notifications_on_no_access">On · needs notification access</string>
     <string name="access_title">Notification access</string>
     <string name="access_allowed">Allowed. Notifications are read on the phone to show them on the back screen, and never stored or sent anywhere.</string>
-    <string name="access_needed">Needed to show your notifications. Shizuku can allow it in one tap.</string>
+    <string name="access_needed">Needed to show your notifications. Use your authorized Root or Shizuku access to grant it.</string>
     <string name="access_needed_settings">Needed to show your notifications. In Settings, switch on Mi Back Screen. If it\'s greyed out, first open App info → ⋮ → Allow restricted settings.</string>
     <string name="access_remove">Remove access</string>
     <string name="open_settings">Open settings</string>

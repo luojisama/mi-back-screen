@@ -13,8 +13,7 @@ import kotlin.concurrent.thread
 data class ExecResult(val code: Int?, val out: String, val err: String)
 
 /**
- * The only privileged commands this app runs. Shizuku executes them with shell (ADB-level)
- * access. Arguments go straight to the process (no shell), so nothing can be injected.
+ * The fixed privileged commands this app runs through Shizuku or an authorized Root provider.
  *
  * Each has a time limit ([exec]): the keeper runs them one at a time, so one that hung would
  * hold up every command after it.
@@ -50,8 +49,9 @@ object RearCommands {
         "com.xiaomi.mirror/.SubscreenLauncher",
     )
 
-    fun isReady() =
+    fun isReady() = RootAccess.ready || runCatching {
         Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+    }.getOrDefault(false)
 
     /**
      * Our one window on the back screen (RearHostActivity), from [packageName], on [displayId].
@@ -178,7 +178,7 @@ object RearCommands {
 
     /** Runs [command]: "ok", or what went wrong ([summary]). */
     private fun run(vararg command: String): String {
-        if (!isReady()) return "Shizuku not ready"
+        if (!isReady()) return "Privileged access not ready"
         return try {
             summary(exec(TIMEOUT_MS) { newProcess(arrayOf(*command)) })
         } catch (e: Exception) {
@@ -268,6 +268,7 @@ object RearCommands {
         ).apply { isAccessible = true }
     }
 
-    private fun newProcess(command: Array<String>) =
-        newProcessMethod.invoke(null, command, null, null) as Process
+    private fun newProcess(command: Array<String>): Process =
+        if (RootAccess.ready) ProcessBuilder("su", "-c", RootAccess.shellCommand(command)).start()
+        else newProcessMethod.invoke(null, command, null, null) as Process
 }
