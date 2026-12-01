@@ -57,6 +57,7 @@ data class ClockSettings(
     val bgColor: Int? = null,
     val bgOpacity: Int = 0,
     val dotTheme: DotTheme = DotTheme.AUTO,
+    val dotCustomColor: Int? = null,
     val dotTimeFormat: DotTimeFormat = DotTimeFormat.SYSTEM,
 )
 
@@ -125,8 +126,9 @@ class ClockLayer @JvmOverloads constructor(
         get() {
             if (settings.style != ClockStyle.DOT) return settings.color ?: autoTextColor
             val base = autoTextColor
-            return ColorUtils.blendARGB(base, settings.dotTheme.accent(base), 0.28f)
+            return ColorUtils.blendARGB(base, dotAccent, 0.28f)
         }
+    private val dotAccent get() = settings.dotTheme.accent(autoTextColor, settings.dotCustomColor)
     val autoBgColor get() = if (isLight(textColor)) shadeDark else shadeLight
     val bgColor get() = settings.bgColor ?: autoBgColor
 
@@ -259,7 +261,7 @@ class ClockLayer @JvmOverloads constructor(
             } else {
                 city.label.ifBlank { context.getString(R.string.weather_current_location) }
             }
-            val battery = ChargingStatus.read(context)?.level?.let { context.getString(R.string.percent, it) } ?: "—"
+            val battery = ChargingStatus.read(context)?.level
             val dot24 = when (settings.dotTimeFormat) {
                 DotTimeFormat.SYSTEM -> is24
                 DotTimeFormat.TWELVE -> false
@@ -389,7 +391,7 @@ class ClockLayer @JvmOverloads constructor(
     private fun applyColors() {
         val h = height
         val look = shownLook()
-        dotFace?.tint(look.text, settings.dotTheme.accent(look.text))
+        dotFace?.tint(look.text, dotAccent)
         if (dotFace != null) invalidate()
         for (field in fields) {
             field.view.setTextColor(look.text)
@@ -623,7 +625,7 @@ class ClockLayer @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (dotFace == null || height == 0) return
-        val accent = settings.dotTheme.accent(shownLook().text)
+        val accent = dotAccent
         dotDecor.color = ColorUtils.setAlphaComponent(accent, 38)
         dotDecor.strokeWidth = height * 0.0027f
         canvas.drawPoints(backgroundDots, dotDecor)

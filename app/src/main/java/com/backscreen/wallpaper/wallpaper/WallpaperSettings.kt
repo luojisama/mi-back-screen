@@ -16,6 +16,7 @@ object WallpaperSettings : FeatureSettings("backscreen") {
     private const val KEY_CLOCK = "clock"
     private const val KEY_CLOCK_STYLE = "clock_style"
     private const val KEY_DOT_THEME = "dot_theme"
+    private const val KEY_DOT_CUSTOM_COLOR = "dot_custom_color"
     private const val KEY_DOT_TIME_FORMAT = "dot_time_format"
     private const val KEY_CLOCK_X = "clock_x"
     private const val KEY_CLOCK_Y = "clock_y"
@@ -107,6 +108,11 @@ object WallpaperSettings : FeatureSettings("backscreen") {
         prefs(context).edit().putString(KEY_DOT_THEME, theme.name).apply()
     }
 
+    fun setDotCustomColor(context: Context, color: Int) {
+        prefs(context).edit().putInt(KEY_DOT_CUSTOM_COLOR, color)
+            .putString(KEY_DOT_THEME, DotTheme.CUSTOM.name).apply()
+    }
+
     fun setDotTimeFormat(context: Context, format: DotTimeFormat) {
         prefs(context).edit().putString(KEY_DOT_TIME_FORMAT, format.name).apply()
     }
@@ -125,6 +131,7 @@ object WallpaperSettings : FeatureSettings("backscreen") {
             bgColor = if (p.contains(KEY_CLOCK_BG_COLOR)) p.getInt(KEY_CLOCK_BG_COLOR, 0) else null,
             bgOpacity = p.getInt(KEY_CLOCK_BG_OPACITY, 0),
             dotTheme = DotTheme.entries.firstOrNull { it.name == p.getString(KEY_DOT_THEME, null) } ?: DotTheme.AUTO,
+            dotCustomColor = if (p.contains(KEY_DOT_CUSTOM_COLOR)) p.getInt(KEY_DOT_CUSTOM_COLOR, 0) else null,
             dotTimeFormat = DotTimeFormat.entries.firstOrNull { it.name == p.getString(KEY_DOT_TIME_FORMAT, null) } ?: DotTimeFormat.SYSTEM,
         )
     }

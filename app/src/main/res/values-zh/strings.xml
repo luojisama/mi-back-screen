@@ -168,6 +168,13 @@
     <string name="dot_theme_violet">鸢尾紫</string>
     <string name="dot_theme_mint">薄荷绿</string>
     <string name="dot_theme_amber">琥珀金</string>
+    <string name="dot_theme_custom">RGB 自定义</string>
+    <string name="dot_theme_custom_color">自定义 · %1$s</string>
+    <string name="colour_rgb_red">红色 R</string>
+    <string name="colour_rgb_green">绿色 G</string>
+    <string name="colour_rgb_blue">蓝色 B</string>
+    <string name="colour_rgb_range">输入 0–255</string>
+    <string name="colour_hex_invalid">输入 6 位十六进制色值</string>
     <string name="dot_time_format">时间制式</string>
     <string name="dot_time_system">跟随系统</string>
     <string name="dot_time_twelve">12 小时</string>

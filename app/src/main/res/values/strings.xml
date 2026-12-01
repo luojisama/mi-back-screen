@@ -189,6 +189,13 @@
     <string name="dot_theme_violet">Violet</string>
     <string name="dot_theme_mint">Mint</string>
     <string name="dot_theme_amber">Amber</string>
+    <string name="dot_theme_custom">Custom RGB</string>
+    <string name="dot_theme_custom_color">Custom · %1$s</string>
+    <string name="colour_rgb_red">Red R</string>
+    <string name="colour_rgb_green">Green G</string>
+    <string name="colour_rgb_blue">Blue B</string>
+    <string name="colour_rgb_range">Enter 0–255</string>
+    <string name="colour_hex_invalid">Enter a six-digit hex colour</string>
     <string name="dot_time_format">Time format</string>
     <string name="dot_time_system">System</string>
     <string name="dot_time_twelve">12-hour</string>

@@ -14,6 +14,7 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.InputFilter
+import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
@@ -53,6 +54,7 @@ object ColorPicker {
      */
     fun show(
         context: Context, title: Int, autoSummary: Int, current: Int?, auto: Int,
+        editRgb: Boolean = false,
         onPicked: (Int?) -> Unit,
     ) {
         val builder = MaterialAlertDialogBuilder(context)
@@ -108,6 +110,33 @@ object ColorPicker {
             addView(hex, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = (8 * dp).toInt() })
 
+        val rgbLabels = listOf(R.string.colour_rgb_red, R.string.colour_rgb_green, R.string.colour_rgb_blue)
+        val rgbFields = if (editRgb) {
+            val rgb = LinearLayout(ctx)
+            manual.addView(rgb, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            rgbLabels.map { label ->
+                val input = EditText(ctx).apply {
+                    id = View.generateViewId()
+                    inputType = InputType.TYPE_CLASS_NUMBER
+                    isSingleLine = true
+                    gravity = Gravity.CENTER
+                    setSelectAllOnFocus(true)
+                    filters = arrayOf(InputFilter.LengthFilter(3))
+                    contentDescription = ctx.getString(label)
+                }
+                rgb.addView(LinearLayout(ctx).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(text(ctx, label, com.google.android.material.R.attr.textAppearanceLabelLarge,
+                        com.google.android.material.R.attr.colorOnSurfaceVariant).apply {
+                        gravity = Gravity.CENTER
+                        labelFor = input.id
+                    })
+                    addView(input, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+                }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+                input
+            }
+        } else emptyList()
+
         val spectrum = SpectrumView(ctx)
         manual.addView(spectrum, LinearLayout.LayoutParams(MATCH_PARENT, (160 * dp).toInt()).apply {
             topMargin = (16 * dp).toInt()
@@ -137,7 +166,17 @@ object ColorPicker {
             syncing = true
             val color = Color.HSVToColor(hsv)
             (swatch.background as GradientDrawable).setColor(color)
-            if (from !== hex) hex.setText("#%06X".format(Locale.US, color and 0xFFFFFF))
+            if (from !== hex) {
+                hex.setText("#%06X".format(Locale.US, color and 0xFFFFFF))
+                hex.error = null
+            }
+            if (rgbFields.isNotEmpty()) {
+                val values = intArrayOf(Color.red(color), Color.green(color), Color.blue(color))
+                rgbFields.forEachIndexed { index, input ->
+                    if (from !== input) input.setText(values[index].toString())
+                    input.error = null
+                }
+            }
             if (from !== spectrum) spectrum.set(hsv[0], hsv[1], hsv[2])
             if (from !== brightness) brightness.value = (hsv[2] * 100).roundToInt().toFloat().coerceIn(0f, 100f)
             spectrum.value = hsv[2]
@@ -177,7 +216,17 @@ object ColorPicker {
             if (digits.length != 6) return@doAfterTextChanged
             val color = digits.toIntOrNull(16) ?: return@doAfterTextChanged
             Color.colorToHSV(color or 0xFF000000.toInt(), hsv)
+            hex.error = null
             chose(hex)
+        }
+        fun channel(input: EditText) = input.text.toString().toIntOrNull()?.takeIf { it in 0..255 }
+        for (input in rgbFields) input.doAfterTextChanged {
+            if (syncing) return@doAfterTextChanged
+            val values = rgbFields.mapNotNull(::channel)
+            input.error = if (input.text.isNotEmpty() && channel(input) == null) ctx.getString(R.string.colour_rgb_range) else null
+            if (values.size != rgbFields.size) return@doAfterTextChanged
+            Color.colorToHSV(Color.rgb(values[0], values[1], values[2]), hsv)
+            chose(input)
         }
         for (p in presets) p.setOnClickListener {
             Color.colorToHSV(p.color, hsv)
@@ -185,12 +234,30 @@ object ColorPicker {
         }
         sync()
 
-        builder
+        val dialog = builder
             .setTitle(title)
             .setView(ScrollView(ctx).apply { addView(content) })
             .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.ok) { _, _ -> onPicked(if (isAuto) null else Color.HSVToColor(hsv)) }
+            .setPositiveButton(R.string.ok, null)
             .show()
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+            if (editRgb && !isAuto) {
+                val invalid = rgbFields.firstOrNull { channel(it) == null }
+                if (invalid != null) {
+                    invalid.error = ctx.getString(R.string.colour_rgb_range)
+                    invalid.requestFocus()
+                    return@setOnClickListener
+                }
+                val digits = hex.text.toString().removePrefix("#")
+                if (digits.length != 6 || digits.toIntOrNull(16) == null) {
+                    hex.error = ctx.getString(R.string.colour_hex_invalid)
+                    hex.requestFocus()
+                    return@setOnClickListener
+                }
+            }
+            onPicked(if (isAuto) null else Color.HSVToColor(hsv))
+            dialog.dismiss()
+        }
     }
 
     private fun text(context: Context, text: Int, appearance: Int, color: Int) = TextView(context).apply {

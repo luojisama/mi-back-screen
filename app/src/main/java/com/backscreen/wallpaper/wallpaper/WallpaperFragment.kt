@@ -42,6 +42,7 @@ import com.backscreen.wallpaper.ui.needShizuku
 import com.backscreen.wallpaper.ui.setChipsEnabled
 import com.backscreen.wallpaper.ui.snackbar
 import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -96,6 +97,9 @@ class WallpaperFragment : Fragment(R.layout.fragment_wallpaper), Refreshable {
     private lateinit var clockOptions: View
     private lateinit var clockStyles: ChipGroup
     private lateinit var dotClockOptions: View
+    private lateinit var dotThemeChoices: ChipGroup
+    private lateinit var dotThemeChips: Map<DotTheme, Chip>
+    private var syncingDotTheme = false
     private lateinit var weatherCity: Button
     private lateinit var clockColorRow: View
     private lateinit var alignX: MaterialButtonToggleGroup
@@ -642,11 +646,34 @@ class WallpaperFragment : Fragment(R.layout.fragment_wallpaper), Refreshable {
             clockChanged()
         }
         val settings = WallpaperSettings.clockSettings(ctx)
-        view.findViewById<ChipGroup>(R.id.dotThemeChoices)
-            .addChoiceChips(DotTheme.entries, settings.dotTheme, { getString(it.label) }) { theme ->
+        dotThemeChoices = view.findViewById(R.id.dotThemeChoices)
+        val themeChips = dotThemeChoices.addChoiceChips(DotTheme.entries, settings.dotTheme, { getString(it.label) }) { theme ->
+            if (!syncingDotTheme && theme != DotTheme.CUSTOM) {
                 WallpaperSettings.setDotTheme(ctx, theme)
                 clockChanged()
             }
+        }
+        dotThemeChips = DotTheme.entries.zip(themeChips).toMap()
+        for (chip in themeChips) {
+            chip.isCheckedIconVisible = false
+            chip.isChipIconVisible = true
+            chip.chipIconTint = null
+            chip.chipIconSize = 15 * resources.displayMetrics.density
+        }
+        dotThemeChips.getValue(DotTheme.CUSTOM).setOnClickListener {
+            showDotThemeColors()
+            val selected = clock.settings
+            val base = clock.autoTextColor
+            ColorPicker.show(
+                ctx, R.string.dot_theme_custom, R.string.colour_auto_text,
+                selected.dotCustomColor ?: selected.dotTheme.accent(base),
+                DotTheme.AUTO.accent(base), editRgb = true,
+            ) { color ->
+                if (color == null) WallpaperSettings.setDotTheme(ctx, DotTheme.AUTO)
+                else WallpaperSettings.setDotCustomColor(ctx, color)
+                clockChanged()
+            }
+        }
         view.findViewById<ChipGroup>(R.id.dotTimeChoices)
             .addChoiceChips(DotTimeFormat.entries, settings.dotTimeFormat, { getString(it.label) }) { format ->
                 WallpaperSettings.setDotTimeFormat(ctx, format)
@@ -772,12 +799,35 @@ class WallpaperFragment : Fragment(R.layout.fragment_wallpaper), Refreshable {
         swatch(clockColorSwatch, clock.textColor)
         swatch(clockBgSwatch, clock.bgColor)
         clockOpacityValue.text = getString(R.string.percent, settings.bgOpacity)
+        showDotThemeColors()
+    }
+
+    private fun showDotThemeColors() {
+        val settings = clock.settings
+        val active = dotThemeChips.getValue(settings.dotTheme)
+        if (dotThemeChoices.checkedChipId != active.id) {
+            syncingDotTheme = true
+            dotThemeChoices.check(active.id)
+            syncingDotTheme = false
+        }
+        for ((theme, chip) in dotThemeChips) {
+            val rgb = settings.dotCustomColor.takeIf { theme == DotTheme.CUSTOM }
+            val color = rgb ?: theme.accent(clock.autoTextColor)
+            chip.chipIcon = swatchDrawable(chip, color)
+            if (theme == DotTheme.CUSTOM) {
+                chip.contentDescription = rgb?.let { getString(R.string.dot_theme_custom_color, formatColor(it)) }
+            }
+        }
     }
 
     private fun formatColor(color: Int) = "#%06X".format(Locale.US, color and 0xFFFFFF)
 
     private fun swatch(view: View, color: Int) {
-        view.background = GradientDrawable().apply {
+        view.background = swatchDrawable(view, color)
+    }
+
+    private fun swatchDrawable(view: View, color: Int) =
+        GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(color)
             setStroke(
@@ -785,7 +835,6 @@ class WallpaperFragment : Fragment(R.layout.fragment_wallpaper), Refreshable {
                 MaterialColors.getColor(view, com.google.android.material.R.attr.colorOutline)
             )
         }
-    }
 
     /** Matches the preview to the rear display's size and camera cutout. */
     private fun showRearShape() {
