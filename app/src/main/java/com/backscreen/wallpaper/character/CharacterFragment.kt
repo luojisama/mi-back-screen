@@ -1,107 +1,200 @@
 package com.backscreen.wallpaper.character
 
+import android.icu.text.Transliterator
 import android.os.Bundle
 import android.text.format.Formatter
+import android.view.LayoutInflater
 import android.view.View
-import android.widget.ArrayAdapter
-import android.widget.Spinner
+import android.view.ViewGroup
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
 import com.backscreen.wallpaper.R
 import com.backscreen.wallpaper.rear.RearHostActivity
 import com.backscreen.wallpaper.ui.MainSwitchBar
 import com.backscreen.wallpaper.ui.Refreshable
 import com.backscreen.wallpaper.wallpaper.WallpaperSettings
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputEditText
 
 class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
-    private lateinit var models: List<CharacterModel>
-    private lateinit var modelPicker: Spinner
+    private lateinit var searchIndex: CharacterSearch
     private lateinit var mainSwitch: MainSwitchBar
-    private lateinit var action: MaterialButton
-    private lateinit var preview: MaterialButton
-    private lateinit var status: TextView
+    private lateinit var search: TextInputEditText
+    private lateinit var localOnly: Chip
+    private lateinit var results: RecyclerView
+    private lateinit var resultCount: TextView
+    private lateinit var empty: TextView
+    private lateinit var adapter: ModelAdapter
+    private var preview: AlertDialog? = null
+    private var lastState: CatalogState? = null
+    private var saved = emptySet<String>()
+
+    private data class CatalogState(val selected: String?, val downloading: String?, val failed: String?)
+    private data class ModelRow(val model: CharacterModel, val downloaded: Boolean, val active: Boolean, val state: CatalogState)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val context = requireContext()
-        models = CharacterModels.catalog(context)
+        val transliterator = Transliterator.getInstance("Han-Latin; Latin-ASCII")
+        searchIndex = CharacterSearch(CharacterModels.catalog(context), transliterator::transliterate)
         mainSwitch = view.findViewById(R.id.mainSwitch)
-        modelPicker = view.findViewById(R.id.characterPicker)
-        action = view.findViewById(R.id.characterDownload)
-        preview = view.findViewById(R.id.characterPreview)
-        status = view.findViewById(R.id.characterStatus)
-        val chinese = resources.configuration.locales[0].language == "zh"
-        modelPicker.adapter = ArrayAdapter(
-            context, android.R.layout.simple_spinner_item,
-            models.map { "${it.name} · ${if (chinese) it.variantZh else it.variant}" },
-        ).apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-        val current = models.indexOfFirst { it.id == CharacterSettings.selected(context) }
-        if (current >= 0) modelPicker.setSelection(current)
+        search = view.findViewById(R.id.characterSearch)
+        localOnly = view.findViewById(R.id.characterLocalOnly)
+        results = view.findViewById(R.id.characterResults)
+        resultCount = view.findViewById(R.id.characterResultCount)
+        empty = view.findViewById(R.id.characterEmpty)
+        adapter = ModelAdapter()
+        results.layoutManager = LinearLayoutManager(context)
+        results.adapter = adapter
         mainSwitch.onCheckedChange = { enabled ->
             CharacterSettings.setEnabled(context, enabled)
             RearHostActivity.swipesChanged()
             refresh()
         }
-        action.setOnClickListener {
-            val model = models.getOrNull(modelPicker.selectedItemPosition) ?: return@setOnClickListener
-            if (CharacterModels.installed(context, model)) {
-                CharacterSettings.select(context, model)
-                RearHostActivity.swipesChanged()
-            } else {
-                CharacterModels.download(context, model, RearHostActivity::swipesChanged)
-            }
-            refresh()
-        }
-        preview.setOnClickListener {
-            val model = models.getOrNull(modelPicker.selectedItemPosition) ?: return@setOnClickListener
-            if (!CharacterModels.installed(context, model)) return@setOnClickListener
-            val layer = CharacterLayer(context)
-            layer.minimumHeight = (330 * resources.displayMetrics.density).toInt()
-            layer.show(model)
-            MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.character_preview)
-                .setView(layer)
-                .setPositiveButton(android.R.string.ok, null)
-                .setOnDismissListener { layer.close() }
-                .show()
-        }
-        modelPicker.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: android.widget.AdapterView<*>?, item: View?, position: Int, id: Long) = refresh()
-            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = refresh()
-        }
+        search.doAfterTextChanged { updateList(resetScroll = true) }
+        localOnly.setOnCheckedChangeListener { _, _ -> updateList(resetScroll = true) }
+        lastState = null
         refresh()
     }
 
     override fun refresh() {
-        if (view == null) return
-        val context = requireContext()
+        val context = view?.context ?: return
         val enabled = CharacterSettings.isEnabled(context)
-        val selected = CharacterModels.selected(context)
+        val state = CatalogState(
+            CharacterSettings.selected(context), CharacterModels.downloading, CharacterModels.failed,
+        )
+        if (state != lastState) {
+            saved = CharacterModels.installedIds(context)
+            lastState = state
+            updateList()
+        }
         mainSwitch.isChecked = enabled
         mainSwitch.setSummary(when {
             !enabled -> R.string.state_off
-            selected == null -> R.string.character_needs_model
+            state.selected !in saved -> R.string.character_needs_model
             !WallpaperSettings.isEnabled(context) -> R.string.character_needs_wallpaper
             else -> R.string.character_ready
         })
-        val candidate = models.getOrNull(modelPicker.selectedItemPosition) ?: return
-        val downloaded = CharacterModels.installed(context, candidate)
-        val using = candidate == selected
-        val downloading = CharacterModels.downloading
-        action.isEnabled = downloading == null && !using
-        preview.isEnabled = downloaded
-        action.setText(when {
-            using -> R.string.character_using
-            downloaded -> R.string.character_use
-            else -> R.string.character_download
-        })
-        status.text = when {
-            downloading == candidate.id -> getString(R.string.character_downloading)
-            downloading != null -> getString(R.string.character_other_download)
-            CharacterModels.failed == candidate.id -> getString(R.string.character_download_failed)
-            downloaded -> getString(R.string.character_downloaded)
-            else -> Formatter.formatFileSize(context, candidate.bytes)
+    }
+
+    private fun updateList(resetScroll: Boolean = false) {
+        val state = lastState ?: return
+        val input = search.text?.toString().orEmpty()
+        val models = searchIndex.find(input)
+            .filter { !localOnly.isChecked || it.id in saved }
+            .let { if (input.isBlank()) it.sortedBy { model -> model.id != state.selected } else it }
+        resultCount.text = getString(R.string.character_result_count, models.size)
+        empty.isVisible = models.isEmpty()
+        empty.setText(if (localOnly.isChecked && input.isBlank()) R.string.character_no_local else R.string.character_no_results)
+        adapter.submitList(models.map { ModelRow(it, it.id in saved, it.id == state.selected && it.id in saved, state) }) {
+            if (resetScroll) results.scrollToPosition(0)
+        }
+    }
+
+    private fun use(model: CharacterModel) {
+        val context = requireContext().applicationContext
+        val activate = {
+            CharacterSettings.select(context, model)
+            RearHostActivity.swipesChanged()
+            refresh()
+        }
+        if (CharacterModels.installed(context, model)) activate()
+        else CharacterModels.download(context, model) { if (it) activate() else refresh() }
+        refresh()
+    }
+
+    private fun tryPreview(model: CharacterModel) {
+        val context = requireContext().applicationContext
+        if (CharacterModels.installed(context, model)) showPreview(model)
+        else CharacterModels.download(context, model) { success ->
+            refresh()
+            if (success && isResumed && !isHidden && view != null) showPreview(model)
+        }
+        refresh()
+    }
+
+    private fun displayName(model: CharacterModel): String {
+        val chinese = resources.configuration.locales[0].language == "zh"
+        return if (chinese) "${model.name} · ${model.variantZh}" else "${model.nameEn} · ${model.variant}"
+    }
+
+    private fun showPreview(model: CharacterModel) {
+        preview?.dismiss()
+        val layer = CharacterLayer(requireContext())
+        val height = resources.configuration.screenHeightDp
+        layer.minimumHeight = ((height * .54f).toInt().coerceIn(140, 360) * resources.displayMetrics.density).toInt()
+        layer.show(model)
+        preview = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(displayName(model))
+            .setView(layer)
+            .setPositiveButton(android.R.string.ok, null)
+            .create().also { dialog ->
+                dialog.setOnDismissListener {
+                    layer.close()
+                    if (preview === dialog) preview = null
+                }
+                dialog.show()
+            }
+    }
+
+    override fun onDestroyView() {
+        preview?.dismiss()
+        results.adapter = null
+        lastState = null
+        super.onDestroyView()
+    }
+
+    private inner class ModelAdapter : ListAdapter<ModelRow, ModelHolder>(modelDiff) {
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ModelHolder =
+            ModelHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_character_model, parent, false))
+
+        override fun onBindViewHolder(holder: ModelHolder, position: Int) {
+            holder.bind(getItem(position))
+        }
+    }
+
+    private inner class ModelHolder(item: View) : RecyclerView.ViewHolder(item) {
+        private val title: TextView = item.findViewById(R.id.characterName)
+        private val status: TextView = item.findViewById(R.id.characterStatus)
+        private val play: MaterialButton = item.findViewById(R.id.characterPreview)
+        private val action: MaterialButton = item.findViewById(R.id.characterDownload)
+
+        fun bind(row: ModelRow) {
+            val model = row.model
+            val busy = row.state.downloading != null
+            val size = Formatter.formatFileSize(itemView.context, model.bytes)
+            title.text = displayName(model)
+            status.text = when {
+                row.state.downloading == model.id -> getString(R.string.character_downloading)
+                row.state.failed == model.id && !row.downloaded -> getString(R.string.character_download_failed)
+                row.downloaded -> getString(R.string.character_local_info, model.nameEn, size)
+                else -> getString(R.string.character_remote_info, model.nameEn, size)
+            }
+            play.setText(if (row.downloaded) R.string.character_preview else R.string.character_preview_download)
+            play.isEnabled = row.downloaded || !busy
+            play.setOnClickListener { tryPreview(model) }
+            action.setText(when {
+                row.active -> R.string.character_using
+                row.downloaded -> R.string.character_use
+                else -> R.string.character_download
+            })
+            action.isEnabled = !row.active && !busy
+            action.setOnClickListener { use(model) }
+        }
+    }
+
+    private companion object {
+        val modelDiff = object : DiffUtil.ItemCallback<ModelRow>() {
+            override fun areItemsTheSame(old: ModelRow, new: ModelRow) = old.model.id == new.model.id
+            override fun areContentsTheSame(old: ModelRow, new: ModelRow) = old == new
         }
     }
 }

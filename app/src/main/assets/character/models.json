@@ -1,146 +1,4705 @@
-[
-  {
-    "id": "KY01",
-    "name": "凯伊",
-    "variant": "Default",
-    "variantZh": "默认",
-    "path": "Kei.glb",
-    "bytes": 9627520,
-    "sha256": "eae652421d870907e5b450eac067e99bc07fe232a82af886b464d617956fa158"
-  },
-  {
-    "id": "AL01",
-    "name": "爱丽丝",
-    "variant": "Default",
-    "variantZh": "默认",
-    "path": "Arisu.glb",
-    "bytes": 7230720,
-    "sha256": "0ca6751997eb29ff6d555496cef1a921db0f4807e29b996b8be3a16569694740"
-  },
-  {
-    "id": "AL02",
-    "name": "爱丽丝",
-    "variant": "Battle",
-    "variantZh": "武装",
-    "path": "Arisu%20%28Battle%29.glb",
-    "bytes": 10569384,
-    "sha256": "11a1fbf7b5fde9252e09e8aec0fbdbe7fc91e946038682fb8e6c7c9f427fd89b"
-  },
-  {
-    "id": "AL05",
-    "name": "爱丽丝",
-    "variant": "Maid",
-    "variantZh": "女仆",
-    "path": "Arisu%20%28Maid%29.glb",
-    "bytes": 10588352,
-    "sha256": "52405f4d29a0c77f25f415a8db8d05f766da379fa796d5bcf6bcc7ee41859da1"
-  },
-  {
-    "id": "YK01",
-    "name": "优香",
-    "variant": "Default",
-    "variantZh": "默认",
-    "path": "Yuuka.glb",
-    "bytes": 5083936,
-    "sha256": "9986383537011aca594b5ce8129ef87e325f559583ed77d975170127f5fecc64"
-  },
-  {
-    "id": "YK02",
-    "name": "优香",
-    "variant": "Pajama",
-    "variantZh": "睡衣",
-    "path": "Yuuka%20%28Pajama%29.glb",
-    "bytes": 7901488,
-    "sha256": "aefed585a67fe6ab8ae2e959aa2de31ff2b973f09e361e54b5177e56317dffe1"
-  },
-  {
-    "id": "YK03",
-    "name": "优香",
-    "variant": "Sportswear",
-    "variantZh": "体操服",
-    "path": "Yuuka%20%28Sportswear%29.glb",
-    "bytes": 9093156,
-    "sha256": "35af31acac47a5267ac276119e09842cdf4b46c66554276f3af0de169eb00475"
-  },
-  {
-    "id": "TK01",
-    "name": "Toki",
-    "variant": "Default",
-    "variantZh": "默认",
-    "path": "Toki.glb",
-    "bytes": 14009820,
-    "sha256": "0c4262b5299eee40c2cc986196b04cf9bf2b8c2dbc7d135f575302cc81eeb016"
-  },
-  {
-    "id": "TK02",
-    "name": "Toki",
-    "variant": "Battle",
-    "variantZh": "武装",
-    "path": "Toki%20%28Battle%29.glb",
-    "bytes": 11141812,
-    "sha256": "56eba6e74a6f80fbeef834bcf1d70705e0fb997b2eb4ead2a6aa9a532ef7e50a"
-  },
-  {
-    "id": "TK04",
-    "name": "Toki",
-    "variant": "Bunny Girl",
-    "variantZh": "兔女郎",
-    "path": "Toki%20%28Bunny%20Girl%29.glb",
-    "bytes": 10283360,
-    "sha256": "68d19c077e952d86153b1dd93eec52b5e5d5202b2d6e986bdc744d1f65c3c082"
-  },
-  {
-    "id": "HI01",
-    "name": "日奈",
-    "variant": "Default",
-    "variantZh": "默认",
-    "path": "Hina.glb",
-    "bytes": 6712016,
-    "sha256": "0bbffb3f2e498974ae82c2d9660376d6165bf9b25c0a5e2c3fbbceb451e0d8ff"
-  },
-  {
-    "id": "HI02",
-    "name": "日奈",
-    "variant": "Dress",
-    "variantZh": "礼服",
-    "path": "Hina%20%28Dress%29.glb",
-    "bytes": 10698272,
-    "sha256": "d6ce30b87b0bbf2788e9f0ad861b78ef7696151d59ad3050957635ce417f94a9"
-  },
-  {
-    "id": "HI03",
-    "name": "日奈",
-    "variant": "Swimsuit",
-    "variantZh": "泳装",
-    "path": "Hina%20%28Swimsuit%29.glb",
-    "bytes": 5805824,
-    "sha256": "dc924a0d66e69a0cd143b160a1a27d8cd3acef5f4844e8f14558949dadda51be"
-  },
-  {
-    "id": "SH01",
-    "name": "白子",
-    "variant": "Default",
-    "variantZh": "默认",
-    "path": "Shiroko.glb",
-    "bytes": 4889640,
-    "sha256": "3d9e5c74a3e85833631f734100b5773765395902bfea8997de9aa430385f10ad"
-  },
-  {
-    "id": "SH02",
-    "name": "白子",
-    "variant": "Riding",
-    "variantZh": "骑行",
-    "path": "Shiroko%20%28Riding%29.glb",
-    "bytes": 4652964,
-    "sha256": "c717a7f131379199f50430a08512152663205c2b2879e0cec90a4b239a8a6a4e"
-  },
-  {
-    "id": "ST01",
-    "name": "白子＊恐怖",
-    "variant": "Default",
-    "variantZh": "默认",
-    "path": "Shiroko%EF%BC%8ATerror.glb",
-    "bytes": 8962464,
-    "sha256": "caba92ea7c376fced7fa8b1f516122c7b766a97f3a461a8340fa67dbb1544d47"
-  }
-]
+{
+  "revision": "06bb8e91b0b93ce9f8bf26c80ee94046fd1cb734",
+  "models": [
+    {
+      "id": "KY01",
+      "name": "凯伊",
+      "nameEn": "Kei",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Kei.glb",
+      "bytes": 9627520,
+      "gitBlob": "993fd71f887788f5911cfdd721f5a2cfde3b20ce",
+      "aliases": [
+        "柯伊"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-1f602e8cd0fff3ff",
+      "name": "爱理",
+      "nameEn": "Airi",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Airi.glb",
+      "bytes": 2211920,
+      "gitBlob": "f0e5039350106f4e6030c6d4e7015d0b28d281d7",
+      "aliases": [
+        "Kurimura Airi",
+        "栗村爱理"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-985d4f5a235243b9",
+      "name": "爱理",
+      "nameEn": "Airi",
+      "variant": "Band",
+      "variantZh": "乐队",
+      "path": "Airi%20%28Band%29.glb",
+      "bytes": 9081612,
+      "gitBlob": "3d2ffb81717f23c5d839df016726a4877900aaba",
+      "aliases": [
+        "Kurimura Airi",
+        "栗村爱理"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-21687c3d2b5a45d3",
+      "name": "茜",
+      "nameEn": "Akane",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Akane.glb",
+      "bytes": 6099504,
+      "gitBlob": "ca81e25f65e748fe1ebbcfc1f10d08e84dc034c0",
+      "aliases": [
+        "Murokasa Akane",
+        "室笠茜"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-0c7e5199901dabd4",
+      "name": "茜",
+      "nameEn": "Akane",
+      "variant": "Bunny Girl",
+      "variantZh": "兔女郎",
+      "path": "Akane%20%28Bunny%20Girl%29.glb",
+      "bytes": 3198168,
+      "gitBlob": "03028243252c3346dcbbdd6d44e1beb96bcccb93",
+      "aliases": [
+        "Murokasa Akane",
+        "室笠茜"
+      ],
+      "variantAliases": [
+        "Bunny",
+        "兔女",
+        "邦妮"
+      ]
+    },
+    {
+      "id": "wiki-78a64ee3a0a2de42",
+      "name": "茜",
+      "nameEn": "Akane",
+      "variant": "School Uniform",
+      "variantZh": "校服",
+      "path": "Akane%20%28School%20Uniform%29.glb",
+      "bytes": 3090812,
+      "gitBlob": "e30ac7e345c03c6f1e813d57c01ce2c91fc7fcf8",
+      "aliases": [
+        "Murokasa Akane",
+        "室笠茜"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-f85b06351fcf025c",
+      "name": "明里",
+      "nameEn": "Akari",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Akari.glb",
+      "bytes": 4535776,
+      "gitBlob": "213dde28926968d7b361702beb27cbbee076ab42",
+      "aliases": [
+        "Wanibuchi Akari",
+        "鳄渊明里"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-8505c11e823ae651",
+      "name": "明里",
+      "nameEn": "Akari",
+      "variant": "New Year",
+      "variantZh": "新年",
+      "path": "Akari%20%28New%20Year%29.glb",
+      "bytes": 5894036,
+      "gitBlob": "164eb6695cd040f23fee0de41e9159416be46796",
+      "aliases": [
+        "Wanibuchi Akari",
+        "鳄渊明里"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-e9577fa094070ca3",
+      "name": "亚子",
+      "nameEn": "Ako",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Ako.glb",
+      "bytes": 2006752,
+      "gitBlob": "a0aae3bcd6e9518eb8fa5a671333e1189a843e50",
+      "aliases": [
+        "Amau Ako",
+        "天雨亚子"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-2a8c59e98c6330fb",
+      "name": "亚子",
+      "nameEn": "Ako",
+      "variant": "Dress",
+      "variantZh": "礼服",
+      "path": "Ako%20%28Dress%29.glb",
+      "bytes": 8891300,
+      "gitBlob": "239991fc464a16fa14c6248ef783cd58e40ee9e3",
+      "aliases": [
+        "Amau Ako",
+        "天雨亚子"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-771512b65fa45fec",
+      "name": "青叶",
+      "nameEn": "Aoba",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Aoba.glb",
+      "bytes": 5397244,
+      "gitBlob": "6f9063feffcf87a61dd7ea1616be5e314dd14478",
+      "aliases": [
+        "Utsumi Aoba",
+        "内海青叶"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "AL01",
+      "name": "爱丽丝",
+      "nameEn": "Arisu",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Arisu.glb",
+      "bytes": 7230720,
+      "gitBlob": "672169452d9c85530637c8ed06d2f419ce8ac5b1",
+      "aliases": [
+        "Aris",
+        "Tendou Aris",
+        "天童爱丽丝"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "AL02",
+      "name": "爱丽丝",
+      "nameEn": "Arisu",
+      "variant": "Battle",
+      "variantZh": "武装",
+      "path": "Arisu%20%28Battle%29.glb",
+      "bytes": 10569384,
+      "gitBlob": "78d43cbbdf11dfecdf9c7044702376b27c8a5fac",
+      "aliases": [
+        "Aris",
+        "Tendou Aris",
+        "天童爱丽丝"
+      ],
+      "variantAliases": [
+        "Armed",
+        "战斗",
+        "武装版"
+      ]
+    },
+    {
+      "id": "AL03",
+      "name": "爱丽丝",
+      "nameEn": "Arisu",
+      "variant": "Battle / Carrier",
+      "variantZh": "武装 · 载具",
+      "path": "Arisu%20%28Battle%29%20%28Carrier%29.glb",
+      "bytes": 2218380,
+      "gitBlob": "0420395bfd5d704865f0632f48974353656c8e4b",
+      "aliases": [
+        "Aris",
+        "Tendou Aris",
+        "天童爱丽丝"
+      ],
+      "variantAliases": [
+        "Armed",
+        "战斗",
+        "武装版"
+      ]
+    },
+    {
+      "id": "AL04",
+      "name": "爱丽丝",
+      "nameEn": "Arisu",
+      "variant": "Battle / Scenario",
+      "variantZh": "武装 · 剧情",
+      "path": "Arisu%20%28Battle%29%20%28Scenario%29.glb",
+      "bytes": 3671440,
+      "gitBlob": "8755fee7a00ce224452db5db38fcf29a20ea846e",
+      "aliases": [
+        "Aris",
+        "Tendou Aris",
+        "天童爱丽丝"
+      ],
+      "variantAliases": [
+        "Armed",
+        "战斗",
+        "武装版"
+      ]
+    },
+    {
+      "id": "AL05",
+      "name": "爱丽丝",
+      "nameEn": "Arisu",
+      "variant": "Maid",
+      "variantZh": "女仆",
+      "path": "Arisu%20%28Maid%29.glb",
+      "bytes": 10588352,
+      "gitBlob": "f0ba305be72b512c290640c07d7f322386c3a6ce",
+      "aliases": [
+        "Aris",
+        "Tendou Aris",
+        "天童爱丽丝"
+      ],
+      "variantAliases": [
+        "女仆服",
+        "女仆装"
+      ]
+    },
+    {
+      "id": "wiki-72ac800fd50cec48",
+      "name": "爱露",
+      "nameEn": "Aru",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Aru.glb",
+      "bytes": 4948276,
+      "gitBlob": "e3b962ec708b401672651c09eb37e5e3fb15c5b0",
+      "aliases": [
+        "Rikuhachima Aru",
+        "陆八魔爱露"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-21ac524b94950415",
+      "name": "爱露",
+      "nameEn": "Aru",
+      "variant": "Dress",
+      "variantZh": "礼服",
+      "path": "Aru%20%28Dress%29.glb",
+      "bytes": 7747780,
+      "gitBlob": "41183337aaebfaaa34723cd9addd0a7dda3b6c6b",
+      "aliases": [
+        "Rikuhachima Aru",
+        "陆八魔爱露"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-d4972fe2f257fa82",
+      "name": "爱露",
+      "nameEn": "Aru",
+      "variant": "New Year",
+      "variantZh": "新年",
+      "path": "Aru%20%28New%20Year%29.glb",
+      "bytes": 7450720,
+      "gitBlob": "0258a2aa779d0bd622565ddb0a77cf7a12d84032",
+      "aliases": [
+        "Rikuhachima Aru",
+        "陆八魔爱露"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-018b10b35dcaafea",
+      "name": "明日奈",
+      "nameEn": "Asuna",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Asuna.glb",
+      "bytes": 6123456,
+      "gitBlob": "118d19012d450f2f550e36b8d7e4aedc121de4b9",
+      "aliases": [
+        "Ichinose Asuna",
+        "一之濑明日奈"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-9e98ae8502c2938f",
+      "name": "明日奈",
+      "nameEn": "Asuna",
+      "variant": "Bunny Girl",
+      "variantZh": "兔女郎",
+      "path": "Asuna%20%28Bunny%20Girl%29.glb",
+      "bytes": 4912884,
+      "gitBlob": "d856473752159005fe0d7234a38f23dab295fd16",
+      "aliases": [
+        "Ichinose Asuna",
+        "一之濑明日奈"
+      ],
+      "variantAliases": [
+        "Bunny",
+        "兔女",
+        "邦妮"
+      ]
+    },
+    {
+      "id": "wiki-f952173d2177bd93",
+      "name": "明日奈",
+      "nameEn": "Asuna",
+      "variant": "School Uniform",
+      "variantZh": "校服",
+      "path": "Asuna%20%28School%20Uniform%29.glb",
+      "bytes": 8552964,
+      "gitBlob": "62b912d9c3cd0313958f02b9c879a8e2add3048e",
+      "aliases": [
+        "Ichinose Asuna",
+        "一之濑明日奈"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-6e0cdde8577e42e2",
+      "name": "亚津子",
+      "nameEn": "Atsuko",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Atsuko.glb",
+      "bytes": 4032724,
+      "gitBlob": "5b723c06232da3b80410d85216c57735bbd35b19",
+      "aliases": [
+        "Hakari Atsuko",
+        "秤亚津子"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-19a6aabcb3741091",
+      "name": "亚津子",
+      "nameEn": "Atsuko",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Atsuko%20%28Swimsuit%29.glb",
+      "bytes": 3440824,
+      "gitBlob": "892ee57f0dfe2f9afc47e3c225b0fc249c567032",
+      "aliases": [
+        "Hakari Atsuko",
+        "秤亚津子"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-ad56a03d6aab1db8",
+      "name": "绫音",
+      "nameEn": "Ayane",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Ayane.glb",
+      "bytes": 1276816,
+      "gitBlob": "318a8c068c63f6de5bc6bb11292fdff3926bcdbe",
+      "aliases": [
+        "Okusora Ayane",
+        "奥空绫音"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-d4f0d26610eb6164",
+      "name": "绫音",
+      "nameEn": "Ayane",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Ayane%20%28Swimsuit%29.glb",
+      "bytes": 4408032,
+      "gitBlob": "e92d62c786adff17373d3df7f08ec8e6a96f7ccd",
+      "aliases": [
+        "Okusora Ayane",
+        "奥空绫音"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-027c50b1185dc2ed",
+      "name": "梓",
+      "nameEn": "Azusa",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Azusa.glb",
+      "bytes": 6262996,
+      "gitBlob": "824ddefdea45b387f1cd4c392fff954f8cc57265",
+      "aliases": [
+        "Shirasu Azusa",
+        "白洲梓"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-7eb9b2744f178467",
+      "name": "梓",
+      "nameEn": "Azusa",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Azusa%20%28Swimsuit%29.glb",
+      "bytes": 6249608,
+      "gitBlob": "86baf8418190453d45f37a7954d6f131ae0a6797",
+      "aliases": [
+        "Shirasu Azusa",
+        "白洲梓"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-fbd87ef60ea2004e",
+      "name": "切里诺",
+      "nameEn": "Cherino",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Cherino.glb",
+      "bytes": 7703004,
+      "gitBlob": "dea03ea75df97a2d871e3cd060fc76594eb5dd24",
+      "aliases": [
+        "Renkawa Cherino",
+        "连河切里诺"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-02023182ac88bbbc",
+      "name": "切里诺",
+      "nameEn": "Cherino",
+      "variant": "Hot Spring",
+      "variantZh": "温泉",
+      "path": "Cherino%20%28Hot%20Spring%29.glb",
+      "bytes": 9082664,
+      "gitBlob": "2b2e97e79f03ec9d0796e862e8c852e0d8f952e3",
+      "aliases": [
+        "Renkawa Cherino",
+        "连河切里诺"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-f53613f8328a7cfe",
+      "name": "千明",
+      "nameEn": "Chiaki",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Chiaki.glb",
+      "bytes": 7584632,
+      "gitBlob": "1e82809bf23a62db8d0882b489854c3e4bf88176",
+      "aliases": [
+        "Motomiya Chiaki",
+        "元宫千明"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-64aabb955b885bf9",
+      "name": "千寻",
+      "nameEn": "Chihiro",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Chihiro.glb",
+      "bytes": 3373988,
+      "gitBlob": "da2c40653dc3e0ec7f434b6e85231a4d373d0d89",
+      "aliases": [
+        "Kagami Chihiro",
+        "各务千寻"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-331557c5ff2021ac",
+      "name": "千夏",
+      "nameEn": "Chinatsu",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Chinatsu.glb",
+      "bytes": 1926228,
+      "gitBlob": "172873adee1015a7974b16e2c62c4847eec3df66",
+      "aliases": [
+        "Hinomiya Chinatsu",
+        "火宫千夏"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-5eb0cd5e97ba2b7d",
+      "name": "千夏",
+      "nameEn": "Chinatsu",
+      "variant": "Hot Spring",
+      "variantZh": "温泉",
+      "path": "Chinatsu%20%28Hot%20Spring%29.glb",
+      "bytes": 4655924,
+      "gitBlob": "687f0bc83a18bdbf03884cb1ed7fb56ba87369d6",
+      "aliases": [
+        "Hinomiya Chinatsu",
+        "火宫千夏"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-7a634dcc6cc2387f",
+      "name": "千世",
+      "nameEn": "Chise",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Chise.glb",
+      "bytes": 4870200,
+      "gitBlob": "e7fe9fb0145bfea851c4cf2986883fe2e66e855b",
+      "aliases": [
+        "Waraku Chise",
+        "和乐千世"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-94815dc0eaaf6294",
+      "name": "千世",
+      "nameEn": "Chise",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Chise%20%28Swimsuit%29.glb",
+      "bytes": 8096432,
+      "gitBlob": "b59973f7c639fc6baa2006e2230119441d54d3ad",
+      "aliases": [
+        "Waraku Chise",
+        "和乐千世"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-e1fcf6eacd39d75e",
+      "name": "艾米",
+      "nameEn": "Eimi",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Eimi.glb",
+      "bytes": 4993712,
+      "gitBlob": "c3e1cc85ca9279a9aa77cdef63e4a7c8c460bfff",
+      "aliases": [
+        "Izumimoto Eimi",
+        "和泉元艾米"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-8cecd660957b6ccc",
+      "name": "艾米",
+      "nameEn": "Eimi",
+      "variant": "Battle",
+      "variantZh": "武装",
+      "path": "Eimi%20%28Battle%29.glb",
+      "bytes": 9772684,
+      "gitBlob": "491ba1a4927593a870b5c2ea8fd86cbd56d970d6",
+      "aliases": [
+        "Izumimoto Eimi",
+        "和泉元艾米"
+      ],
+      "variantAliases": [
+        "Armed",
+        "战斗",
+        "武装版"
+      ]
+    },
+    {
+      "id": "wiki-99d8eca75f7b4221",
+      "name": "艾米",
+      "nameEn": "Eimi",
+      "variant": "Battle / Carrier",
+      "variantZh": "武装 · 载具",
+      "path": "Eimi%20%28Battle%29%20%28Carrier%29.glb",
+      "bytes": 1809824,
+      "gitBlob": "0192e3cfc4153b8599d9a2e28396482e97a28c2b",
+      "aliases": [
+        "Izumimoto Eimi",
+        "和泉元艾米"
+      ],
+      "variantAliases": [
+        "Armed",
+        "战斗",
+        "武装版"
+      ]
+    },
+    {
+      "id": "wiki-2048bd26bc42d775",
+      "name": "艾米",
+      "nameEn": "Eimi",
+      "variant": "Battle / Scenario",
+      "variantZh": "武装 · 剧情",
+      "path": "Eimi%20%28Battle%29%20%28Scenario%29.glb",
+      "bytes": 3642396,
+      "gitBlob": "1788ef07344f98eae05b4292227120e91602f907",
+      "aliases": [
+        "Izumimoto Eimi",
+        "和泉元艾米"
+      ],
+      "variantAliases": [
+        "Armed",
+        "战斗",
+        "武装版"
+      ]
+    },
+    {
+      "id": "wiki-ec89deaf92097891",
+      "name": "艾米",
+      "nameEn": "Eimi",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Eimi%20%28Swimsuit%29.glb",
+      "bytes": 4107472,
+      "gitBlob": "facef5c4e8da092e774ad16ecaf2c8bba491ac2b",
+      "aliases": [
+        "Izumimoto Eimi",
+        "和泉元艾米"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-042cf6ef892aa1c7",
+      "name": "绘里",
+      "nameEn": "Eri",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Eri.glb",
+      "bytes": 17263456,
+      "gitBlob": "1cabcf14ddf4bf078cbac7dc3aca0cfce2bff4dc",
+      "aliases": [
+        "Shirao Eri",
+        "白尾绘里"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-a87eda7f86d4b9a1",
+      "name": "绘梨香",
+      "nameEn": "Erika",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Erika.glb",
+      "bytes": 3732904,
+      "gitBlob": "657430216334b0f364ea3a72df66bbea12d23bb2",
+      "aliases": [
+        "Hatami Erika",
+        "旗见绘梨香"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-aa31d3ace6dc1ca4",
+      "name": "吹雪",
+      "nameEn": "Fubuki",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Fubuki.glb",
+      "bytes": 5470492,
+      "gitBlob": "692e140acad2d019b491d1acfcbfe516685564cd",
+      "aliases": [
+        "Nemugaki Fubuki",
+        "合欢垣吹雪"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-2bbae38304471f38",
+      "name": "吹雪",
+      "nameEn": "Fubuki",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Fubuki%20%28Swimsuit%29.glb",
+      "bytes": 3678400,
+      "gitBlob": "4b3f14a15b11460e6f929ee255eaba92e877f13f",
+      "aliases": [
+        "Nemugaki Fubuki",
+        "合欢垣吹雪"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-e32075f37b350357",
+      "name": "风香",
+      "nameEn": "Fuuka",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Fuuka.glb",
+      "bytes": 1888188,
+      "gitBlob": "30900cd33da9b1c17504212f8f13c4ef5a65541a",
+      "aliases": [
+        "Aikiyo Fuuka",
+        "爱清风香"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-498d9339d02e9d92",
+      "name": "风香",
+      "nameEn": "Fuuka",
+      "variant": "New Year",
+      "variantZh": "新年",
+      "path": "Fuuka%20%28New%20Year%29.glb",
+      "bytes": 3078376,
+      "gitBlob": "caaa1d70902019e2a1258f9ca93a9c9b9d1bcead",
+      "aliases": [
+        "Aikiyo Fuuka",
+        "爱清风香"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-f13e1c4f444a4559",
+      "name": "冬",
+      "nameEn": "Fuyu",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Fuyu.glb",
+      "bytes": 10855856,
+      "gitBlob": "013c3159fb9ca616d22553afaab6aa9677e90d27",
+      "aliases": [
+        "Wakasa Fuyu",
+        "若狭冬"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-097321654396fc5e",
+      "name": "花江",
+      "nameEn": "Hanae",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Hanae.glb",
+      "bytes": 2645944,
+      "gitBlob": "328e9f6414640303a189d13657c219f01f1d8427",
+      "aliases": [
+        "Asagao Hanae",
+        "朝颜花江"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-2d3dbb10b6363027",
+      "name": "花江",
+      "nameEn": "Hanae",
+      "variant": "Christmas",
+      "variantZh": "圣诞",
+      "path": "Hanae%20%28Christmas%29.glb",
+      "bytes": 3513816,
+      "gitBlob": "ef4dae8070132e2c29e0869ec1486fedb2a2b068",
+      "aliases": [
+        "Asagao Hanae",
+        "朝颜花江"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-2264768457c0655f",
+      "name": "花子",
+      "nameEn": "Hanako",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Hanako.glb",
+      "bytes": 2428876,
+      "gitBlob": "8228b8e2b45eeaa3516f528f0f96ad1241128e55",
+      "aliases": [
+        "Urawa Hanako",
+        "浦和花子"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-56c2f41cac4870e6",
+      "name": "花子",
+      "nameEn": "Hanako",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Hanako%20%28Swimsuit%29.glb",
+      "bytes": 7898752,
+      "gitBlob": "d44cb6d2ab7d875cc2e0357123104b9b2653dccd",
+      "aliases": [
+        "Urawa Hanako",
+        "浦和花子"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-ecb4498d3113d090",
+      "name": "晴",
+      "nameEn": "Hare",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Hare.glb",
+      "bytes": 1338780,
+      "gitBlob": "e8e9582e32486f69af236ea3ea12e278babf87a6",
+      "aliases": [
+        "Omagari Hare",
+        "小钩晴"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-0bdda82c14587166",
+      "name": "晴",
+      "nameEn": "Hare",
+      "variant": "Camping",
+      "variantZh": "露营",
+      "path": "Hare%20%28Camping%29.glb",
+      "bytes": 7717420,
+      "gitBlob": "7ffb8a0b7e81786be7e6040aa9ba7d2d8c9e2a09",
+      "aliases": [
+        "Omagari Hare",
+        "小钩晴"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-a96fdb8c6d9af589",
+      "name": "春香",
+      "nameEn": "Haruka",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Haruka.glb",
+      "bytes": 4495104,
+      "gitBlob": "0a851b7f0f84fd412b029b35d5e3d7a4a3e2b694",
+      "aliases": [
+        "Igusa Haruka",
+        "伊草春香"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-72a7c4b634032afb",
+      "name": "春香",
+      "nameEn": "Haruka",
+      "variant": "Dress",
+      "variantZh": "礼服",
+      "path": "Haruka%20%28Dress%29.glb",
+      "bytes": 6760264,
+      "gitBlob": "f6c710bc5fddebe72d32021cc701962c1bb7bf53",
+      "aliases": [
+        "Igusa Haruka",
+        "伊草春香"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-50ab8cb50d267a8e",
+      "name": "春香",
+      "nameEn": "Haruka",
+      "variant": "New Year",
+      "variantZh": "新年",
+      "path": "Haruka%20%28New%20Year%29.glb",
+      "bytes": 3489936,
+      "gitBlob": "fa0ceda4862d4cac80ba08a482e220dad206d9d5",
+      "aliases": [
+        "Igusa Haruka",
+        "伊草春香"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-bebf6a7e56f35d25",
+      "name": "晴奈",
+      "nameEn": "Haruna",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Haruna.glb",
+      "bytes": 5157224,
+      "gitBlob": "72c623f997c5437cbded5d3f9c971b22bf78a768",
+      "aliases": [
+        "Kurodate Haruna",
+        "黑馆晴奈"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-c5c1392212d2a37c",
+      "name": "晴奈",
+      "nameEn": "Haruna",
+      "variant": "New Year",
+      "variantZh": "新年",
+      "path": "Haruna%20%28New%20Year%29.glb",
+      "bytes": 6657204,
+      "gitBlob": "04d61b6dfd038c22b45b760b0a333124eb61bb8d",
+      "aliases": [
+        "Kurodate Haruna",
+        "黑馆晴奈"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-b44258aa5cb9e489",
+      "name": "晴奈",
+      "nameEn": "Haruna",
+      "variant": "Sportswear",
+      "variantZh": "体操服",
+      "path": "Haruna%20%28Sportswear%29.glb",
+      "bytes": 5253468,
+      "gitBlob": "a478d9bc93c4a63d8a28b6d82373c3aa32e4ddc9",
+      "aliases": [
+        "Kurodate Haruna",
+        "黑馆晴奈"
+      ],
+      "variantAliases": [
+        "Gym",
+        "Track",
+        "体操",
+        "运动",
+        "运动服"
+      ]
+    },
+    {
+      "id": "wiki-588ad4f80bc19000",
+      "name": "莲见",
+      "nameEn": "Hasumi",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Hasumi.glb",
+      "bytes": 4869768,
+      "gitBlob": "9db496aaf40c9497a0d94a473c2a2a9ee32482cd",
+      "aliases": [
+        "Hanekawa Hasumi",
+        "羽川莲见"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-03c2997617396094",
+      "name": "莲见",
+      "nameEn": "Hasumi",
+      "variant": "Sportswear",
+      "variantZh": "体操服",
+      "path": "Hasumi%20%28Sportswear%29.glb",
+      "bytes": 5153380,
+      "gitBlob": "a067cec3f1b7628b10ce0cadbc4a756e4aac6884",
+      "aliases": [
+        "Hanekawa Hasumi",
+        "羽川莲见"
+      ],
+      "variantAliases": [
+        "Gym",
+        "Track",
+        "体操",
+        "运动",
+        "运动服"
+      ]
+    },
+    {
+      "id": "wiki-da8f336fe46e873d",
+      "name": "莲见",
+      "nameEn": "Hasumi",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Hasumi%20%28Swimsuit%29.glb",
+      "bytes": 6475352,
+      "gitBlob": "38efa68167439380c870f3687e33cd470c84166e",
+      "aliases": [
+        "Hanekawa Hasumi",
+        "羽川莲见"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-4fe615e01a527acc",
+      "name": "初音未来",
+      "nameEn": "Hatsune Miku",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Hatsune%20Miku.glb",
+      "bytes": 6344144,
+      "gitBlob": "0d9dddbbd1ad791021a7787f634ae592a1a382bf",
+      "aliases": [
+        "未来"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-c230f8c837e4c1d5",
+      "name": "响",
+      "nameEn": "Hibiki",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Hibiki.glb",
+      "bytes": 2979848,
+      "gitBlob": "b671095be310994c34f6686c9b945a9311787b8c",
+      "aliases": [
+        "Nekozuka Hibiki",
+        "猫冢响"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-920dc08ddfe40736",
+      "name": "响",
+      "nameEn": "Hibiki",
+      "variant": "Cheerleader",
+      "variantZh": "啦啦队",
+      "path": "Hibiki%20%28Cheerleader%29.glb",
+      "bytes": 9895864,
+      "gitBlob": "2d925eefb265d21154f0a7174c56bb0227163ccf",
+      "aliases": [
+        "Nekozuka Hibiki",
+        "猫冢响"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-3fb03fa47774aaaf",
+      "name": "日富美",
+      "nameEn": "Hifumi",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Hifumi.glb",
+      "bytes": 6141132,
+      "gitBlob": "743685450ab67a6092359de107024a3a552af778",
+      "aliases": [
+        "Ajitani Hifumi",
+        "阿慈谷日富美"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-77c72739d20ca335",
+      "name": "日富美",
+      "nameEn": "Hifumi",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Hifumi%20%28Swimsuit%29.glb",
+      "bytes": 5025248,
+      "gitBlob": "4976a94370e1f532788f728c606e3399c785317c",
+      "aliases": [
+        "Ajitani Hifumi",
+        "阿慈谷日富美"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-eaacbd67ccd3e0be",
+      "name": "光",
+      "nameEn": "Hikari",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Hikari.glb",
+      "bytes": 7912924,
+      "gitBlob": "afe065ed25dcf0b86f72240cb4837f107381ade4",
+      "aliases": [
+        "Tachibana Hikari",
+        "橘光"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-e7ddff9c5adf54ec",
+      "name": "日鞠",
+      "nameEn": "Himari",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Himari.glb",
+      "bytes": 2354876,
+      "gitBlob": "e562a3d6964b71bcd412c083064d5c221dacf66d",
+      "aliases": [
+        "Akeboshi Himari",
+        "明星日鞠"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-fdc5f2630f5e3d88",
+      "name": "日鞠",
+      "nameEn": "Himari",
+      "variant": "Battle",
+      "variantZh": "武装",
+      "path": "Himari%20%28Battle%29.glb",
+      "bytes": 8128984,
+      "gitBlob": "379cbaa453689cc41edcb6ee41e5139049cae27f",
+      "aliases": [
+        "Akeboshi Himari",
+        "明星日鞠"
+      ],
+      "variantAliases": [
+        "Armed",
+        "战斗",
+        "武装版"
+      ]
+    },
+    {
+      "id": "HI01",
+      "name": "日奈",
+      "nameEn": "Hina",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Hina.glb",
+      "bytes": 6712016,
+      "gitBlob": "c27832726e73bea6ad6272002b8dfa244d147d2c",
+      "aliases": [
+        "Sorasaki Hina",
+        "空崎日奈"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "HI02",
+      "name": "日奈",
+      "nameEn": "Hina",
+      "variant": "Dress",
+      "variantZh": "礼服",
+      "path": "Hina%20%28Dress%29.glb",
+      "bytes": 10698272,
+      "gitBlob": "f1576e819901314cbdbfa2002848363f5adfdf10",
+      "aliases": [
+        "Sorasaki Hina",
+        "空崎日奈"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "HI03",
+      "name": "日奈",
+      "nameEn": "Hina",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Hina%20%28Swimsuit%29.glb",
+      "bytes": 5805824,
+      "gitBlob": "4c240d87a494ae866527f9aa0f5b43631bb3e33b",
+      "aliases": [
+        "Sorasaki Hina",
+        "空崎日奈"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-4815871f4e0e3bd9",
+      "name": "日向",
+      "nameEn": "Hinata",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Hinata.glb",
+      "bytes": 7200512,
+      "gitBlob": "866037bf679d481e18b4c04d597010b76ede417e",
+      "aliases": [
+        "Wakaba Hinata",
+        "若叶日向"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-cd85fbfb112f90ac",
+      "name": "日向",
+      "nameEn": "Hinata",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Hinata%20%28Swimsuit%29.glb",
+      "bytes": 4096644,
+      "gitBlob": "e292c798b6861a732912a5de165c057e6742729c",
+      "aliases": [
+        "Wakaba Hinata",
+        "若叶日向"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-941e9b889f22a3af",
+      "name": "日和",
+      "nameEn": "Hiyori",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Hiyori.glb",
+      "bytes": 3162108,
+      "gitBlob": "baa250d8133bd0cf5e0e758c9986a851814de3da",
+      "aliases": [
+        "Tsuchinaga Hiyori",
+        "槌永日和"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-72e93c553bc8e0ef",
+      "name": "日和",
+      "nameEn": "Hiyori",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Hiyori%20%28Swimsuit%29.glb",
+      "bytes": 7709868,
+      "gitBlob": "89333fa028ca1039c67583eaf77949f05b51fee2",
+      "aliases": [
+        "Tsuchinaga Hiyori",
+        "槌永日和"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-7d27f8b88e2bdf1a",
+      "name": "星野",
+      "nameEn": "Hoshino",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Hoshino.glb",
+      "bytes": 5806092,
+      "gitBlob": "0baeab5a58131e3654766d79184dde4948fca5e0",
+      "aliases": [
+        "Takanashi Hoshino",
+        "小鸟游星野"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-ca9f3b6c658100ba",
+      "name": "星野",
+      "nameEn": "Hoshino",
+      "variant": "Battle",
+      "variantZh": "武装",
+      "path": "Hoshino%20%28Battle%29.glb",
+      "bytes": 12494116,
+      "gitBlob": "b6121cf72a3356ca9c2e6c626d3850ae4f1bbbfa",
+      "aliases": [
+        "Takanashi Hoshino",
+        "小鸟游星野"
+      ],
+      "variantAliases": [
+        "Armed",
+        "战斗",
+        "武装版"
+      ]
+    },
+    {
+      "id": "wiki-62ff9b70e768bf3c",
+      "name": "星野",
+      "nameEn": "Hoshino",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Hoshino%20%28Swimsuit%29.glb",
+      "bytes": 9687280,
+      "gitBlob": "7a24c6ebd6e499f4d493916e4cdf6a12ef5d26bd",
+      "aliases": [
+        "Takanashi Hoshino",
+        "小鸟游星野"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-d5dc040310ab69ad",
+      "name": "伊吹",
+      "nameEn": "Ibuki",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Ibuki.glb",
+      "bytes": 15650320,
+      "gitBlob": "f6b215e9968d5317e57817358cdd64d8328c36fd",
+      "aliases": [
+        "Tanga Ibuki",
+        "丹花伊吹"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-2358171886fed307",
+      "name": "一花",
+      "nameEn": "Ichika",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Ichika.glb",
+      "bytes": 8888040,
+      "gitBlob": "a3530c78771af38fc30c2ba2633afce538a579a0",
+      "aliases": [
+        "Nakamasa Ichika",
+        "仲正一花"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-81bdd42fd882de7f",
+      "name": "一花",
+      "nameEn": "Ichika",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Ichika%20%28Swimsuit%29.glb",
+      "bytes": 3575804,
+      "gitBlob": "bcc91a39e4100cadfa080f8a6216afdf32d5f0fb",
+      "aliases": [
+        "Nakamasa Ichika",
+        "仲正一花"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-f892f93a98685459",
+      "name": "伊织",
+      "nameEn": "Iori",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Iori.glb",
+      "bytes": 6193468,
+      "gitBlob": "c440599ad10e343d7ecd474aecaef129e12db69c",
+      "aliases": [
+        "Shiromi Iori",
+        "银镜伊织"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-a9a7242f9b4f9d3b",
+      "name": "伊织",
+      "nameEn": "Iori",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Iori%20%28Swimsuit%29.glb",
+      "bytes": 4854280,
+      "gitBlob": "0ff3939c25bcbbc398a7ac772839499aa7183ba6",
+      "aliases": [
+        "Shiromi Iori",
+        "银镜伊织"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-46c3b5930408f02b",
+      "name": "伊吕波",
+      "nameEn": "Iroha",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Iroha.glb",
+      "bytes": 10652928,
+      "gitBlob": "f2f8e052e53a8553c1eb489692e88049b311fdd5",
+      "aliases": [
+        "Natsume Iroha",
+        "枣伊吕波"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-70573bdf9114b875",
+      "name": "泉",
+      "nameEn": "Izumi",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Izumi.glb",
+      "bytes": 5461400,
+      "gitBlob": "426be494e56470de344d4504804f757284c14bc7",
+      "aliases": [
+        "Shishidou Izumi",
+        "狮子堂泉"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-75395caf134ff21a",
+      "name": "泉",
+      "nameEn": "Izumi",
+      "variant": "New Year",
+      "variantZh": "新年",
+      "path": "Izumi%20%28New%20Year%29.glb",
+      "bytes": 4421788,
+      "gitBlob": "c810800d51430bc50b9ad86bb699545a98c9fbf1",
+      "aliases": [
+        "Shishidou Izumi",
+        "狮子堂泉"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-631a504f412ba809",
+      "name": "泉",
+      "nameEn": "Izumi",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Izumi%20%28Swimsuit%29.glb",
+      "bytes": 7011116,
+      "gitBlob": "6f095867beedaaa75e433eb8047a15dcc56fb1b1",
+      "aliases": [
+        "Shishidou Izumi",
+        "狮子堂泉"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-f356ecf5c23b5c70",
+      "name": "泉奈",
+      "nameEn": "Izuna",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Izuna.glb",
+      "bytes": 9659704,
+      "gitBlob": "ed3e438ec29ced82b60570c9d463ab4231499023",
+      "aliases": [
+        "Kuda Izuna",
+        "久田泉奈"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-9b47ee5d01b75499",
+      "name": "泉奈",
+      "nameEn": "Izuna",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Izuna%20%28Swimsuit%29.glb",
+      "bytes": 8622896,
+      "gitBlob": "9fa7b9db8e60e0ad34eca2c860d1ae12266fd700",
+      "aliases": [
+        "Kuda Izuna",
+        "久田泉奈"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-098c1751843969bf",
+      "name": "纯子",
+      "nameEn": "Junko",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Junko.glb",
+      "bytes": 7651484,
+      "gitBlob": "7dc22b218cabc695bfcd3c1fb1bb41e162e7e47e",
+      "aliases": [
+        "Akashi Junko",
+        "赤司纯子"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-ad863e0819e7b718",
+      "name": "纯子",
+      "nameEn": "Junko",
+      "variant": "New Year",
+      "variantZh": "新年",
+      "path": "Junko%20%28New%20Year%29.glb",
+      "bytes": 7024864,
+      "gitBlob": "4a1db6adda7bafb18ef21675fabfc780845442c1",
+      "aliases": [
+        "Akashi Junko",
+        "赤司纯子"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-3e51eb26db67793d",
+      "name": "朱莉",
+      "nameEn": "Juri",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Juri.glb",
+      "bytes": 2247204,
+      "gitBlob": "f301d35d59d0e3faeef40f8273f8c19f74946257",
+      "aliases": [
+        "Ushimaki Juri",
+        "牛牧朱莉"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-ea698e698cd9fc29",
+      "name": "朱莉",
+      "nameEn": "Juri",
+      "variant": "Part-Timer",
+      "variantZh": "打工",
+      "path": "Juri%20%28Part-Timer%29.glb",
+      "bytes": 7238620,
+      "gitBlob": "4af8ce3f8638b090b3d08ae4bb70f6b36efc500e",
+      "aliases": [
+        "Ushimaki Juri",
+        "牛牧朱莉"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-c5377438bc1e92b8",
+      "name": "枫",
+      "nameEn": "Kaede",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Kaede.glb",
+      "bytes": 2197772,
+      "gitBlob": "855bc39fa52bae55caf537ebb8d0d73dbd8b132f",
+      "aliases": [
+        "Isami Kaede",
+        "勇美枫"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-0d385f183ac37d1d",
+      "name": "果穗",
+      "nameEn": "Kaho",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Kaho.glb",
+      "bytes": 7358372,
+      "gitBlob": "44b1dc8999f54e4e90ce5ab3a22e457db4d00d5f",
+      "aliases": [
+        "Kuwakami Kaho",
+        "桑上果穗"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-e6838d720aacd8bc",
+      "name": "康娜",
+      "nameEn": "Kanna",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Kanna.glb",
+      "bytes": 2579092,
+      "gitBlob": "924da85d56d61d319dd2f1e128b965ce4738f8cb",
+      "aliases": [
+        "Ogata Kanna",
+        "尾刃康娜"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-afcb49280afec0d4",
+      "name": "康娜",
+      "nameEn": "Kanna",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Kanna%20%28Swimsuit%29.glb",
+      "bytes": 6739096,
+      "gitBlob": "9afbea8a01a65c0143a95d9966b14ac8e90284cf",
+      "aliases": [
+        "Ogata Kanna",
+        "尾刃康娜"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-48d9070441ae9313",
+      "name": "庚",
+      "nameEn": "Kanoe",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Kanoe.glb",
+      "bytes": 6265344,
+      "gitBlob": "58afafc04c387121dec2a5140e678804e14703d3",
+      "aliases": [
+        "Itagaki Kanoe",
+        "板垣庚"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-e7df629788706707",
+      "name": "花凛",
+      "nameEn": "Karin",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Karin.glb",
+      "bytes": 2461100,
+      "gitBlob": "1290c137ed663ba8bbcda60b70f325c076c759a6",
+      "aliases": [
+        "Kakudate Karin",
+        "角楯花凛"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-1e73e9888a300b45",
+      "name": "花凛",
+      "nameEn": "Karin",
+      "variant": "Bunny Girl",
+      "variantZh": "兔女郎",
+      "path": "Karin%20%28Bunny%20Girl%29.glb",
+      "bytes": 5429624,
+      "gitBlob": "070374e7e9712fc193ea9a0e2c314d4e5bb7609f",
+      "aliases": [
+        "Kakudate Karin",
+        "角楯花凛"
+      ],
+      "variantAliases": [
+        "Bunny",
+        "兔女",
+        "邦妮"
+      ]
+    },
+    {
+      "id": "wiki-40e981692c3fac1a",
+      "name": "花凛",
+      "nameEn": "Karin",
+      "variant": "School Uniform",
+      "variantZh": "校服",
+      "path": "Karin%20%28School%20Uniform%29.glb",
+      "bytes": 5588496,
+      "gitBlob": "a6b535655cff1ef3171c93f6f56bc566a17cb060",
+      "aliases": [
+        "Kakudate Karin",
+        "角楯花凛"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-0a871cd80989be99",
+      "name": "霞",
+      "nameEn": "Kasumi",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Kasumi.glb",
+      "bytes": 11066144,
+      "gitBlob": "8f52883426b06d25cd549b4aa824bf1dbb75bf99",
+      "aliases": [
+        "Kinugawa Kasumi",
+        "鬼怒川霞"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-d15b790a44931651",
+      "name": "佳代子",
+      "nameEn": "Kayoko",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Kayoko.glb",
+      "bytes": 4619948,
+      "gitBlob": "5dbb54fc61650735ecaa153154336322904107a0",
+      "aliases": [
+        "Onikata Kayoko",
+        "鬼方佳代子"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-3a293363f99f369e",
+      "name": "佳代子",
+      "nameEn": "Kayoko",
+      "variant": "Dress",
+      "variantZh": "礼服",
+      "path": "Kayoko%20%28Dress%29.glb",
+      "bytes": 7137764,
+      "gitBlob": "4d26d1e3e8a130863032546e0d9fac7417603b93",
+      "aliases": [
+        "Onikata Kayoko",
+        "鬼方佳代子"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-2b5fcb0169f7bb0c",
+      "name": "佳代子",
+      "nameEn": "Kayoko",
+      "variant": "New Year",
+      "variantZh": "新年",
+      "path": "Kayoko%20%28New%20Year%29.glb",
+      "bytes": 7624384,
+      "gitBlob": "93c87a5f5f25d4599a85d88d985198ea0ca9218f",
+      "aliases": [
+        "Onikata Kayoko",
+        "鬼方佳代子"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-13ff8d5f47899a06",
+      "name": "和纱",
+      "nameEn": "Kazusa",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Kazusa.glb",
+      "bytes": 5720868,
+      "gitBlob": "cbad7a29b193a5dd5a6c17d3933e5b153edd7430",
+      "aliases": [
+        "Kyoyama Kazusa",
+        "杏山和纱"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-cef0d2ec8162fb12",
+      "name": "和纱",
+      "nameEn": "Kazusa",
+      "variant": "Band",
+      "variantZh": "乐队",
+      "path": "Kazusa%20%28Band%29.glb",
+      "bytes": 8638072,
+      "gitBlob": "05499795f4c8eed4cdf881f457ff69a5a8c5df48",
+      "aliases": [
+        "Kyoyama Kazusa",
+        "杏山和纱"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "KY02",
+      "name": "凯伊",
+      "nameEn": "Kei",
+      "variant": "Carrier 2",
+      "variantZh": "载具 2",
+      "path": "Kei%20%28Carrier%202%29.glb",
+      "bytes": 2084736,
+      "gitBlob": "8cc4c467e997ef8f4a437fcb0af7f9e02115285f",
+      "aliases": [
+        "柯伊"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "KY03",
+      "name": "凯伊",
+      "nameEn": "Kei",
+      "variant": "Carrier",
+      "variantZh": "载具",
+      "path": "Kei%20%28Carrier%29.glb",
+      "bytes": 999424,
+      "gitBlob": "63c4edc4f98a0fbf5b09df4b5c43bba64a881123",
+      "aliases": [
+        "柯伊"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "KY04",
+      "name": "凯伊",
+      "nameEn": "Kei",
+      "variant": "Prototype",
+      "variantZh": "原型",
+      "path": "Kei%20%28Prototype%29.glb",
+      "bytes": 329972,
+      "gitBlob": "ba704a1a78626d5ac8246301e65b7077bd345c97",
+      "aliases": [
+        "柯伊"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "KY05",
+      "name": "凯伊",
+      "nameEn": "Kei",
+      "variant": "Scenario 1",
+      "variantZh": "剧情 1",
+      "path": "Kei%20%28Scenario%201%29.glb",
+      "bytes": 2462816,
+      "gitBlob": "b0b4cbaf9bffdcf45dda623fb24b9db88bec388d",
+      "aliases": [
+        "柯伊"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "KY06",
+      "name": "凯伊",
+      "nameEn": "Kei",
+      "variant": "Scenario 2",
+      "variantZh": "剧情 2",
+      "path": "Kei%20%28Scenario%202%29.glb",
+      "bytes": 4317768,
+      "gitBlob": "36abc78ca291ae40c9683c240e758957cbb2adda",
+      "aliases": [
+        "柯伊"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-7b33fdf97887dd52",
+      "name": "桔梗",
+      "nameEn": "Kikyou",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Kikyou.glb",
+      "bytes": 11969004,
+      "gitBlob": "dbeb22c0db20a74ed7145ad5c27871ef47dd2670",
+      "aliases": [
+        "Kiryuu Kikyou",
+        "桐生桔梗"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-fd3977aa80db7b63",
+      "name": "桔梗",
+      "nameEn": "Kikyou",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Kikyou%20%28Swimsuit%29.glb",
+      "bytes": 5258080,
+      "gitBlob": "2c17a0b533717869923fd68a88656066d814107d",
+      "aliases": [
+        "Kiryuu Kikyou",
+        "桐生桔梗"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-32dde6e6e0b97c6f",
+      "name": "桔梗",
+      "nameEn": "Kikyou",
+      "variant": "Swimsuit / Special",
+      "variantZh": "泳装 · 特殊",
+      "path": "Kikyou%20%28Swimsuit%29%20%28Special%29.glb",
+      "bytes": 2891108,
+      "gitBlob": "23cb6d7c988e27fe511836a7388627198a50501b",
+      "aliases": [
+        "Kiryuu Kikyou",
+        "桐生桔梗"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-bcb6cd27ddeabff4",
+      "name": "绮罗罗",
+      "nameEn": "Kirara",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Kirara.glb",
+      "bytes": 7478880,
+      "gitBlob": "b0f5cfec8b36be525df479823576285ea4825d57",
+      "aliases": [
+        "Yozakura Kirara",
+        "夜樱绮罗罗"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-495926cfe6eb6965",
+      "name": "桐乃",
+      "nameEn": "Kirino",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Kirino.glb",
+      "bytes": 6115956,
+      "gitBlob": "3515e91d17671086a38b8c8820d3e89322450891",
+      "aliases": [
+        "Nakatsukasa Kirino",
+        "中务桐乃"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-15138c2830cf97eb",
+      "name": "桐乃",
+      "nameEn": "Kirino",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Kirino%20%28Swimsuit%29.glb",
+      "bytes": 4205696,
+      "gitBlob": "3bc851e59b1505a3d3d1ac91783a50659942be7f",
+      "aliases": [
+        "Nakatsukasa Kirino",
+        "中务桐乃"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-6fff4fa3135b232c",
+      "name": "妃咲",
+      "nameEn": "Kisaki",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Kisaki.glb",
+      "bytes": 5453068,
+      "gitBlob": "f3785648d4881266da93da93a70db9d3e48acd4e",
+      "aliases": [
+        "Ryuuge Kisaki",
+        "龙华妃咲"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-c145b8b9fdf9c71c",
+      "name": "妃咲",
+      "nameEn": "Kisaki",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Kisaki%20%28Swimsuit%29.glb",
+      "bytes": 9850124,
+      "gitBlob": "89e931cff36f81c7806d98ef003a2a9c91043d17",
+      "aliases": [
+        "Ryuuge Kisaki",
+        "龙华妃咲"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-ceae1d4dee293291",
+      "name": "小春",
+      "nameEn": "Koharu",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Koharu.glb",
+      "bytes": 5907804,
+      "gitBlob": "09e399c8acb42f3889ce8fd62c6235877a1e0ca6",
+      "aliases": [
+        "Shimoe Koharu",
+        "下江小春"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-00eb7d96cc68b8dd",
+      "name": "小春",
+      "nameEn": "Koharu",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Koharu%20%28Swimsuit%29.glb",
+      "bytes": 10505292,
+      "gitBlob": "fa8798dc5452a8ab0dd3291a87de74fb49c53260",
+      "aliases": [
+        "Shimoe Koharu",
+        "下江小春"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-2e65b7d868560230",
+      "name": "心奈",
+      "nameEn": "Kokona",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Kokona.glb",
+      "bytes": 5921584,
+      "gitBlob": "2de247b6eca3674ea5323238e253c86ed6a76bc8",
+      "aliases": [
+        "Sunohara Kokona",
+        "春原心奈"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-832cd95d03873dd5",
+      "name": "木乃香",
+      "nameEn": "Konoka",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Konoka.glb",
+      "bytes": 8714672,
+      "gitBlob": "61eae19ba33cfcd052bbe51dc3c442433e35ddea",
+      "aliases": [
+        "Shima Konoka",
+        "志真木乃香"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-1f3e69df957f215c",
+      "name": "小玉",
+      "nameEn": "Kotama",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Kotama.glb",
+      "bytes": 4353916,
+      "gitBlob": "c12a095745e2e3709a8f2012d454262aa8e4ca58",
+      "aliases": [
+        "Otose Kotama",
+        "音濑小玉"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-1ef14a7e1a3ece48",
+      "name": "小玉",
+      "nameEn": "Kotama",
+      "variant": "Camping",
+      "variantZh": "露营",
+      "path": "Kotama%20%28Camping%29.glb",
+      "bytes": 8076680,
+      "gitBlob": "2c660e48f32ddebe7cf7c760c128ef7edbc6463f",
+      "aliases": [
+        "Otose Kotama",
+        "音濑小玉"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-344032b6c344a2e3",
+      "name": "琴里",
+      "nameEn": "Kotori",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Kotori.glb",
+      "bytes": 5584464,
+      "gitBlob": "9a375a17fbbe3bddb99e421bb3226ff2b1755427",
+      "aliases": [
+        "Toyomi Kotori",
+        "丰见琴里"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-aeb44ef530f38009",
+      "name": "琴里",
+      "nameEn": "Kotori",
+      "variant": "Cheerleader",
+      "variantZh": "啦啦队",
+      "path": "Kotori%20%28Cheerleader%29.glb",
+      "bytes": 6790340,
+      "gitBlob": "83c230e4887044b1f8435e16accd039378bc47be",
+      "aliases": [
+        "Toyomi Kotori",
+        "丰见琴里"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-ae491a3a64ab1370",
+      "name": "小雪",
+      "nameEn": "Koyuki",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Koyuki.glb",
+      "bytes": 6938676,
+      "gitBlob": "8fc51ddfd02ff576ca4d1608143df190bb364904",
+      "aliases": [
+        "Kurosaki Koyuki",
+        "黑崎小雪"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-b7fff2244ea2693e",
+      "name": "小雪",
+      "nameEn": "Koyuki",
+      "variant": "Pajama",
+      "variantZh": "睡衣",
+      "path": "Koyuki%20%28Pajama%29.glb",
+      "bytes": 4713800,
+      "gitBlob": "2097611b52c04da74b5f5887a8bb73afa4076bcb",
+      "aliases": [
+        "Kurosaki Koyuki",
+        "黑崎小雪"
+      ],
+      "variantAliases": [
+        "Pajamas",
+        "睡衣版"
+      ]
+    },
+    {
+      "id": "wiki-aa4a603a5f2f6bc9",
+      "name": "胡桃",
+      "nameEn": "Kurumi",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Kurumi.glb",
+      "bytes": 8513620,
+      "gitBlob": "94dc827bfbb65f713aa57ff2ac4ca3f233a7da3e",
+      "aliases": [
+        "Takakura Kurumi",
+        "高仓胡桃"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-7b7b29cba81155f4",
+      "name": "真纪",
+      "nameEn": "Maki",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Maki.glb",
+      "bytes": 5259132,
+      "gitBlob": "fa7810633aa5d089d8d0ffe22683eb7f4cc06692",
+      "aliases": [
+        "Konuri Maki",
+        "小涂真纪"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-13847a07ac42275b",
+      "name": "真纪",
+      "nameEn": "Maki",
+      "variant": "Camping",
+      "variantZh": "露营",
+      "path": "Maki%20%28Camping%29.glb",
+      "bytes": 5428644,
+      "gitBlob": "3105371d7d89c2aff540625d0a67ca1d2b564690",
+      "aliases": [
+        "Konuri Maki",
+        "小涂真纪"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-5c3ae3ad01edf294",
+      "name": "真琴",
+      "nameEn": "Makoto",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Makoto.glb",
+      "bytes": 4580476,
+      "gitBlob": "cb8cdaa93523e915bf720e39ce06de40d2da4b41",
+      "aliases": [
+        "Hanuma Makoto",
+        "羽沼真琴"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-9961d02f1747e409",
+      "name": "玛丽",
+      "nameEn": "Mari",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Mari.glb",
+      "bytes": 1914176,
+      "gitBlob": "2e925371eee25f5327071dff795463e3cad69e30",
+      "aliases": [
+        "Iochi Mari",
+        "伊落玛丽"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-3c7a1079a0fd6414",
+      "name": "玛丽",
+      "nameEn": "Mari",
+      "variant": "Idol",
+      "variantZh": "偶像",
+      "path": "Mari%20%28Idol%29.glb",
+      "bytes": 7645760,
+      "gitBlob": "526ab60034e75d82158ddd32ca9a25cdf1cff697",
+      "aliases": [
+        "Iochi Mari",
+        "伊落玛丽"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-b70a77d6d29c8cb7",
+      "name": "玛丽",
+      "nameEn": "Mari",
+      "variant": "Sportswear",
+      "variantZh": "体操服",
+      "path": "Mari%20%28Sportswear%29.glb",
+      "bytes": 7750924,
+      "gitBlob": "35c44b523847387f6a9ac3ae37ed7d6b645411a0",
+      "aliases": [
+        "Iochi Mari",
+        "伊落玛丽"
+      ],
+      "variantAliases": [
+        "Gym",
+        "Track",
+        "体操",
+        "运动",
+        "运动服"
+      ]
+    },
+    {
+      "id": "wiki-a178f00dc1ab9209",
+      "name": "真里奈",
+      "nameEn": "Marina",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Marina.glb",
+      "bytes": 8054188,
+      "gitBlob": "40fc5126613cee4a4bef3414c9b516b129bf3e20",
+      "aliases": [
+        "Ikekura Marina",
+        "池仓真里奈"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-e9c001235ecbd1d7",
+      "name": "真里奈",
+      "nameEn": "Marina",
+      "variant": "Qipao",
+      "variantZh": "旗袍",
+      "path": "Marina%20%28Qipao%29.glb",
+      "bytes": 9089268,
+      "gitBlob": "4856935cd7c62791adf480f9c1a4ddf0aa8cc738",
+      "aliases": [
+        "Ikekura Marina",
+        "池仓真里奈"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-74cd2604b36f0210",
+      "name": "真白",
+      "nameEn": "Mashiro",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Mashiro.glb",
+      "bytes": 1434672,
+      "gitBlob": "a293ccfc2001e117c0ab99605d450a16111b6a72",
+      "aliases": [
+        "Shizuyama Mashiro",
+        "静山真白"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-a30b9170b23a7a11",
+      "name": "真白",
+      "nameEn": "Mashiro",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Mashiro%20%28Swimsuit%29.glb",
+      "bytes": 2297024,
+      "gitBlob": "c2e29f73323f53c77dc1a620944adeacc311cda7",
+      "aliases": [
+        "Shizuyama Mashiro",
+        "静山真白"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-43332f0eecc58c47",
+      "name": "材料开发部部员",
+      "nameEn": "Material Development Club Member",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Material%20Development%20Club%20Member.glb",
+      "bytes": 715260,
+      "gitBlob": "5df98b10a886e5e56db0e09941806efc5b3155eb",
+      "aliases": [],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-57c617a41095ef24",
+      "name": "惠",
+      "nameEn": "Megu",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Megu.glb",
+      "bytes": 6722560,
+      "gitBlob": "ca6309e9c0088c2987705eadba0620b98680a2a4",
+      "aliases": [
+        "Shimokura Megu",
+        "下仓惠"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-c83ca915501c91dd",
+      "name": "芽瑠",
+      "nameEn": "Meru",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Meru.glb",
+      "bytes": 7975044,
+      "gitBlob": "930cd40e1c7ae19e8ec5631dc81e509e17d35e9d",
+      "aliases": [
+        "Himeki Meru",
+        "姬木芽瑠"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-ea691a6b404748b9",
+      "name": "满",
+      "nameEn": "Michiru",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Michiru.glb",
+      "bytes": 8216680,
+      "gitBlob": "1d5f570fd3d307481cb7dec6c4ecaf2b178b77d3",
+      "aliases": [
+        "Chidori Michiru",
+        "千鸟满"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-16d946a44fffafe3",
+      "name": "满",
+      "nameEn": "Michiru",
+      "variant": "Dress",
+      "variantZh": "礼服",
+      "path": "Michiru%20%28Dress%29.glb",
+      "bytes": 5491016,
+      "gitBlob": "e6e166f576b5b5d24a619afd27bd4f072bf322e1",
+      "aliases": [
+        "Chidori Michiru",
+        "千鸟满"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-19d99f39efa259e3",
+      "name": "绿",
+      "nameEn": "Midori",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Midori.glb",
+      "bytes": 3871032,
+      "gitBlob": "5e598b6f7889a398228c5e737abf00e115d40e4f",
+      "aliases": [
+        "Saiba Midori",
+        "才羽绿"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-89c356127212af65",
+      "name": "绿",
+      "nameEn": "Midori",
+      "variant": "Battle",
+      "variantZh": "武装",
+      "path": "Midori%20%28Battle%29.glb",
+      "bytes": 1256696,
+      "gitBlob": "bd012a3f60756dfbe83ddc3d43dfd8c125a02f1e",
+      "aliases": [
+        "Saiba Midori",
+        "才羽绿"
+      ],
+      "variantAliases": [
+        "Armed",
+        "战斗",
+        "武装版"
+      ]
+    },
+    {
+      "id": "wiki-c33d04a433298d89",
+      "name": "绿",
+      "nameEn": "Midori",
+      "variant": "Maid",
+      "variantZh": "女仆",
+      "path": "Midori%20%28Maid%29.glb",
+      "bytes": 5863896,
+      "gitBlob": "0ce9a1bef226b2a18f5b55705740e653ca41261e",
+      "aliases": [
+        "Saiba Midori",
+        "才羽绿"
+      ],
+      "variantAliases": [
+        "女仆服",
+        "女仆装"
+      ]
+    },
+    {
+      "id": "wiki-975209d260a8e698",
+      "name": "未花",
+      "nameEn": "Mika",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Mika.glb",
+      "bytes": 8364828,
+      "gitBlob": "b22882987d222a6552cee16988b86f4255c11492",
+      "aliases": [
+        "Misono Mika",
+        "圣园未花"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-25eb9ea70b27771b",
+      "name": "未花",
+      "nameEn": "Mika",
+      "variant": "Cut-in",
+      "variantZh": "演出",
+      "path": "Mika%20%28Cut-in%29.glb",
+      "bytes": 1732624,
+      "gitBlob": "ee8e8e2fedb7d4b60c3c7a815673716f957aac62",
+      "aliases": [
+        "Misono Mika",
+        "圣园未花"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-e67dad2e6a89f976",
+      "name": "未花",
+      "nameEn": "Mika",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Mika%20%28Swimsuit%29.glb",
+      "bytes": 7097224,
+      "gitBlob": "fc594c86e461574060c2784069b0328106da8cae",
+      "aliases": [
+        "Misono Mika",
+        "圣园未花"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-74950768e4971a1e",
+      "name": "三森",
+      "nameEn": "Mimori",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Mimori.glb",
+      "bytes": 6276400,
+      "gitBlob": "0d9f10313d8c814ab017d1fa783b55f50d5b74c9",
+      "aliases": [
+        "Mizuha Mimori",
+        "水羽三森"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-031f49cacffa1d6c",
+      "name": "三森",
+      "nameEn": "Mimori",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Mimori%20%28Swimsuit%29.glb",
+      "bytes": 2971388,
+      "gitBlob": "923ee8ed2b02f311e627f10d8765d3e60d18718d",
+      "aliases": [
+        "Mizuha Mimori",
+        "水羽三森"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-7aa8dc27d421015c",
+      "name": "南",
+      "nameEn": "Mina",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Mina.glb",
+      "bytes": 5798804,
+      "gitBlob": "44e3ae5d23ad9d13e8abaf808d53a2fc1e00ff28",
+      "aliases": [
+        "Konoe Mina",
+        "近卫南"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-299d960ab4058785",
+      "name": "美祢",
+      "nameEn": "Mine",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Mine.glb",
+      "bytes": 7997144,
+      "gitBlob": "f919e806a3e81994710900c1abb76f92b883b92f",
+      "aliases": [
+        "Aomori Mine",
+        "苍森美祢"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-14a3fd4f63e276e5",
+      "name": "美祢",
+      "nameEn": "Mine",
+      "variant": "Idol",
+      "variantZh": "偶像",
+      "path": "Mine%20%28Idol%29.glb",
+      "bytes": 8238748,
+      "gitBlob": "8bce2d93738cd196312b531658ef4ccf611f6aba",
+      "aliases": [
+        "Aomori Mine",
+        "苍森美祢"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-efce607e50874be5",
+      "name": "实梨",
+      "nameEn": "Minori",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Minori.glb",
+      "bytes": 4891336,
+      "gitBlob": "53b234278172a2d55cdac4938045ef4545d5a44b",
+      "aliases": [
+        "Yasumori Minori",
+        "安守实梨"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-0507b4d4586a5435",
+      "name": "御坂美琴",
+      "nameEn": "Misaka Mikoto",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Misaka%20Mikoto.glb",
+      "bytes": 7856524,
+      "gitBlob": "62fe80405f318d90c2d5a46d678abd679e2ace32",
+      "aliases": [
+        "美琴"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-a81c1e5fc5cecfc0",
+      "name": "美咲",
+      "nameEn": "Misaki",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Misaki.glb",
+      "bytes": 4580420,
+      "gitBlob": "e6a9f5130c60b7086c97b77cbe7221710b2c58f3",
+      "aliases": [
+        "Imashino Misaki",
+        "戒野美咲"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-bb92a9ca25067baf",
+      "name": "美咲",
+      "nameEn": "Misaki",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Misaki%20%28Swimsuit%29.glb",
+      "bytes": 5369644,
+      "gitBlob": "80b3f0d562be2b35461e24b7e41289142cefcf56",
+      "aliases": [
+        "Imashino Misaki",
+        "戒野美咲"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-3e1e517502d81051",
+      "name": "宫子",
+      "nameEn": "Miyako",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Miyako.glb",
+      "bytes": 6884768,
+      "gitBlob": "fc437bdaa769a8fda9b10bee918f560edf7ce477",
+      "aliases": [
+        "Tsukiyuki Miyako",
+        "月雪宫子"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-b698144ffd25870a",
+      "name": "宫子",
+      "nameEn": "Miyako",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Miyako%20%28Swimsuit%29.glb",
+      "bytes": 6483640,
+      "gitBlob": "a954d167acf1fb241ad0c3a7f74366591e1b4318",
+      "aliases": [
+        "Tsukiyuki Miyako",
+        "月雪宫子"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-da90de8fec7ec61c",
+      "name": "美代",
+      "nameEn": "Miyo",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Miyo.glb",
+      "bytes": 7795652,
+      "gitBlob": "e274209be8c771faad5fb563d6a6b6a064dd3050",
+      "aliases": [
+        "Sakurai Miyo",
+        "樱井美代"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-df0235867fc528fa",
+      "name": "美游",
+      "nameEn": "Miyu",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Miyu.glb",
+      "bytes": 6635512,
+      "gitBlob": "4b41c9c16e680126914eaae29e2da4225bea1fb2",
+      "aliases": [
+        "Kasumizawa Miyu",
+        "霞泽美游"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-a354419b5536a763",
+      "name": "美游",
+      "nameEn": "Miyu",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Miyu%20%28Swimsuit%29.glb",
+      "bytes": 4273632,
+      "gitBlob": "345b477e6f77ce875db2a311f6837a1897365ced",
+      "aliases": [
+        "Kasumizawa Miyu",
+        "霞泽美游"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-5977b62cd1a2983f",
+      "name": "萌绘",
+      "nameEn": "Moe",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Moe.glb",
+      "bytes": 2063092,
+      "gitBlob": "2e0a1051d86a69617dc34628119ccd073885f653",
+      "aliases": [
+        "Kazekura Moe",
+        "风仓萌绘"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-b08061ba52ea5043",
+      "name": "萌绘",
+      "nameEn": "Moe",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Moe%20%28Swimsuit%29.glb",
+      "bytes": 7424852,
+      "gitBlob": "4417dc7f7b900b6a24347e5a54a31000844f7925",
+      "aliases": [
+        "Kazekura Moe",
+        "风仓萌绘"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-536d8dd8bb847dff",
+      "name": "红叶",
+      "nameEn": "Momiji",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Momiji.glb",
+      "bytes": 8425892,
+      "gitBlob": "9fe1f8d408c03a7a507214e72aa6c39ea2bc7aa4",
+      "aliases": [
+        "Akiizumi Momiji",
+        "秋泉红叶"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-8d2cacfcba12db23",
+      "name": "桃",
+      "nameEn": "Momoi",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Momoi.glb",
+      "bytes": 4404924,
+      "gitBlob": "a25ffec7165c1205a54085e6a40c5bdedde105e8",
+      "aliases": [
+        "Saiba Momoi",
+        "才羽桃"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-ad92312fa31d720e",
+      "name": "桃",
+      "nameEn": "Momoi",
+      "variant": "Battle",
+      "variantZh": "武装",
+      "path": "Momoi%20%28Battle%29.glb",
+      "bytes": 1205444,
+      "gitBlob": "ff1a31acd08953fdb373eb49bfe3d72129b76487",
+      "aliases": [
+        "Saiba Momoi",
+        "才羽桃"
+      ],
+      "variantAliases": [
+        "Armed",
+        "战斗",
+        "武装版"
+      ]
+    },
+    {
+      "id": "wiki-e0cb16c0bcbcdb79",
+      "name": "桃",
+      "nameEn": "Momoi",
+      "variant": "Maid",
+      "variantZh": "女仆",
+      "path": "Momoi%20%28Maid%29.glb",
+      "bytes": 5922432,
+      "gitBlob": "4b63e356b5ec54410f4380a1b6b8437d5fb16f87",
+      "aliases": [
+        "Saiba Momoi",
+        "才羽桃"
+      ],
+      "variantAliases": [
+        "女仆服",
+        "女仆装"
+      ]
+    },
+    {
+      "id": "wiki-2513cccef1b479de",
+      "name": "睦月",
+      "nameEn": "Mutsuki",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Mutsuki.glb",
+      "bytes": 4292304,
+      "gitBlob": "8f0a547eacd187846a6cfc19ab0879cafa6d5c36",
+      "aliases": [
+        "Asagi Mutsuki",
+        "浅黄睦月"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-9f2c57a02be41e0c",
+      "name": "睦月",
+      "nameEn": "Mutsuki",
+      "variant": "Dress",
+      "variantZh": "礼服",
+      "path": "Mutsuki%20%28Dress%29.glb",
+      "bytes": 4793492,
+      "gitBlob": "18fcd908db372a2c1edf623fe5cbbda1442a6289",
+      "aliases": [
+        "Asagi Mutsuki",
+        "浅黄睦月"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-f388605e937fe039",
+      "name": "睦月",
+      "nameEn": "Mutsuki",
+      "variant": "New Year",
+      "variantZh": "新年",
+      "path": "Mutsuki%20%28New%20Year%29.glb",
+      "bytes": 5651908,
+      "gitBlob": "7dcaee9a4b8dc18327abadf0b762bea64d61a587",
+      "aliases": [
+        "Asagi Mutsuki",
+        "浅黄睦月"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-6b81997aa5d56a24",
+      "name": "渚",
+      "nameEn": "Nagisa",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Nagisa.glb",
+      "bytes": 2070356,
+      "gitBlob": "9a07a0f1988dda2c628629c2193284c10be07560",
+      "aliases": [
+        "Kirifuji Nagisa",
+        "桐藤渚"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-245ebf8fb7bc79ad",
+      "name": "渚",
+      "nameEn": "Nagisa",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Nagisa%20%28Swimsuit%29.glb",
+      "bytes": 4286032,
+      "gitBlob": "d6d46f1b004b225b95f9fe6168574d6eb955a72c",
+      "aliases": [
+        "Kirifuji Nagisa",
+        "桐藤渚"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-a2286416077d2b73",
+      "name": "名草",
+      "nameEn": "Nagusa",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Nagusa.glb",
+      "bytes": 8280328,
+      "gitBlob": "70a3bf5d3ca053b0ecb275c41f540feeae6f9827",
+      "aliases": [
+        "Goryou Nagusa",
+        "御稜名草"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-c42da09c26515bf5",
+      "name": "名草",
+      "nameEn": "Nagusa",
+      "variant": "Cut-in",
+      "variantZh": "演出",
+      "path": "Nagusa%20%28Cut-in%29.glb",
+      "bytes": 1015040,
+      "gitBlob": "6b81ea5aa51aba117e32d5f634df69676ec2db07",
+      "aliases": [
+        "Goryou Nagusa",
+        "御稜名草"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-bd46d33100813b73",
+      "name": "名草",
+      "nameEn": "Nagusa",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Nagusa%20%28Swimsuit%29.glb",
+      "bytes": 9501132,
+      "gitBlob": "48f8858163f5110d0e1227cf54cda9685dca3fb4",
+      "aliases": [
+        "Goryou Nagusa",
+        "御稜名草"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-113f0b1029d7bedc",
+      "name": "夏",
+      "nameEn": "Natsu",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Natsu.glb",
+      "bytes": 4416404,
+      "gitBlob": "3b9632fdf9fecbb5d790bf5764a1be44c8ef5f7e",
+      "aliases": [
+        "Yutori Natsu",
+        "柚鸟夏"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-f3490d1faf77205f",
+      "name": "夏",
+      "nameEn": "Natsu",
+      "variant": "Band",
+      "variantZh": "乐队",
+      "path": "Natsu%20%28Band%29.glb",
+      "bytes": 5669860,
+      "gitBlob": "fef80a66f090071e912a89b8dac85ffaa830049d",
+      "aliases": [
+        "Yutori Natsu",
+        "柚鸟夏"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-26fb7d9b2d1aafe6",
+      "name": "夏",
+      "nameEn": "Natsu",
+      "variant": "Band / No Weapon",
+      "variantZh": "乐队 · 无武器",
+      "path": "Natsu%20%28Band%29%20%28No%20Weapon%29.glb",
+      "bytes": 3598936,
+      "gitBlob": "710815b6e2d415ff67c55bf2bbf59559ef299f14",
+      "aliases": [
+        "Yutori Natsu",
+        "柚鸟夏"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-f3f98e93c793dc81",
+      "name": "妮露",
+      "nameEn": "Neru",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Neru.glb",
+      "bytes": 8552428,
+      "gitBlob": "698c92481f9b6dc84cac5f1ebcbde30e9c423d39",
+      "aliases": [
+        "Mikamo Neru",
+        "美甘妮露"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-7532a73aefeff730",
+      "name": "妮露",
+      "nameEn": "Neru",
+      "variant": "Bunny Girl",
+      "variantZh": "兔女郎",
+      "path": "Neru%20%28Bunny%20Girl%29.glb",
+      "bytes": 8892180,
+      "gitBlob": "d0450fc851b6357b434675000e12d8e4ad7aad6d",
+      "aliases": [
+        "Mikamo Neru",
+        "美甘妮露"
+      ],
+      "variantAliases": [
+        "Bunny",
+        "兔女",
+        "邦妮"
+      ]
+    },
+    {
+      "id": "wiki-546e232712fece87",
+      "name": "妮露",
+      "nameEn": "Neru",
+      "variant": "School Uniform",
+      "variantZh": "校服",
+      "path": "Neru%20%28School%20Uniform%29.glb",
+      "bytes": 9171132,
+      "gitBlob": "3db52c7248ffa89bb67279dd4f4752237ad4d911",
+      "aliases": [
+        "Mikamo Neru",
+        "美甘妮露"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-cccce0d6aca60a22",
+      "name": "妮可",
+      "nameEn": "Niko",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Niko.glb",
+      "bytes": 7022848,
+      "gitBlob": "36f2638ece1bfea1d582af202a07a35d2e609fde",
+      "aliases": [
+        "Yoshino Niko",
+        "吉野妮可"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-aadb76482b6d1e41",
+      "name": "尼娅",
+      "nameEn": "Niya",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Niya.glb",
+      "bytes": 4029388,
+      "gitBlob": "18018b41559148f417c5ce13c721fa4aed86f37e",
+      "aliases": [
+        "Amachi Niya",
+        "天地尼娅"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-6adcdfc313387869",
+      "name": "诺亚",
+      "nameEn": "Noa",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Noa.glb",
+      "bytes": 6404088,
+      "gitBlob": "6ef64c30e4153db46dff10fc1ea6521218d397f7",
+      "aliases": [
+        "Ushio Noa",
+        "生盐诺亚"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-32ffb99aa2d2848c",
+      "name": "诺亚",
+      "nameEn": "Noa",
+      "variant": "Pajama",
+      "variantZh": "睡衣",
+      "path": "Noa%20%28Pajama%29.glb",
+      "bytes": 8218888,
+      "gitBlob": "0c7cdc834f8dcfb599d0b66307b67e35843f25dd",
+      "aliases": [
+        "Ushio Noa",
+        "生盐诺亚"
+      ],
+      "variantAliases": [
+        "Pajamas",
+        "睡衣版"
+      ]
+    },
+    {
+      "id": "wiki-846fe34e815b556c",
+      "name": "和香",
+      "nameEn": "Nodoka",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Nodoka.glb",
+      "bytes": 1678388,
+      "gitBlob": "57729e793fb357dca7a87907492e4e4dd5f80c16",
+      "aliases": [
+        "Amami Nodoka",
+        "天见和香"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-56c4861557492ba5",
+      "name": "和香",
+      "nameEn": "Nodoka",
+      "variant": "Hot Spring",
+      "variantZh": "温泉",
+      "path": "Nodoka%20%28Hot%20Spring%29.glb",
+      "bytes": 2589736,
+      "gitBlob": "9e2649a2277391e9e64fc7e3b73d4a1cdac8b9f6",
+      "aliases": [
+        "Amami Nodoka",
+        "天见和香"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-acb65fa64d9924f9",
+      "name": "野宫",
+      "nameEn": "Nonomi",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Nonomi.glb",
+      "bytes": 5047772,
+      "gitBlob": "1db84788fc7867b6bd47c868194d3a56e2968eed",
+      "aliases": [
+        "Izayoi Nonomi",
+        "十六夜野宫"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-d5eb6106a70d5596",
+      "name": "野宫",
+      "nameEn": "Nonomi",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Nonomi%20%28Swimsuit%29.glb",
+      "bytes": 5074568,
+      "gitBlob": "d5a307fb568e76fd5ca86b43b393bd707c04031b",
+      "aliases": [
+        "Izayoi Nonomi",
+        "十六夜野宫"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-ece361b8cd3be44c",
+      "name": "望",
+      "nameEn": "Nozomi",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Nozomi.glb",
+      "bytes": 6007672,
+      "gitBlob": "788a51fadcfdd0b6859aa4bf494ddec3c70cf5f2",
+      "aliases": [
+        "Tachibana Nozomi",
+        "橘望"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-26f1ba0771452715",
+      "name": "御伽",
+      "nameEn": "Otogi",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Otogi.glb",
+      "bytes": 13654796,
+      "gitBlob": "88bcfc8e886c61653c43783b189c55f43ac6e45c",
+      "aliases": [
+        "Tenjinyama Otogi",
+        "天神山御伽"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-3b4fc3be21d04637",
+      "name": "菲娜",
+      "nameEn": "Pina",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Pina.glb",
+      "bytes": 4190756,
+      "gitBlob": "206ec29fd33abf88730054df7b8ea177cc4822d4",
+      "aliases": [
+        "Asahina Pina",
+        "朝比奈菲娜"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-b75b96eb2d2e5783",
+      "name": "菲娜",
+      "nameEn": "Pina",
+      "variant": "Guide",
+      "variantZh": "导游",
+      "path": "Pina%20%28Guide%29.glb",
+      "bytes": 4283740,
+      "gitBlob": "9786d7c81270156ae2975f9aa4bfc6971e0d0c7a",
+      "aliases": [
+        "Asahina Pina",
+        "朝比奈菲娜"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-a7a42ec8c8da9887",
+      "name": "兰舞",
+      "nameEn": "Rabu",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Rabu.glb",
+      "bytes": 8464072,
+      "gitBlob": "b0f01575ee0ae0bc436b5387c8c5e37929c7cd73",
+      "aliases": [
+        "Komakaze Rabu",
+        "河驹风兰舞"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-2de62e845c3033b5",
+      "name": "丽",
+      "nameEn": "Rei",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Rei.glb",
+      "bytes": 8390544,
+      "gitBlob": "3ff442a027b8ae9621abd346d54981e7196efb0c",
+      "aliases": [
+        "Nomasa Rei",
+        "野正丽"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-cf9d335d5ecae659",
+      "name": "丽情",
+      "nameEn": "Reijo",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Reijo.glb",
+      "bytes": 6710628,
+      "gitBlob": "2684b61bec344d51cdf3209cfd4412de736c7554",
+      "aliases": [
+        "Kayama Reijo",
+        "鹿山丽情"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-c9efcc48c218c4db",
+      "name": "玲纱",
+      "nameEn": "Reisa",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Reisa.glb",
+      "bytes": 5806536,
+      "gitBlob": "1d3a597178e69d53dc4cf024bfddb7c7ce06045e",
+      "aliases": [
+        "Uzawa Reisa",
+        "宇泽玲纱"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-1a9115fcc3eb43c2",
+      "name": "玲纱",
+      "nameEn": "Reisa",
+      "variant": "Magical",
+      "variantZh": "魔法少女",
+      "path": "Reisa%20%28Magical%29.glb",
+      "bytes": 4598280,
+      "gitBlob": "ed1d2d8933e5b34c18faaa625fd231a95b0c0ccb",
+      "aliases": [
+        "Uzawa Reisa",
+        "宇泽玲纱"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-75d6a63b0b36ecce",
+      "name": "玲纱",
+      "nameEn": "Reisa",
+      "variant": "Magical / Special",
+      "variantZh": "魔法少女 · 特殊",
+      "path": "Reisa%20%28Magical%29%20%28Special%29.glb",
+      "bytes": 3518816,
+      "gitBlob": "22c567d5f1b7b2107553b35381fed47bdfc09590",
+      "aliases": [
+        "Uzawa Reisa",
+        "宇泽玲纱"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-e98607d03c68ab1e",
+      "name": "丽奈",
+      "nameEn": "Rena",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Rena.glb",
+      "bytes": 10056152,
+      "gitBlob": "34967f49ccf98cf0b6e1c9503fc92b50ba77118c",
+      "aliases": [
+        "Kinui Rena",
+        "衣斐丽奈"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-08ef8405e30c44f4",
+      "name": "莲华",
+      "nameEn": "Renge",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Renge.glb",
+      "bytes": 9463452,
+      "gitBlob": "dabe1e61764f5e9e2fa08cdfe5edde13132ef574",
+      "aliases": [
+        "Fuwa Renge",
+        "不破莲华"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-2312beff93732812",
+      "name": "莲华",
+      "nameEn": "Renge",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Renge%20%28Swimsuit%29.glb",
+      "bytes": 7529704,
+      "gitBlob": "746d19945384d20e45478995d547c65fa35eef0c",
+      "aliases": [
+        "Fuwa Renge",
+        "不破莲华"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-3e27a370b14d4295",
+      "name": "莉音",
+      "nameEn": "Rio",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Rio.glb",
+      "bytes": 2894536,
+      "gitBlob": "65623e9d03241ab087138fe2eea3651d45792ef5",
+      "aliases": [
+        "Tsukatsuki Rio",
+        "调月莉音"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-de3aa5835f18dce6",
+      "name": "莉音",
+      "nameEn": "Rio",
+      "variant": "Battle",
+      "variantZh": "武装",
+      "path": "Rio%20%28Battle%29.glb",
+      "bytes": 5238192,
+      "gitBlob": "ace9c23b992e106b0bc1029f61e420eb44cd3637",
+      "aliases": [
+        "Tsukatsuki Rio",
+        "调月莉音"
+      ],
+      "variantAliases": [
+        "Armed",
+        "战斗",
+        "武装版"
+      ]
+    },
+    {
+      "id": "wiki-b8d7227592b98bc6",
+      "name": "莉音",
+      "nameEn": "Rio",
+      "variant": "Battle / Scenario",
+      "variantZh": "武装 · 剧情",
+      "path": "Rio%20%28Battle%29%20%28Scenario%29.glb",
+      "bytes": 1863996,
+      "gitBlob": "40e00f2af467099e78160037a8b4f69151ba84d0",
+      "aliases": [
+        "Tsukatsuki Rio",
+        "调月莉音"
+      ],
+      "variantAliases": [
+        "Armed",
+        "战斗",
+        "武装版"
+      ]
+    },
+    {
+      "id": "wiki-ea9993cea3c6fb63",
+      "name": "律",
+      "nameEn": "Ritsu",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Ritsu.glb",
+      "bytes": 5152744,
+      "gitBlob": "ad88c021c4e7d9312c97f5739034a2c83fb84a55",
+      "aliases": [
+        "Usuba Ritsu",
+        "薄叶律"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-f49b4fe70f2622e0",
+      "name": "瑠海",
+      "nameEn": "Rumi",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Rumi.glb",
+      "bytes": 7077524,
+      "gitBlob": "bc55d82bb39098f70c03c243d94fdd2c6d39c822",
+      "aliases": [
+        "Akeshiro Rumi",
+        "朱城瑠海"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-9b20b3475641c371",
+      "name": "咲",
+      "nameEn": "Saki",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Saki.glb",
+      "bytes": 3669176,
+      "gitBlob": "a09dfe70ce28e976c9df3c356834e045c35c28f7",
+      "aliases": [
+        "Sorai Saki",
+        "空井咲"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-5d204b3c533522b0",
+      "name": "咲",
+      "nameEn": "Saki",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Saki%20%28Swimsuit%29.glb",
+      "bytes": 9150248,
+      "gitBlob": "00d78139bd65950248d5595067488fa9fe343c03",
+      "aliases": [
+        "Sorai Saki",
+        "空井咲"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-4e6265addeaa4443",
+      "name": "樱子",
+      "nameEn": "Sakurako",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Sakurako.glb",
+      "bytes": 7030664,
+      "gitBlob": "fd737f7f4cbaec61ec858d1b31b2b8b9b16f509a",
+      "aliases": [
+        "Utazumi Sakurako",
+        "歌住樱子"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-0c44385b1b1e18df",
+      "name": "樱子",
+      "nameEn": "Sakurako",
+      "variant": "Idol",
+      "variantZh": "偶像",
+      "path": "Sakurako%20%28Idol%29.glb",
+      "bytes": 8551240,
+      "gitBlob": "58b4f55cc69d94dc57de741040026e13486e1eac",
+      "aliases": [
+        "Utazumi Sakurako",
+        "歌住樱子"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-bbfce92bf407a8ff",
+      "name": "纱织",
+      "nameEn": "Saori",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Saori.glb",
+      "bytes": 6677860,
+      "gitBlob": "fbd9d1128959e0112b0c77e121d77d5861e9d65a",
+      "aliases": [
+        "Joumae Saori",
+        "锭前纱织"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-2580d98f23c27871",
+      "name": "纱织",
+      "nameEn": "Saori",
+      "variant": "Dress",
+      "variantZh": "礼服",
+      "path": "Saori%20%28Dress%29.glb",
+      "bytes": 6292972,
+      "gitBlob": "2ef03185bab492a6db2217562781b87c2aa28687",
+      "aliases": [
+        "Joumae Saori",
+        "锭前纱织"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-77b21ca28de87b3e",
+      "name": "纱织",
+      "nameEn": "Saori",
+      "variant": "Dress / Cafe",
+      "variantZh": "礼服 · 咖啡厅",
+      "path": "Saori%20%28Dress%29%20%28Cafe%29.glb",
+      "bytes": 1956628,
+      "gitBlob": "f849e4713b51b0e378dd3919f95ea20acd3731cf",
+      "aliases": [
+        "Joumae Saori",
+        "锭前纱织"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-fe3de5173c23b622",
+      "name": "纱织",
+      "nameEn": "Saori",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Saori%20%28Swimsuit%29.glb",
+      "bytes": 8296124,
+      "gitBlob": "75686938bdd0f0c7d37a47e96e098318fc2b7e04",
+      "aliases": [
+        "Joumae Saori",
+        "锭前纱织"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-e8452828c2a2299e",
+      "name": "佐天泪子",
+      "nameEn": "Saten Ruiko",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Saten%20Ruiko.glb",
+      "bytes": 2078468,
+      "gitBlob": "1dd01be77caf9509d2bd1111ff58a64fa0542265",
+      "aliases": [
+        "泪子"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-ee49326b013c7c2f",
+      "name": "皋月",
+      "nameEn": "Satsuki",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Satsuki.glb",
+      "bytes": 4342948,
+      "gitBlob": "b38a2eb03c298f5462951101c2245592e6f7b572",
+      "aliases": [
+        "Kyougoku Satsuki",
+        "京极皋月"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-5e5757f2eca92580",
+      "name": "纱绫",
+      "nameEn": "Saya",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Saya.glb",
+      "bytes": 2581880,
+      "gitBlob": "6587b6687704549e6907806edfe483763e6ff564",
+      "aliases": [
+        "Yakushi Saya",
+        "药子纱绫"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-15687ac98bdad782",
+      "name": "纱绫",
+      "nameEn": "Saya",
+      "variant": "Casual",
+      "variantZh": "便服",
+      "path": "Saya%20%28Casual%29.glb",
+      "bytes": 3169544,
+      "gitBlob": "cf018e5d87f4a7e0d2f54d4836f84a1330d1a40f",
+      "aliases": [
+        "Yakushi Saya",
+        "药子纱绫"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-697cd3ac95706d8e",
+      "name": "圣娅",
+      "nameEn": "Seia",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Seia.glb",
+      "bytes": 9486584,
+      "gitBlob": "1a870e27803428f88ee8d7d7001c61aaf1f62148",
+      "aliases": [
+        "Yurizono Seia",
+        "百合园圣娅"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-297360666458c01d",
+      "name": "圣娅",
+      "nameEn": "Seia",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Seia%20%28Swimsuit%29.glb",
+      "bytes": 7093788,
+      "gitBlob": "eb9a7034a3429fbeaa8cef7fb1e701f03f3f6439",
+      "aliases": [
+        "Yurizono Seia",
+        "百合园圣娅"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-761a6277bb13179e",
+      "name": "濑名",
+      "nameEn": "Sena",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Sena.glb",
+      "bytes": 4542020,
+      "gitBlob": "f4be1ac133135216053950c3a5951a5232d8eefd",
+      "aliases": [
+        "Himuro Sena",
+        "冰室濑名"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-5e698fe71befab67",
+      "name": "濑名",
+      "nameEn": "Sena",
+      "variant": "Casual",
+      "variantZh": "便服",
+      "path": "Sena%20%28Casual%29.glb",
+      "bytes": 8689592,
+      "gitBlob": "b882ea84979f7efbfc9cc3727182e0d6759e87ad",
+      "aliases": [
+        "Himuro Sena",
+        "冰室濑名"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-8772f4ae1eb7d8c6",
+      "name": "芹香",
+      "nameEn": "Serika",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Serika.glb",
+      "bytes": 4199004,
+      "gitBlob": "abf1ff0b07ce8e24f77f090312fd8727817a7b93",
+      "aliases": [
+        "Kuromi Serika",
+        "黑见芹香"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-bf4bc1a9f1ea8934",
+      "name": "芹香",
+      "nameEn": "Serika",
+      "variant": "New Year",
+      "variantZh": "新年",
+      "path": "Serika%20%28New%20Year%29.glb",
+      "bytes": 3278524,
+      "gitBlob": "8a9a9fed02b475b0f3f42d72ed3a28e2d6384b53",
+      "aliases": [
+        "Kuromi Serika",
+        "黑见芹香"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-2b06f220c018c1e3",
+      "name": "芹香",
+      "nameEn": "Serika",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Serika%20%28Swimsuit%29.glb",
+      "bytes": 3672884,
+      "gitBlob": "fecb456783cb7ef3b1232357ab582f6237302fe2",
+      "aliases": [
+        "Kuromi Serika",
+        "黑见芹香"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-9eb100676132f26f",
+      "name": "芹娜",
+      "nameEn": "Serina",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Serina.glb",
+      "bytes": 1869200,
+      "gitBlob": "10763e47dd9449485cfd7f95952ddb2b414feed0",
+      "aliases": [
+        "Sumi Serina",
+        "鹫见芹娜"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-e364c37735424048",
+      "name": "芹娜",
+      "nameEn": "Serina",
+      "variant": "Christmas",
+      "variantZh": "圣诞",
+      "path": "Serina%20%28Christmas%29.glb",
+      "bytes": 6252052,
+      "gitBlob": "1b6571ce3d4c2711d546903d0a6cc3db5fac08f3",
+      "aliases": [
+        "Sumi Serina",
+        "鹫见芹娜"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-195ad6eebf1cd666",
+      "name": "时雨",
+      "nameEn": "Shigure",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Shigure.glb",
+      "bytes": 6068364,
+      "gitBlob": "3f065ba9a2ba67a56ec6ab33f31214d02cc46658",
+      "aliases": [
+        "Mayoi Shigure",
+        "间宵时雨"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-649d0c2e88aa9d4d",
+      "name": "时雨",
+      "nameEn": "Shigure",
+      "variant": "Hot Spring",
+      "variantZh": "温泉",
+      "path": "Shigure%20%28Hot%20Spring%29.glb",
+      "bytes": 4745804,
+      "gitBlob": "f134ad54794813d35da9f9d855f586448034c547",
+      "aliases": [
+        "Mayoi Shigure",
+        "间宵时雨"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-ee25fe9d6012c054",
+      "name": "志美子",
+      "nameEn": "Shimiko",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Shimiko.glb",
+      "bytes": 4559580,
+      "gitBlob": "1281acf0dbb212883bf9095334c802496d215064",
+      "aliases": [
+        "Endou Shimiko",
+        "圆堂志美子"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "SH01",
+      "name": "白子",
+      "nameEn": "Shiroko",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Shiroko.glb",
+      "bytes": 4889640,
+      "gitBlob": "4b4242863bf7165566dc7aea244c61ad3043308b",
+      "aliases": [
+        "Sunaookami Shiroko",
+        "砂狼白子"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "SH02",
+      "name": "白子",
+      "nameEn": "Shiroko",
+      "variant": "Riding",
+      "variantZh": "骑行",
+      "path": "Shiroko%20%28Riding%29.glb",
+      "bytes": 4652964,
+      "gitBlob": "37ad1fab6333db9adc3345d316a4f9bcc50f86d0",
+      "aliases": [
+        "Sunaookami Shiroko",
+        "砂狼白子"
+      ],
+      "variantAliases": [
+        "Cycling",
+        "单车",
+        "自行车"
+      ]
+    },
+    {
+      "id": "SH03",
+      "name": "白子",
+      "nameEn": "Shiroko",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Shiroko%20%28Swimsuit%29.glb",
+      "bytes": 3710408,
+      "gitBlob": "d3aa7b58a338a09d6427bc89a06c26c886c3acbb",
+      "aliases": [
+        "Sunaookami Shiroko",
+        "砂狼白子"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "ST01",
+      "name": "白子＊恐怖",
+      "nameEn": "Shiroko＊Terror",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Shiroko%EF%BC%8ATerror.glb",
+      "bytes": 8962464,
+      "gitBlob": "4b65c301a89416eea14593005a4f0c137a989db5",
+      "aliases": [
+        "Shiroko*Terror",
+        "Sunaookami Shiroko",
+        "白子",
+        "砂狼白子"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-23d33ed53ff8810f",
+      "name": "静子",
+      "nameEn": "Shizuko",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Shizuko.glb",
+      "bytes": 1832516,
+      "gitBlob": "4f45dd7582ebeea5ade8ba58d4efdd0fbe483610",
+      "aliases": [
+        "Kawawa Shizuko",
+        "河和静子"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-4cc477372e4a8a9d",
+      "name": "静子",
+      "nameEn": "Shizuko",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Shizuko%20%28Swimsuit%29.glb",
+      "bytes": 3111684,
+      "gitBlob": "2ce8a3294717f778eec53cd53cacb19cc4c53768",
+      "aliases": [
+        "Kawawa Shizuko",
+        "河和静子"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-2bba2b4e09931c86",
+      "name": "食蜂操祈",
+      "nameEn": "Shokuhou Misaki",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Shokuhou%20Misaki.glb",
+      "bytes": 6962688,
+      "gitBlob": "05eed630dd182ac955de19f51fec4dc1e416a6b6",
+      "aliases": [
+        "操祈"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-6728a48c757a923c",
+      "name": "瞬",
+      "nameEn": "Shun",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Shun.glb",
+      "bytes": 7337644,
+      "gitBlob": "fdad57b529d906e7bf96509da9039ace25ddd9d7",
+      "aliases": [
+        "Sunohara Shun",
+        "春原瞬"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-6fe7634460da7c83",
+      "name": "瞬",
+      "nameEn": "Shun",
+      "variant": "Kid",
+      "variantZh": "幼年",
+      "path": "Shun%20%28Kid%29.glb",
+      "bytes": 4693696,
+      "gitBlob": "d205b7fe92e9d690a7eb3131a38e928fea860ca7",
+      "aliases": [
+        "Sunohara Shun",
+        "春原瞬"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-5531acea89049691",
+      "name": "瞬",
+      "nameEn": "Shun",
+      "variant": "Swimsuit / 1",
+      "variantZh": "泳装 · 1",
+      "path": "Shun%20%28Swimsuit%29%20%281%29.glb",
+      "bytes": 8028288,
+      "gitBlob": "5525a95083240cac112df5baef21b8a4459b48b8",
+      "aliases": [
+        "Sunohara Shun",
+        "春原瞬"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-0d8496e5345f28a2",
+      "name": "瞬",
+      "nameEn": "Shun",
+      "variant": "Swimsuit / 2",
+      "variantZh": "泳装 · 2",
+      "path": "Shun%20%28Swimsuit%29%20%282%29.glb",
+      "bytes": 7330592,
+      "gitBlob": "c023d6f9ab103cc6182990771eb3cd002be507f2",
+      "aliases": [
+        "Sunohara Shun",
+        "春原瞬"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-5e5d4b0f0429941d",
+      "name": "昴",
+      "nameEn": "Subaru",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Subaru.glb",
+      "bytes": 10703104,
+      "gitBlob": "71cd3302b95198fe02b6142c11e7f3a76ba6bf2b",
+      "aliases": [
+        "Kakehashi Subaru",
+        "梯昴"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-05c2e288dc989fa8",
+      "name": "堇",
+      "nameEn": "Sumire",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Sumire.glb",
+      "bytes": 4834072,
+      "gitBlob": "bf61453a9e46656079c289fdb2e852a63d615346",
+      "aliases": [
+        "Otohana Sumire",
+        "乙花堇"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-fb973d6573b60604",
+      "name": "堇",
+      "nameEn": "Sumire",
+      "variant": "Part-Timer",
+      "variantZh": "打工",
+      "path": "Sumire%20%28Part-Timer%29.glb",
+      "bytes": 3968584,
+      "gitBlob": "0f8bdbde70e057ec6d8a685e9e6b0b1c0245b6c4",
+      "aliases": [
+        "Otohana Sumire",
+        "乙花堇"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-f824dc4da0d81000",
+      "name": "铃美",
+      "nameEn": "Suzumi",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Suzumi.glb",
+      "bytes": 5035416,
+      "gitBlob": "621e814fee247ccdfb9e1eb5753779eab8a63881",
+      "aliases": [
+        "Morizuki Suzumi",
+        "守月铃美"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-024254870b276cda",
+      "name": "铃美",
+      "nameEn": "Suzumi",
+      "variant": "Magical",
+      "variantZh": "魔法少女",
+      "path": "Suzumi%20%28Magical%29.glb",
+      "bytes": 9495824,
+      "gitBlob": "5cf47cd2074b0ad2593e5d01312a0eaf7dc97c30",
+      "aliases": [
+        "Morizuki Suzumi",
+        "守月铃美"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-1b70dae643435508",
+      "name": "贵音",
+      "nameEn": "Takane",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Takane.glb",
+      "bytes": 10123876,
+      "gitBlob": "d3bb1780da1c8f091ab1af3a9c51d4217a0d105d",
+      "aliases": [
+        "Miyoshi Takane",
+        "三善贵音"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "TK01",
+      "name": "时",
+      "nameEn": "Toki",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Toki.glb",
+      "bytes": 14009820,
+      "gitBlob": "6180f74fd87554a53eded7ebc845b3c948948682",
+      "aliases": [
+        "Asuma Toki",
+        "飞鸟马时"
+      ],
+      "variantAliases": [
+        "Maid",
+        "女仆",
+        "女仆装"
+      ]
+    },
+    {
+      "id": "TK02",
+      "name": "时",
+      "nameEn": "Toki",
+      "variant": "Battle",
+      "variantZh": "武装",
+      "path": "Toki%20%28Battle%29.glb",
+      "bytes": 11141812,
+      "gitBlob": "4163b9781b69f2faccba400baaf8ad22b7fc89f2",
+      "aliases": [
+        "Asuma Toki",
+        "飞鸟马时"
+      ],
+      "variantAliases": [
+        "Armed",
+        "战斗",
+        "武装版"
+      ]
+    },
+    {
+      "id": "TK03",
+      "name": "时",
+      "nameEn": "Toki",
+      "variant": "Battle / Scenario",
+      "variantZh": "武装 · 剧情",
+      "path": "Toki%20%28Battle%29%20%28Scenario%29.glb",
+      "bytes": 5000428,
+      "gitBlob": "cb38078b482ff8ea10feb5fee409a877c9ab3ca8",
+      "aliases": [
+        "Asuma Toki",
+        "飞鸟马时"
+      ],
+      "variantAliases": [
+        "Armed",
+        "战斗",
+        "武装版"
+      ]
+    },
+    {
+      "id": "TK04",
+      "name": "时",
+      "nameEn": "Toki",
+      "variant": "Bunny Girl",
+      "variantZh": "兔女郎",
+      "path": "Toki%20%28Bunny%20Girl%29.glb",
+      "bytes": 10283360,
+      "gitBlob": "c020609593912c25aefaf56b138fe7227d2db2c4",
+      "aliases": [
+        "Asuma Toki",
+        "飞鸟马时"
+      ],
+      "variantAliases": [
+        "Bunny",
+        "兔女",
+        "邦妮"
+      ]
+    },
+    {
+      "id": "TK05",
+      "name": "时",
+      "nameEn": "Toki",
+      "variant": "Cafe",
+      "variantZh": "咖啡厅",
+      "path": "Toki%20%28Cafe%29.glb",
+      "bytes": 1724512,
+      "gitBlob": "b0274d52bec242b692777a3f5479319374bc4842",
+      "aliases": [
+        "Asuma Toki",
+        "飞鸟马时"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-d498133818f3c4b3",
+      "name": "巴",
+      "nameEn": "Tomoe",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Tomoe.glb",
+      "bytes": 5190396,
+      "gitBlob": "12ff4e2aa385201f3a3cd3ac7d46c462d6ed2dc9",
+      "aliases": [
+        "Sashiro Tomoe",
+        "佐城巴"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-a9f56020c86a9c2e",
+      "name": "巴",
+      "nameEn": "Tomoe",
+      "variant": "Qipao",
+      "variantZh": "旗袍",
+      "path": "Tomoe%20%28Qipao%29.glb",
+      "bytes": 6954324,
+      "gitBlob": "9dfb506d4f2c963fc4b01c0e6aeb7e68de284a3b",
+      "aliases": [
+        "Sashiro Tomoe",
+        "佐城巴"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-8a2130d57d83ac59",
+      "name": "椿",
+      "nameEn": "Tsubaki",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Tsubaki.glb",
+      "bytes": 3658376,
+      "gitBlob": "0d2e523830d2af5752935ebb5a77e02bda9b0a01",
+      "aliases": [
+        "Kasuga Tsubaki",
+        "春日椿"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-11e00728186d28e8",
+      "name": "椿",
+      "nameEn": "Tsubaki",
+      "variant": "Guide",
+      "variantZh": "导游",
+      "path": "Tsubaki%20%28Guide%29.glb",
+      "bytes": 3138332,
+      "gitBlob": "70556a32264dabd61978b6815bd69af938ee4e2d",
+      "aliases": [
+        "Kasuga Tsubaki",
+        "春日椿"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-b9c63902e6bfb5ff",
+      "name": "月咏",
+      "nameEn": "Tsukuyo",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Tsukuyo.glb",
+      "bytes": 10069972,
+      "gitBlob": "f9458f55e1b49d443e7721eda20b23dbc6fe3724",
+      "aliases": [
+        "Ono Tsukuyo",
+        "大野月咏"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-e43d871fbb6b26b6",
+      "name": "月咏",
+      "nameEn": "Tsukuyo",
+      "variant": "Dress",
+      "variantZh": "礼服",
+      "path": "Tsukuyo%20%28Dress%29.glb",
+      "bytes": 9120584,
+      "gitBlob": "590029f2fafc8ea3dc3330c4348fbc9efdbc8465",
+      "aliases": [
+        "Ono Tsukuyo",
+        "大野月咏"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-312ae01708a4cc27",
+      "name": "鹤城",
+      "nameEn": "Tsurugi",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Tsurugi.glb",
+      "bytes": 6360420,
+      "gitBlob": "6799f9fe23d4c2433584e93ffd55f600186bebe5",
+      "aliases": [
+        "Kenzaki Tsurugi",
+        "剑先鹤城"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-74b7ac67c7b50dd4",
+      "name": "鹤城",
+      "nameEn": "Tsurugi",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Tsurugi%20%28Swimsuit%29.glb",
+      "bytes": 6858356,
+      "gitBlob": "c3ffc237bcfa0dfbfa5da561acc1cf5ac74cfe84",
+      "aliases": [
+        "Kenzaki Tsurugi",
+        "剑先鹤城"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-42349a2133ac818c",
+      "name": "忧",
+      "nameEn": "Ui",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Ui.glb",
+      "bytes": 6524612,
+      "gitBlob": "9b6ba68241bfeab72902821d5b173cd6b29d709d",
+      "aliases": [
+        "Kozeki Ui",
+        "古关忧"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-babaa0d4a5fd284e",
+      "name": "忧",
+      "nameEn": "Ui",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Ui%20%28Swimsuit%29.glb",
+      "bytes": 9118160,
+      "gitBlob": "89df6a6af499f57da5a9228f15fad37187e84837",
+      "aliases": [
+        "Kozeki Ui",
+        "古关忧"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-b398aa0a0ff1b076",
+      "name": "海香",
+      "nameEn": "Umika",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Umika.glb",
+      "bytes": 8337364,
+      "gitBlob": "64a0fb4419fa4e9ec892f927bf5dc88a3c8d6c70",
+      "aliases": [
+        "Satohama Umika",
+        "里浜海香"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-6d6af20e743b17da",
+      "name": "歌原",
+      "nameEn": "Utaha",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Utaha.glb",
+      "bytes": 1606844,
+      "gitBlob": "5fbce43208e52674aa801fc57b4fd5bc6530002f",
+      "aliases": [
+        "Shiraishi Utaha",
+        "白石歌原"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-9bf3ce5606993e53",
+      "name": "歌原",
+      "nameEn": "Utaha",
+      "variant": "Cheerleader",
+      "variantZh": "啦啦队",
+      "path": "Utaha%20%28Cheerleader%29.glb",
+      "bytes": 6787972,
+      "gitBlob": "03a3d5c1da5f4343d7c7554f82748d39d37a3b65",
+      "aliases": [
+        "Shiraishi Utaha",
+        "白石歌原"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-08a36f06cee9f4a4",
+      "name": "若藻",
+      "nameEn": "Wakamo",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Wakamo.glb",
+      "bytes": 5725588,
+      "gitBlob": "6147154f235c21aa32db4e04aab0b2ec7cc56fd2",
+      "aliases": [
+        "Kosaka Wakamo",
+        "狐坂若藻"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-3c70a69de738a298",
+      "name": "若藻",
+      "nameEn": "Wakamo",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Wakamo%20%28Swimsuit%29.glb",
+      "bytes": 10185368,
+      "gitBlob": "7126ce85c47fe17dedd361daaa061a4f139819c8",
+      "aliases": [
+        "Kosaka Wakamo",
+        "狐坂若藻"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "wiki-a5a65e27241b88c9",
+      "name": "八云",
+      "nameEn": "Yakumo",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Yakumo.glb",
+      "bytes": 4900124,
+      "gitBlob": "43db6749b13b5236434bc1165d206d728ea4f747",
+      "aliases": [
+        "Aramaki Yakumo",
+        "荒槙八云"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-a66c7d641a735efe",
+      "name": "好美",
+      "nameEn": "Yoshimi",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Yoshimi.glb",
+      "bytes": 2110612,
+      "gitBlob": "126ee92d867ea119c70ed4658ab00ef902cf46fe",
+      "aliases": [
+        "Ibaragi Yoshimi",
+        "伊原木好美"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-ffaf168076798c4c",
+      "name": "好美",
+      "nameEn": "Yoshimi",
+      "variant": "Band",
+      "variantZh": "乐队",
+      "path": "Yoshimi%20%28Band%29.glb",
+      "bytes": 12227928,
+      "gitBlob": "2bb9d31716c17777641587a097cb195182cffc2c",
+      "aliases": [
+        "Ibaragi Yoshimi",
+        "伊原木好美"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-db0d8b644cd6ab59",
+      "name": "紫",
+      "nameEn": "Yukari",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Yukari.glb",
+      "bytes": 8147860,
+      "gitBlob": "eb8b4e092da71907d872ca959cfe3a1895f63479",
+      "aliases": [
+        "Kadenokouji Yukari",
+        "勘解由小路紫"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-2180996d1a4c3f05",
+      "name": "紫",
+      "nameEn": "Yukari",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Yukari%20%28Swimsuit%29.glb",
+      "bytes": 7369940,
+      "gitBlob": "d798adb940cd9f8ef70439345b2f9f4fb7ac8203",
+      "aliases": [
+        "Kadenokouji Yukari",
+        "勘解由小路紫"
+      ],
+      "variantAliases": [
+        "Summer",
+        "水",
+        "水着",
+        "泳衣"
+      ]
+    },
+    {
+      "id": "YK01",
+      "name": "优香",
+      "nameEn": "Yuuka",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Yuuka.glb",
+      "bytes": 5083936,
+      "gitBlob": "9cd4936e8e77e85f9e368a878a6a0be26047766c",
+      "aliases": [
+        "Hayase Yuuka",
+        "早濑优香"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "YK02",
+      "name": "优香",
+      "nameEn": "Yuuka",
+      "variant": "Pajama",
+      "variantZh": "睡衣",
+      "path": "Yuuka%20%28Pajama%29.glb",
+      "bytes": 7901488,
+      "gitBlob": "51f5d02f26a40543796afce812acbb49e84e30b6",
+      "aliases": [
+        "Hayase Yuuka",
+        "早濑优香"
+      ],
+      "variantAliases": [
+        "Pajamas",
+        "睡衣版"
+      ]
+    },
+    {
+      "id": "YK03",
+      "name": "优香",
+      "nameEn": "Yuuka",
+      "variant": "Sportswear",
+      "variantZh": "体操服",
+      "path": "Yuuka%20%28Sportswear%29.glb",
+      "bytes": 9093156,
+      "gitBlob": "5e3bd1a67b910c7350c6b60f281973a71debefa7",
+      "aliases": [
+        "Hayase Yuuka",
+        "早濑优香"
+      ],
+      "variantAliases": [
+        "Gym",
+        "Track",
+        "体操",
+        "运动",
+        "运动服"
+      ]
+    },
+    {
+      "id": "wiki-708182445dcd2615",
+      "name": "柚子",
+      "nameEn": "Yuzu",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Yuzu.glb",
+      "bytes": 4927036,
+      "gitBlob": "a40df787feb10561895bdf807d3d8f706701035b",
+      "aliases": [
+        "Hanaoka Yuzu",
+        "花冈柚子"
+      ],
+      "variantAliases": []
+    },
+    {
+      "id": "wiki-5b4b248f7ad1daa0",
+      "name": "柚子",
+      "nameEn": "Yuzu",
+      "variant": "Battle",
+      "variantZh": "武装",
+      "path": "Yuzu%20%28Battle%29.glb",
+      "bytes": 4876228,
+      "gitBlob": "5f08570903c9338e4f75f1625b1f27e1a7091304",
+      "aliases": [
+        "Hanaoka Yuzu",
+        "花冈柚子"
+      ],
+      "variantAliases": [
+        "Armed",
+        "战斗",
+        "武装版"
+      ]
+    },
+    {
+      "id": "wiki-30df606d4df6b1dd",
+      "name": "柚子",
+      "nameEn": "Yuzu",
+      "variant": "Battle / Carrier",
+      "variantZh": "武装 · 载具",
+      "path": "Yuzu%20%28Battle%29%20%28Carrier%29.glb",
+      "bytes": 2214120,
+      "gitBlob": "2029dd1ac0e5d4464f1601b2eff68bc9ecdde2f3",
+      "aliases": [
+        "Hanaoka Yuzu",
+        "花冈柚子"
+      ],
+      "variantAliases": [
+        "Armed",
+        "战斗",
+        "武装版"
+      ]
+    },
+    {
+      "id": "wiki-7b82bb9ce64f9883",
+      "name": "柚子",
+      "nameEn": "Yuzu",
+      "variant": "Battle / Cut-in",
+      "variantZh": "武装 · 演出",
+      "path": "Yuzu%20%28Battle%29%20%28Cut-in%29.glb",
+      "bytes": 1610016,
+      "gitBlob": "4200b32d346917f6a466c12280f61b3e1c1dd958",
+      "aliases": [
+        "Hanaoka Yuzu",
+        "花冈柚子"
+      ],
+      "variantAliases": [
+        "Armed",
+        "战斗",
+        "武装版"
+      ]
+    },
+    {
+      "id": "wiki-c862294ebc21ce46",
+      "name": "柚子",
+      "nameEn": "Yuzu",
+      "variant": "Maid",
+      "variantZh": "女仆",
+      "path": "Yuzu%20%28Maid%29.glb",
+      "bytes": 6114528,
+      "gitBlob": "ffda286f132a4de2a4ebd05c994ba008809e571e",
+      "aliases": [
+        "Hanaoka Yuzu",
+        "花冈柚子"
+      ],
+      "variantAliases": [
+        "女仆服",
+        "女仆装"
+      ]
+    }
+  ]
+}

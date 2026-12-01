@@ -24,8 +24,8 @@ android {
         applicationId = "com.backscreen.wallpaper.zh"
         minSdk = 35 // Android 15 and up; the one phone it's for runs Android 16 (HyperOS 3)
         targetSdk = 36
-        versionCode = 14
-        versionName = "2.1-zh.5"
+        versionCode = 15
+        versionName = "2.1-zh.6"
     }
 
     signingConfigs {
@@ -77,6 +77,7 @@ dependencies {
     // Material 3 UI components (Google's design system). No network code.
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("com.google.android.material:material:1.14.0")
+    implementation("androidx.recyclerview:recyclerview:1.2.1")
 
     // Picks the charging animation's Auto colour from the wallpaper image, on the phone. No network code.
     implementation("androidx.palette:palette:1.0.0")

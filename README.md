@@ -32,15 +32,19 @@ Your own images, animated GIFs, a clock and your notifications on the **Xiaomi 1
 
 ## Features
 
-The Simplified Chinese build also has a Character tab. Select a costume, download it for
-offline use, and enable the rear-screen character. Swipe right on the wallpaper to enter and
-left to return. The wallpaper's left swipe for Xiaomi Camera still works. Tap the character to
-play an interaction, or hold and then drag to pick it up. The models are downloaded from a
-pinned revision of [Blue Archive Models](https://github.com/lihaohong6/BlueArchiveModels),
-as listed by the [Blue Archive Wiki](https://bluearchive.wiki/wiki/Models).
+The Simplified Chinese build also has a Character tab with the full
+[Blue Archive Wiki model catalog](https://bluearchive.wiki/wiki/Models). Search by name,
+outfit, alias or pinyin, and download a model to preview it offline. Swipe right on the
+wallpaper to enter and left to return. On the character page, tap to cycle through reactions,
+or hold and then drag to pick the character up. The app verifies each download against the
+pinned [Blue Archive Models](https://github.com/lihaohong6/BlueArchiveModels) Git tree.
+Chinese names and aliases use [Schale DB](https://schaledb.com/) localization data.
 
 The viewer bundle is checked in for Android builds. To rebuild it after editing
 `tools/character-viewer.js`, run `npm ci` followed by `npm run build:character` in `tools`.
+To regenerate the catalog, pass the Wiki Models HTML, the pinned GitHub tree JSON, and the
+Schale DB English and Chinese student JSON files to `tools/update-character-catalog.py` in
+that order. The final argument is `app/src/main/assets/character/models.json`.
 
 The five original tabs each have their own switch.
 

@@ -447,17 +447,22 @@
     <string name="hide">隐藏</string>
     <string name="tab_character">互动</string>
     <string name="character_switch">在背屏显示互动角色</string>
-    <string name="character_choose">选择角色和服装</string>
+    <string name="character_search">搜索角色、服装或拼音</string>
+    <string name="character_local_only">已下载</string>
+    <string name="character_result_count">%d 个模型</string>
+    <string name="character_no_results">没有匹配的模型</string>
+    <string name="character_no_local">下载后，模型会显示在这里。</string>
     <string name="character_download">下载并使用</string>
     <string name="character_use">使用此模型</string>
     <string name="character_using">正在使用</string>
-    <string name="character_preview">预览互动</string>
+    <string name="character_preview">本地预览</string>
+    <string name="character_preview_download">下载预览</string>
     <string name="character_downloading">正在下载模型…</string>
-    <string name="character_other_download">另一个模型正在下载…</string>
-    <string name="character_downloaded">已下载，可离线使用</string>
+    <string name="character_local_info">%1$s · 可离线 · %2$s</string>
+    <string name="character_remote_info">%1$s · %2$s</string>
     <string name="character_download_failed">下载失败，点按重试。</string>
     <string name="character_needs_model">请先下载一个模型</string>
     <string name="character_needs_wallpaper">请在「壁纸」开启「在背屏显示」</string>
     <string name="character_ready">在背屏壁纸上向右滑即可进入</string>
-    <string name="character_gesture_help">在背屏壁纸上右滑进入互动页，左滑返回。轻点角色触发互动，长按后拖动可提起。</string>
+    <string name="character_gesture_help">可以搜索角色名、服装或拼音。模型下载后可离线预览。在背屏壁纸上右滑进入互动页，左滑返回。轻点角色轮换互动动作，长按后拖动可提起。</string>
 </resources>

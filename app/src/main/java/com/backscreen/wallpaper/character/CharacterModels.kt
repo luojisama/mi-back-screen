@@ -4,7 +4,7 @@ import android.content.Context
 import android.util.AtomicFile
 import com.backscreen.wallpaper.core.BackScreen
 import com.backscreen.wallpaper.core.FeatureSettings
-import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -15,11 +15,15 @@ import java.util.concurrent.Executors
 internal data class CharacterModel(
     val id: String,
     val name: String,
+    val nameEn: String,
     val variant: String,
     val variantZh: String,
     val path: String,
     val bytes: Long,
-    val sha256: String,
+    val gitBlob: String,
+    val revision: String,
+    val aliases: List<String>,
+    val variantAliases: List<String>,
 )
 
 internal object CharacterSettings : FeatureSettings("character") {
@@ -31,11 +35,6 @@ internal object CharacterSettings : FeatureSettings("character") {
 }
 
 internal object CharacterModels {
-    private const val REVISION = "06bb8e91b0b93ce9f8bf26c80ee94046fd1cb734"
-    private val sources = listOf(
-        "https://cdn.jsdelivr.net/gh/lihaohong6/BlueArchiveModels@$REVISION/",
-        "https://raw.githubusercontent.com/lihaohong6/BlueArchiveModels/$REVISION/",
-    )
     private val worker = Executors.newSingleThreadExecutor()
     private var catalog: List<CharacterModel>? = null
 
@@ -46,14 +45,23 @@ internal object CharacterModels {
 
     fun catalog(context: Context): List<CharacterModel> {
         catalog?.let { return it }
-        val json = context.assets.open("character/models.json").bufferedReader().use { JSONArray(it.readText()) }
+        val document = context.assets.open("character/models.json").bufferedReader().use { JSONObject(it.readText()) }
+        val revision = document.getString("revision")
+        val json = document.getJSONArray("models")
         return List(json.length()) { index ->
             val item = json.getJSONObject(index)
             CharacterModel(
-                item.getString("id"), item.getString("name"), item.getString("variant"),
-                item.getString("variantZh"), item.getString("path"), item.getLong("bytes"), item.getString("sha256"),
+                item.getString("id"), item.getString("name"), item.getString("nameEn"),
+                item.getString("variant"), item.getString("variantZh"), item.getString("path"),
+                item.getLong("bytes"), item.getString("gitBlob"), revision,
+                item.strings("aliases"), item.strings("variantAliases"),
             )
         }.also { catalog = it }
+    }
+
+    private fun JSONObject.strings(key: String): List<String> {
+        val array = getJSONArray(key)
+        return List(array.length(), array::getString)
     }
 
     fun selected(context: Context) =
@@ -61,16 +69,27 @@ internal object CharacterModels {
 
     fun installed(context: Context, model: CharacterModel) = file(context, model).length() == model.bytes
 
+    fun installedIds(context: Context): Set<String> {
+        val saved = File(context.filesDir, "character-models").listFiles().orEmpty()
+            .filter { it.isFile && it.extension == "glb" }
+            .associate { it.nameWithoutExtension to it.length() }
+        return catalog(context).filter { saved[it.id] == it.bytes }.mapTo(mutableSetOf()) { it.id }
+    }
+
     fun file(context: Context, model: CharacterModel) =
         File(context.filesDir, "character-models/${model.id}.glb")
 
     @Synchronized
-    fun download(context: Context, model: CharacterModel, onSelected: () -> Unit) {
+    fun download(context: Context, model: CharacterModel, onComplete: (Boolean) -> Unit) {
         if (downloading != null) return
         val app = context.applicationContext
         downloading = model.id
         failed = null
         worker.execute {
+            val sources = listOf(
+                "https://cdn.jsdelivr.net/gh/lihaohong6/BlueArchiveModels@${model.revision}/",
+                "https://raw.githubusercontent.com/lihaohong6/BlueArchiveModels/${model.revision}/",
+            )
             val success = sources.any { source ->
                 try {
                     fetch(app, model, source)
@@ -81,9 +100,9 @@ internal object CharacterModels {
                 }
             }
             BackScreen.mainHandler.post {
-                if (success) CharacterSettings.select(app, model) else failed = model.id
+                if (!success) failed = model.id
                 downloading = null
-                if (success) onSelected()
+                onComplete(success)
             }
         }
     }
@@ -101,7 +120,9 @@ internal object CharacterModels {
             val target = AtomicFile(file(context, model))
             val output = target.startWrite()
             try {
-                val digest = MessageDigest.getInstance("SHA-256")
+                // Git hashes the blob header followed by the exact file contents.
+                val digest = MessageDigest.getInstance("SHA-1")
+                digest.update("blob ${model.bytes}\u0000".toByteArray(Charsets.UTF_8))
                 var bytes = 0L
                 connection.inputStream.use { input ->
                     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
@@ -115,7 +136,7 @@ internal object CharacterModels {
                     }
                 }
                 val hash = digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
-                if (bytes != model.bytes || hash != model.sha256) throw IOException("Model integrity check failed")
+                if (bytes != model.bytes || hash != model.gitBlob) throw IOException("Model integrity check failed")
                 target.finishWrite(output)
             } catch (e: IOException) {
                 target.failWrite(output)

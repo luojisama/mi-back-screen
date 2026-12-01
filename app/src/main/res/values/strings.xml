@@ -481,17 +481,22 @@
     <string name="hide">Hide</string>
     <string name="tab_character">Character</string>
     <string name="character_switch">Character on the rear screen</string>
-    <string name="character_choose">Choose a model</string>
+    <string name="character_search">Character, outfit or alias</string>
+    <string name="character_local_only">Downloaded</string>
+    <string name="character_result_count">%d models</string>
+    <string name="character_no_results">No matching models</string>
+    <string name="character_no_local">Downloaded models will appear here.</string>
     <string name="character_download">Download and use</string>
     <string name="character_use">Use this model</string>
     <string name="character_using">In use</string>
-    <string name="character_preview">Preview interaction</string>
+    <string name="character_preview">Preview</string>
+    <string name="character_preview_download">Download to preview</string>
     <string name="character_downloading">Downloading model…</string>
-    <string name="character_other_download">Another model is downloading…</string>
-    <string name="character_downloaded">Available offline</string>
+    <string name="character_local_info">%1$s · Offline · %2$s</string>
+    <string name="character_remote_info">%1$s · %2$s</string>
     <string name="character_download_failed">Download failed. Tap to try again.</string>
     <string name="character_needs_model">Download a model first</string>
     <string name="character_needs_wallpaper">Turn on Show on back screen in Wallpaper</string>
     <string name="character_ready">Swipe right on the rear wallpaper</string>
-    <string name="character_gesture_help">Swipe right on the rear wallpaper to open the character page and left to return. Tap the character to interact, or hold before dragging to pick it up.</string>
+    <string name="character_gesture_help">Search by character, outfit, or alias. Preview downloads the model for offline use. Swipe right on the rear wallpaper to open the character page and left to return. Tap to cycle through reactions, or hold before dragging to pick the character up.</string>
 </resources>

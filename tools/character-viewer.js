@@ -11,6 +11,33 @@ const idleCandidates = [
   "Victory_End", "Public01", "Public01_Random", "Victory_Start",
   "Victory_End_Random", "Public02", "Normal_Callsign",
 ];
+const tapCandidates = [
+  "Cafe_Reaction", "Public01", "Public01_Random", "Normal_Callsign",
+  "Victory_Start", "Victory_Start_Random", "Public02", "Formation_Idle_Random",
+  "Normal_Callsign_Random", "Victory_End",
+];
+
+function animationQueue(names, first) {
+  let queue = [];
+  let previous;
+  return () => {
+    if (!queue.length) {
+      queue = [...names];
+      for (let index = queue.length - 1; index > 0; index--) {
+        const other = THREE.MathUtils.randInt(0, index);
+        [queue[index], queue[other]] = [queue[other], queue[index]];
+      }
+      const preferred = previous === undefined ? queue.indexOf(first) : -1;
+      if (preferred >= 0) {
+        [queue[preferred], queue[queue.length - 1]] = [queue.at(-1), queue[preferred]];
+      } else if (queue.length > 1 && queue.at(-1) === previous) {
+        [queue[0], queue[queue.length - 1]] = [queue.at(-1), queue[0]];
+      }
+    }
+    previous = queue.pop();
+    return previous;
+  };
+}
 
 message.textContent = chinese ? "正在加载模型…" : "Loading model…";
 
@@ -40,14 +67,18 @@ function useTextureColors(model) {
 
 async function start() {
   const { scene: model, animations } = await new GLTFLoader().loadAsync("model.glb");
-  const clips = new Map(animations.map((clip) => [clip.name, clip]));
-  const idleClip = clips.has("Cafe_Idle") ? "Cafe_Idle" : "Formation_Idle";
-  const tapClip = clips.has("Cafe_Reaction") ? "Cafe_Reaction" : "Normal_Callsign";
-  const liftClip = "Formation_Pickup";
-  if (![idleClip, tapClip, liftClip].every((name) => clips.has(name))) {
-    throw new Error("Missing interaction animations");
-  }
-  const variants = idleCandidates.filter((name) => name !== tapClip && clips.has(name)).slice(0, 6);
+  const clips = new Map(animations.filter((clip) => clip.duration > .03).map((clip) => [clip.name, clip]));
+  const names = [...clips.keys()];
+  const idleClip = ["Cafe_Idle", "Formation_Idle", "Normal_Idle"].find((name) => clips.has(name))
+    ?? names.find((name) => /(?:idle|stand)$/i.test(name));
+  const liftClip = clips.has("Formation_Pickup") ? "Formation_Pickup" : names.find((name) => /pickup/i.test(name));
+  const tapClips = [...new Set([...tapCandidates.filter((name) => clips.has(name)),
+    ...names.filter((name) => /reaction|greet|hello|public|callsign|victory/i.test(name))])]
+    .filter((name) => name !== idleClip && name !== liftClip);
+  if (!tapClips.length) tapClips.push(...names.filter((name) => name !== idleClip && name !== liftClip));
+  const nextTap = animationQueue(tapClips.slice(0, 8), "Cafe_Reaction");
+  const variants = idleCandidates.filter((name) => name !== idleClip && clips.has(name)).slice(0, 6);
+  const nextVariation = animationQueue(variants);
   useTextureColors(model);
 
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
@@ -70,16 +101,17 @@ async function start() {
   const ndc = new THREE.Vector2();
   const target = new THREE.Vector3();
 
-  const initialPose = mixer.clipAction(clips.get(idleClip)).play();
+  const initialPose = idleClip ? mixer.clipAction(clips.get(idleClip)).play() : null;
   mixer.update(0);
   model.updateWorldMatrix(true, true);
   box.setFromObject(model, true);
   if (box.isEmpty()) throw new Error("Empty model");
-  const height = box.max.y - box.min.y;
+  const size = box.getSize(new THREE.Vector3());
+  const height = Math.max(size.y, .6 * size.x, .6 * size.z, .01);
   const center = box.getCenter(new THREE.Vector3());
   anchor.position.set(-center.x, -box.min.y, -center.z);
-  initialPose.stop();
-  camera.position.set(.14, height * .72, 4.5);
+  initialPose?.stop();
+  camera.position.set(.14 * height, height * .72, 4.5 * height);
   camera.lookAt(0, height * .56, 0);
 
   let active;
@@ -87,8 +119,7 @@ async function start() {
   let press;
   let tilt = 0;
   let nextIdle = Infinity;
-  let previousVariant;
-  let queue = [];
+  let gestureStarted = -Infinity;
   let lastFrame;
   const fading = new Map();
 
@@ -102,30 +133,34 @@ async function start() {
     camera.right = -camera.left;
     camera.top = vertical / 2;
     camera.bottom = -camera.top;
-    camera.near = .01;
-    camera.far = 100;
+    camera.near = height * .01;
+    camera.far = height * 12;
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
   }
 
   function play(name, state, loop) {
-    const next = mixer.clipAction(clips.get(name));
-    fading.delete(next);
-    next.reset().setEffectiveWeight(1).setEffectiveTimeScale(1);
-    next.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, loop ? Infinity : 1);
-    next.clampWhenFinished = true;
+    const next = name ? mixer.clipAction(clips.get(name)) : null;
+    if (next) {
+      fading.delete(next);
+      next.reset().setEffectiveWeight(1).setEffectiveTimeScale(1);
+      next.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, loop ? Infinity : 1);
+      next.clampWhenFinished = true;
+    }
     if (active && active !== next) {
-      next.crossFadeFrom(active, .18, false);
+      if (next) next.crossFadeFrom(active, .18, false);
+      else active.fadeOut(.18);
       fading.set(active, mixer.time + .2);
     }
-    next.play();
+    next?.play();
     active = next;
     phase = state;
     stage.dataset.mode = state;
-    stage.dataset.track = name;
+    stage.dataset.track = name ?? (state === "reaction" ? "gesture" : "bind");
   }
 
   function idle() {
+    gestureStarted = -Infinity;
     target.set(0, 0, 0);
     tilt = 0;
     nextIdle = mixer.time + THREE.MathUtils.randFloat(1.2, 2.4);
@@ -134,18 +169,7 @@ async function start() {
 
   function vary() {
     if (phase !== "idle" || press || mixer.time < nextIdle || !variants.length) return;
-    if (!queue.length) {
-      queue = [...variants];
-      for (let index = queue.length - 1; index > 0; index--) {
-        const other = THREE.MathUtils.randInt(0, index);
-        [queue[index], queue[other]] = [queue[other], queue[index]];
-      }
-      if (queue.length > 1 && queue.at(-1) === previousVariant) {
-        [queue[0], queue[queue.length - 1]] = [queue.at(-1), queue[0]];
-      }
-    }
-    previousVariant = queue.pop();
-    play(previousVariant, "variation", false);
+    play(nextVariation(), "variation", false);
   }
 
   function hitsModel(event) {
@@ -177,7 +201,8 @@ async function start() {
         press.swiped = true;
         return;
       }
-      play(liftClip, "held", true);
+      gestureStarted = -Infinity;
+      play(liftClip ?? idleClip, "held", true);
     }
     const unit = (camera.top - camera.bottom) / canvas.clientHeight;
     const side = Math.max(height * .1, camera.right - height * .4);
@@ -195,7 +220,9 @@ async function start() {
       idle();
     } else if (event?.type === "pointerup" && !last.swiped && event.timeStamp - last.time < longPressMs
         && Math.hypot(event.clientX - last.x, event.clientY - last.y) < touchSlop) {
-      play(tapClip, "reaction", false);
+      const name = nextTap();
+      if (!name) gestureStarted = mixer.time;
+      play(name, "reaction", false);
     }
   }
 
@@ -210,6 +237,11 @@ async function start() {
     const dt = lastFrame === undefined ? 0 : Math.min(.05, (now - lastFrame) / 1000);
     lastFrame = now;
     mixer.update(dt);
+    if (phase === "reaction" && !active) {
+      const progress = (mixer.time - gestureStarted) / .52;
+      if (progress >= 1) idle();
+      else target.y = height * .12 * Math.sin(progress * Math.PI);
+    }
     vary();
     for (const [action, end] of fading) {
       if (mixer.time >= end) {
