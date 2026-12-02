@@ -78,6 +78,10 @@ function hasBodyMotion(clip) {
   });
 }
 
+function wideMotion(name) {
+  return name && !/^(?:Cafe_|bind$|gesture$)/.test(name);
+}
+
 function createActor({ scene: model, animations }, interactive) {
   const clips = new Map(animations.filter((clip) => clip.duration > .03).map((clip) => [clip.name, clip]));
   const names = [...clips.keys()];
@@ -92,11 +96,13 @@ function createActor({ scene: model, animations }, interactive) {
     /^(?:Exs(?:_?\d+|_Cutin(?:_?\d+(?:_\d+)*)?)?|Normal_Reload)$/i.test(name) && hasBodyMotion(clips.get(name)));
   const nextTap = animationQueue(interactive ? [...tapClips, ...extraClips] : tapClips.slice(0, 8), "Cafe_Reaction");
   const nextReply = animationQueue(tapClips.filter((name) => /reaction|greet|hello|callsign|formation/i.test(name)));
+  const cafeReply = tapClips.find((name) => name.startsWith("Cafe_"));
   const variants = [...new Set([
     ...idleCandidates.filter((name) => clips.has(name)),
     ...names.filter((name) => /^(?:Cafe|Formation|Normal)_Idle_(?:Random|\d+)$/i.test(name)),
   ])].filter((name) => name !== idleClip && hasBodyMotion(clips.get(name)));
   const nextVariation = animationQueue(variants);
+  const armoredAris = model.getObjectByName("CH0334_Arms_Body") !== undefined;
   useTextureColors(model);
 
   const slot = new THREE.Group();
@@ -128,9 +134,10 @@ function createActor({ scene: model, animations }, interactive) {
   let turn = 0;
   let nextVariationAt = Infinity;
   let gestureStarted = -Infinity;
+  let finishedAction;
   const fading = new Map();
 
-  function play(name, state, loop) {
+  function play(name, state, loop, immediate = false) {
     const next = name ? mixer.clipAction(clips.get(name)) : null;
     if (next) {
       fading.delete(next);
@@ -138,13 +145,21 @@ function createActor({ scene: model, animations }, interactive) {
       next.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, loop ? Infinity : 1);
       next.clampWhenFinished = true;
     }
-    if (active && active !== next) {
+    // Cafe tracks shrink the rifle to zero. Blending into an equipped pose
+    // would grow and swing it through the body before the new grip takes over.
+    const cut = immediate || (armoredAris && !(track?.startsWith("Cafe_") && name?.startsWith("Cafe_")));
+    if (cut) {
+      for (const old of fading.keys()) old.stop();
+      fading.clear();
+      if (active !== next) active?.stop();
+    } else if (active && active !== next) {
       if (next) next.crossFadeFrom(active, .18, false);
       else active.fadeOut(.18);
       fading.set(active, mixer.time + .2);
     }
     next?.play();
     active = next;
+    if (cut) mixer.update(0);
     phase = state;
     track = name ?? (state === "reaction" ? "gesture" : "bind");
   }
@@ -155,12 +170,16 @@ function createActor({ scene: model, animations }, interactive) {
       : Infinity;
   }
 
-  function idle() {
+  function idle(immediate = false) {
     gestureStarted = -Infinity;
     target.set(0, 0, 0);
     tilt = 0;
     turn = 0;
-    play(idleClip, "idle", true);
+    if (immediate) {
+      rig.position.set(0, 0, 0);
+      rig.rotation.set(0, 0, 0);
+    }
+    play(idleClip, "idle", true, immediate);
     scheduleVariation();
   }
 
@@ -171,45 +190,65 @@ function createActor({ scene: model, animations }, interactive) {
   }
 
   mixer.addEventListener("finished", (event) => {
-    if (event.action === active) idle();
+    if (event.action === active) finishedAction = event.action;
   });
   idle();
 
   return {
     slot,
+    armoredAris,
     width: Math.max(size.x, .65 * size.z) / height,
     get phase() { return phase; },
     get track() { return track; },
+    get needsSpace() {
+      if (wideMotion(track)) return true;
+      for (const action of fading.keys()) if (wideMotion(action.getClip().name)) return true;
+      return false;
+    },
     idle,
     scheduleVariation,
     hits(ray) {
       box.setFromObject(model, true).expandByScalar(.035);
       return ray.intersectsBox(box);
     },
-    drag(dx, dy, unit, edge) {
+    drag(dx, dy, unit, edge, travel) {
       if (phase !== "held") {
         gestureStarted = -Infinity;
         turn = 0;
         play(liftClip ?? idleClip, "held", true);
       }
-      const left = Math.min(-.10, -edge - slot.position.x + .4);
-      const right = Math.max(.10, edge - slot.position.x - .4);
+      const left = Math.max(-travel, Math.min(-.10, -edge - slot.position.x + .4));
+      const right = Math.min(travel, Math.max(.10, edge - slot.position.x - .4));
       target.x = height * THREE.MathUtils.clamp(dx * unit, left, right);
       target.y = height * THREE.MathUtils.clamp(.12 - dy * unit, -.09, .28);
       tilt = THREE.MathUtils.clamp(-dx * .0015, -.16, .16);
     },
-    tap(direction) { react(nextTap(), direction); },
-    reply(direction) {
-      if (phase === "idle" || phase === "variation") react(nextReply(), direction);
+    tap(direction, easeAroundPartner) {
+      const name = nextTap();
+      react(easeAroundPartner && wideMotion(name) ? cafeReply : name, direction);
     },
-    advance(dt, pressed) {
+    reply(direction, easeAroundPartner) {
+      if (phase === "idle" || phase === "variation") {
+        react(easeAroundPartner ? cafeReply : nextReply(), direction);
+      }
+    },
+    advance(dt, pressed, easeAroundPartner) {
       mixer.update(dt);
+      if (finishedAction) {
+        const completed = finishedAction;
+        finishedAction = undefined;
+        if (active === completed) idle();
+      }
       if (phase === "reaction" && !active) {
         const progress = (mixer.time - gestureStarted) / .52;
         if (progress >= 1) idle();
         else target.y = height * .12 * Math.sin(progress * Math.PI);
       }
-      if (phase === "idle" && !pressed && mixer.time >= nextVariationAt) play(nextVariation(), "variation", false);
+      if (phase === "idle" && !pressed && mixer.time >= nextVariationAt) {
+        const name = nextVariation();
+        if (easeAroundPartner && wideMotion(name)) scheduleVariation();
+        else play(name, "variation", false);
+      }
       for (const [action, end] of fading) {
         if (mixer.time >= end) {
           action.stop();
@@ -249,6 +288,8 @@ async function start() {
   let focus = -1;
   let visible = actors;
   let activeActor = actors[0];
+  let gearGroup = false;
+  let fittedPose = "idle";
   let press;
   let replies = [];
   let time = 0;
@@ -260,17 +301,40 @@ async function start() {
     if (!viewportReady) return;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(1_350_000 / (width * height))));
     renderer.setSize(width, height, false);
-    const aspect = width / height;
+    gearGroup = visible.length > 1 && visible.some((actor) => actor.armoredAris);
+    fitStage(groupPose());
+    renderer.render(scene, camera);
+  }
+
+  function groupPose() {
+    const wide = gearGroup && visible.find((actor) => actor.needsSpace);
+    if (!wide) return "idle";
+    if (!wide.armoredAris) return "partner";
+    return wide.track === "Exs01" ? "aris-ex" : "aris";
+  }
+
+  function partnerNeedsSpace(actor) {
+    return gearGroup && visible.some((other) => other !== actor && other.needsSpace);
+  }
+
+  function fitStage(pose) {
+    fittedPose = pose;
+    const aspect = stage.clientWidth / stage.clientHeight;
     let vertical = expanded ? Math.max(1.2, 1.12 * visible[0].width / aspect) : Math.max(1.37, 1.15 / aspect);
     if (visible.length > 1) {
-      const widths = visible.map((actor) => Math.max(.65, actor.width) + .06);
+      // Armed poses reach well past the café idle silhouettes of both Aris and Kei.
+      const gap = pose !== "idle" ? .72 : gearGroup ? .20 : .06;
+      const widths = visible.map((actor) => Math.max(.65, actor.width) + gap);
       const total = widths.reduce((sum, width) => sum + width, 0);
-      let x = -total / 2;
+      const offset = pose === "aris-ex" ? .20 : pose === "aris" ? .16 : 0;
+      let x = -total / 2 + offset;
       visible.forEach((actor, index) => {
         actor.slot.position.x = x + widths[index] / 2;
         x += widths[index];
       });
-      vertical = Math.max(1.23, (total + .14) / aspect);
+      // Aris's EX swings farther left than the regular equipped poses.
+      const framedWidth = pose === "aris-ex" ? total + .25 : pose === "idle" ? total + .14 : total - .08;
+      vertical = Math.max(1.23, framedWidth / aspect);
     } else {
       visible[0].slot.position.x = 0;
     }
@@ -282,7 +346,6 @@ async function start() {
     camera.near = .01;
     camera.far = 12;
     camera.updateProjectionMatrix();
-    renderer.render(scene, camera);
   }
 
   function actorAt(event) {
@@ -321,7 +384,10 @@ async function start() {
     }
     const unit = (camera.top - camera.bottom) / canvas.clientHeight;
     activeActor = press.actor;
-    activeActor.drag(dx, dy, unit, camera.right);
+    if (gearGroup && activeActor.phase !== "held") {
+      for (const other of visible) if (other !== activeActor && other.needsSpace) other.idle(true);
+    }
+    activeActor.drag(dx, dy, unit, camera.right, gearGroup ? .10 : Infinity);
   });
 
   function release(event) {
@@ -335,7 +401,7 @@ async function start() {
     } else if (event?.type === "pointerup" && !last.swiped && event.timeStamp - last.time < longPressMs
         && Math.hypot(event.clientX - last.x, event.clientY - last.y) < touchSlop) {
       activeActor = actor;
-      actor.tap(visible.length > 1 ? -Math.sign(actor.slot.position.x) : 0);
+      actor.tap(visible.length > 1 ? -Math.sign(actor.slot.position.x) : 0, partnerNeedsSpace(actor));
       replies = visible.filter((other) => other !== actor).map((other, index) => ({
         actor: other,
         direction: Math.sign(actor.slot.position.x - other.slot.position.x),
@@ -362,15 +428,20 @@ async function start() {
     time += dt;
     while (replies.length && replies[0].at <= time) {
       const reply = replies.shift();
-      reply.actor.reply(reply.direction);
+      reply.actor.reply(reply.direction, gearGroup);
     }
-    for (const actor of visible) actor.advance(dt, press?.actor === actor);
+    for (const actor of visible) actor.advance(dt, press?.actor === actor, partnerNeedsSpace(actor));
+    const pose = groupPose();
+    if (pose !== fittedPose) fitStage(pose);
     describe();
     renderer.render(scene, camera);
   }
 
   window.setCharacterPlaying = (playing) => {
-    if (!playing) release();
+    if (!playing) {
+      release();
+      replies = [];
+    }
     lastFrame = undefined;
     renderer.setAnimationLoop(playing ? (time) => frame(time) : null);
   };

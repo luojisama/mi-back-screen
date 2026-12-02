@@ -122,11 +122,16 @@ class RearHostActivity : Activity() {
     private val ambientFrame = object : Runnable {
         override fun run() {
             if (!characterInAmbient()) return
+            val nextFrameAt = SystemClock.uptimeMillis() + AMBIENT_FRAME_MS
             keepAmbientDrawable()
+            // A WebView can be replaced while a frame is pending, so retry if no callback arrives.
+            BackScreen.mainHandler.postDelayed(this, AMBIENT_FRAME_RETRY_MS)
             character?.drawAmbient {
-                if (characterInAmbient()) redraw.run()
+                if (!characterInAmbient()) return@drawAmbient
+                BackScreen.mainHandler.removeCallbacks(this)
+                redraw.run()
+                BackScreen.mainHandler.postAtTime(this, nextFrameAt)
             }
-            BackScreen.mainHandler.postDelayed(this, AMBIENT_FRAME_MS)
         }
     }
     private val chargingGiveUp = Runnable { giveUpCharging() }
@@ -1034,7 +1039,8 @@ class RearHostActivity : Activity() {
         // The rear switches to DOZE about 10 ms after the lock is taken.
         private const val REDRAW_DELAY_MS = 50L
         private const val PUSH_HOLD_MS = 300L
-        private const val AMBIENT_FRAME_MS = 100L
+        private const val AMBIENT_FRAME_MS = 80L
+        private const val AMBIENT_FRAME_RETRY_MS = 320L
         private const val AMBIENT_LOCK_MS = 4000L
 
         // PowerManager.DRAW_WAKE_LOCK, hidden from the SDK but open to any app with WAKE_LOCK.

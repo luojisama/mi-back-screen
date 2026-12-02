@@ -61,7 +61,8 @@ Notification access for playback state, progress and media controls. The lyrics 
 [HChenX’s SuperLyricApi 4.0](https://github.com/HChenX/SuperLyricApi/tree/4.0) under LGPL-2.1.
 The app includes the license text. Use JDK 21 to build and change the dependency in
 `superlyric/build.gradle.kts` to rebuild with a compatible replacement of the library.
-On a rear display in Android's ambient state, the app requests up to 10 model updates per second.
+On a rear display in Android's ambient state, the app requests up to 12.5 model updates per second.
+The model uses the same render resolution while lit and in ambient mode.
 
 The five original tabs each have their own switch.
 
