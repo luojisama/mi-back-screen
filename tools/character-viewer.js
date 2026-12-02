@@ -7,10 +7,11 @@ const retry = document.getElementById("retry");
 const chinese = navigator.language.startsWith("zh");
 const longPressMs = 350;
 const touchSlop = 12;
+const idleWaitMinSeconds = 12;
+const idleWaitMaxSeconds = 28;
 const idleCandidates = [
-  "Cafe_Walk", "Normal_Callsign_Random", "Formation_Idle_Random",
-  "Victory_End", "Public01", "Public01_Random", "Victory_Start",
-  "Victory_End_Random", "Public02", "Normal_Callsign",
+  "Cafe_Walk", "Formation_Idle_Random", "Normal_Callsign_Random",
+  "Public01", "Public01_Random", "Public02", "Public02_Random",
 ];
 const tapCandidates = [
   "Cafe_Reaction", "Public01", "Public01_Random", "Normal_Callsign",
@@ -80,7 +81,10 @@ async function start() {
     .filter((name) => name !== idleClip && name !== liftClip);
   if (!tapClips.length) tapClips.push(...names.filter((name) => name !== idleClip && name !== liftClip));
   const nextTap = animationQueue(tapClips.slice(0, 8), "Cafe_Reaction");
-  const variants = idleCandidates.filter((name) => name !== idleClip && clips.has(name)).slice(0, 6);
+  const variants = [...new Set([
+    ...idleCandidates.filter((name) => clips.has(name)),
+    ...names.filter((name) => /^(?:Cafe|Formation|Normal)_Idle_(?:Random|\d+)$/i.test(name)),
+  ])].filter((name) => name !== idleClip);
   const nextVariation = animationQueue(variants);
   useTextureColors(model);
 
@@ -120,7 +124,7 @@ async function start() {
   let phase;
   let press;
   let tilt = 0;
-  let nextIdle = Infinity;
+  let nextVariationAt = Infinity;
   let gestureStarted = -Infinity;
   let lastFrame;
   let expanded = false;
@@ -169,16 +173,22 @@ async function start() {
     stage.dataset.track = name ?? (state === "reaction" ? "gesture" : "bind");
   }
 
+  function scheduleVariation() {
+    nextVariationAt = variants.length
+      ? mixer.time + THREE.MathUtils.randFloat(idleWaitMinSeconds, idleWaitMaxSeconds)
+      : Infinity;
+  }
+
   function idle() {
     gestureStarted = -Infinity;
     target.set(0, 0, 0);
     tilt = 0;
-    nextIdle = mixer.time + THREE.MathUtils.randFloat(1.2, 2.4);
     play(idleClip, "idle", true);
+    scheduleVariation();
   }
 
   function vary() {
-    if (phase !== "idle" || press || mixer.time < nextIdle || !variants.length) return;
+    if (phase !== "idle" || press || mixer.time < nextVariationAt) return;
     play(nextVariation(), "variation", false);
   }
 
@@ -234,6 +244,8 @@ async function start() {
       const name = nextTap();
       if (!name) gestureStarted = mixer.time;
       play(name, "reaction", false);
+    } else if (phase === "idle") {
+      scheduleVariation();
     }
   }
 
