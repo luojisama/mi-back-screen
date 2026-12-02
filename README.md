@@ -46,6 +46,14 @@ To regenerate the catalog, pass the Wiki Models HTML, the pinned GitHub tree JSO
 Schale DB English and Chinese student JSON files to `tools/update-character-catalog.py` in
 that order. The final argument is `app/src/main/assets/character/models.json`.
 
+Choose an interaction group in the Character tab to prepare its models. Swipe right twice on the
+rear screen to show the group. Swipe up or down to cycle through the group and its individual
+members. Touching one member can prompt the others to respond.
+
+The group list follows the client tables for joint victories and shared café furniture. Its source
+snapshots are the [Japanese client tables](https://github.com/arisu-archive/bluearchive-data/tree/b1617a749602dacaee7fbb6587794e74c1eb1b98/ExcelDB)
+and the [global victory table](https://github.com/arisu-archive/bluearchive-data/blob/c99245ef2a88a4dc872703538fb9a0ae69a06bf9/ExcelDB/CharacterVictoryInteractionExcel.json).
+
 Automatic lyrics are off by default. Enable them in the Character tab and grant Android
 Notification access for playback state, progress and media controls. The lyrics reader uses
 [HChenX’s SuperLyricApi 4.0](https://github.com/HChenX/SuperLyricApi/tree/4.0) under LGPL-2.1.

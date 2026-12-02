@@ -143,14 +143,16 @@ class RearHostActivity : Activity() {
 
     private val swipes = object : RearGestures.Listener {
         override fun onSwipe(swipe: Swipe) {
-            if (musicPane != null && swipe != Swipe.DOWN) {
-                closeMusic(manual = true)
+            if (musicPane != null) {
+                if (swipe == Swipe.LEFT || swipe == Swipe.RIGHT) closeMusic(manual = true)
                 return
             }
             when (swipe) {
                 Swipe.LEFT -> if (character != null) backFromCharacter() else openCamera("swipe left")
                 Swipe.RIGHT -> if (character == null) openCharacter() else expandCharacter(true)
-                Swipe.DOWN -> if (gestures.pullDown && startShade()) notifications?.openShade()
+                Swipe.DOWN -> if (gestures.characterVertical) character?.cycleFocus(-1)
+                    else if (gestures.pullDown && startShade()) notifications?.openShade()
+                Swipe.UP -> if (gestures.characterVertical) character?.cycleFocus(1) else Unit
             }
         }
 
@@ -479,18 +481,30 @@ class RearHostActivity : Activity() {
 
     private fun openCharacter(automatic: Boolean = false) {
         if (popover || !started || (!automatic && !isLit()) || !CharacterSettings.isEnabled(this)) return
-        val model = CharacterModels.selected(this) ?: return
+        val models = characterModels()
+        if (models.isEmpty()) return
         val root = wallpaper?.parent as? FrameLayout ?: return
         val layer = CharacterLayer(this)
         if (!layoutCharacter(layer, root, expanded = false)) return
         root.addView(layer, root.indexOfChild(clock))
         character = layer
         layer.setAccent(CharacterPalette.accent(this))
-        layer.show(model)
+        layer.show(models, interactive = musicPane == null)
         CharacterPalette.prepare(this)
         updateGestures()
         updateMotion()
         BackScreen.log("Character page opened")
+    }
+
+    private fun characterModels() = CharacterModels.selectedGroup(this).let { group ->
+        if (characterExpanded && musicPane == null && group != null) group.members
+        else listOfNotNull(CharacterModels.selected(this) ?: group?.members?.firstOrNull())
+    }
+
+    private fun showCharacterModels(layer: CharacterLayer) {
+        val models = characterModels()
+        if (models.isEmpty()) closeCharacter()
+        else layer.show(models, interactive = musicPane == null)
     }
 
     private fun layoutCharacter(layer: CharacterLayer, root: FrameLayout, expanded: Boolean): Boolean {
@@ -530,6 +544,7 @@ class RearHostActivity : Activity() {
         layer.translationZ = 2f
         layer.setPadding(0, 0, 0, 0)
         layer.setExpanded(false)
+        showCharacterModels(layer)
     }
 
     private fun refreshMusic() {
@@ -594,6 +609,7 @@ class RearHostActivity : Activity() {
         if (musicOnlyCharacter) closeCharacter()
         else character?.let { layer ->
             (layer.parent as? FrameLayout)?.let { root -> layoutCharacter(layer, root, characterExpanded) }
+            showCharacterModels(layer)
         }
         musicOnlyCharacter = false
         updateGestures()
@@ -615,7 +631,9 @@ class RearHostActivity : Activity() {
         val root = layer.parent as? FrameLayout ?: return
         if (!layoutCharacter(layer, root, expanded)) return
         characterExpanded = expanded
+        showCharacterModels(layer)
         updateGestures()
+        updateMotion()
         BackScreen.log(if (expanded) "Character page expanded" else "Character page returned to panel")
     }
 
@@ -652,6 +670,7 @@ class RearHostActivity : Activity() {
             RearNotificationListener.isListening &&
             NotificationFormatter.showsAny(PhoneLock.hidesContent(this), NotificationAccess.lockScreen(this))
         gestures.characterPage = character != null
+        gestures.characterVertical = musicPane == null && characterExpanded && character?.hasGroup == true
         gestures.swipeToCharacter = musicPane != null ||
             (!characterExpanded && CharacterSettings.isEnabled(this))
         gestures.enabled = !popover && (CameraSettings.isEnabled(this) || shade ||
@@ -1166,9 +1185,8 @@ class RearHostActivity : Activity() {
         fun swipesChanged() {
             val host = showingWallpaper() ?: return
             host.character?.let { layer ->
-                val model = CharacterModels.selected(host)
-                if (!CharacterSettings.isEnabled(host) || model == null) host.closeCharacter()
-                else layer.show(model)
+                if (!CharacterSettings.isEnabled(host)) host.closeCharacter()
+                else host.showCharacterModels(layer)
             }
             if (host.musicPane != null) {
                 if (host.character == null) {

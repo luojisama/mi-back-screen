@@ -33,6 +33,16 @@
             android:singleLine="true" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/characterGroup"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:gravity="start|center_vertical"
+        android:maxLines="2"
+        android:text="@string/character_group_choose" />
+
     <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/musicAutoSwitch"
         android:layout_width="match_parent"

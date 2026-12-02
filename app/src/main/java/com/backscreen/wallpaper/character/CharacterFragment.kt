@@ -8,6 +8,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.ProgressBar
+import android.widget.ArrayAdapter
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ListView
+import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -26,6 +31,7 @@ import com.backscreen.wallpaper.ui.Refreshable
 import com.backscreen.wallpaper.wallpaper.WallpaperSettings
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
 
@@ -40,6 +46,7 @@ class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
     private lateinit var progress: ProgressBar
     private lateinit var downloadStatus: TextView
     private lateinit var musicStatus: TextView
+    private lateinit var groupButton: MaterialButton
     private lateinit var adapter: ModelAdapter
     private var lastState: CatalogState? = null
     private var saved = emptySet<String>()
@@ -60,6 +67,7 @@ class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
         progress = view.findViewById(R.id.characterProgress)
         downloadStatus = view.findViewById(R.id.characterDownloadStatus)
         musicStatus = view.findViewById(R.id.musicAccessHint)
+        groupButton = view.findViewById(R.id.characterGroup)
         adapter = ModelAdapter()
         results.layoutManager = LinearLayoutManager(context)
         results.adapter = adapter
@@ -79,6 +87,7 @@ class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
             }
         }
         musicStatus.setOnClickListener { NotificationAccess.openSettings(context) }
+        groupButton.setOnClickListener { chooseGroup() }
         search.doAfterTextChanged { updateList(resetScroll = true) }
         localOnly.setOnCheckedChangeListener { _, _ -> updateList(resetScroll = true) }
         lastState = null
@@ -92,6 +101,10 @@ class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
         val state = CatalogState(
             CharacterSettings.selected(context), CharacterModels.downloading, CharacterModels.failed,
         )
+        val group = CharacterModels.selectedGroup(context)
+        groupButton.isEnabled = enabled && state.downloading == null
+        groupButton.text = if (group == null) getString(R.string.character_group_choose)
+            else getString(R.string.character_group_current, groupName(group))
         if (state != lastState) {
             saved = CharacterModels.installedIds(context)
             lastState = state
@@ -110,10 +123,85 @@ class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
         mainSwitch.isChecked = enabled
         mainSwitch.setSummary(when {
             !enabled -> R.string.state_off
-            state.selected !in saved -> R.string.character_needs_model
+            state.selected !in saved && group == null -> R.string.character_needs_model
             !WallpaperSettings.isEnabled(context) -> R.string.character_needs_wallpaper
+            group != null -> R.string.character_group_ready
             else -> R.string.character_ready
         })
+    }
+
+    private fun groupName(group: CharacterGroup): String {
+        val chinese = resources.configuration.locales[0].language == "zh"
+        if (!group.available) return if (chinese) group.name else group.nameEn
+        return group.members.joinToString(" + ") { model ->
+            val name = if (chinese) model.name else model.nameEn
+            val variant = if (chinese) model.variantZh else model.variant
+            if (model.variant == "Default") name else "$name ($variant)"
+        }
+    }
+
+    private fun chooseGroup() {
+        val context = requireContext()
+        val options = CharacterModels.groups(context).map { it to groupName(it) }
+        val search = EditText(context).apply {
+            setSingleLine()
+            setHint(R.string.character_search)
+        }
+        val results = ListView(context)
+        val rows = ArrayAdapter<String>(context, android.R.layout.simple_list_item_1)
+        results.adapter = rows
+        val content = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            val inset = (20 * resources.displayMetrics.density).toInt()
+            setPadding(inset, 0, inset, 0)
+            addView(search)
+            addView(results, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            minimumHeight = (260 * resources.displayMetrics.density).toInt()
+        }
+        var visible = options
+        fun filter(query: String) {
+            val tokens = query.trim().split(Regex("\\s+")).filter(String::isNotEmpty)
+            visible = options.filter { (group, title) ->
+                val keywords = "$title ${group.name} ${group.nameEn}" + group.members.joinToString(" ", prefix = " ") {
+                    "${it.name} ${it.nameEn} ${it.variant} ${it.aliases.joinToString(" ")} ${it.variantAliases.joinToString(" ")}"
+                }
+                tokens.all { keywords.contains(it, ignoreCase = true) }
+            }
+            rows.clear()
+            rows.addAll(visible.map { (group, title) ->
+                if (group.available) title else getString(R.string.character_group_unavailable, title)
+            })
+        }
+        val dialog = MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.character_group_choose)
+            .setView(content)
+            .setNeutralButton(R.string.character_group_single) { _, _ ->
+                CharacterSettings.setGroup(context, null)
+                RearHostActivity.swipesChanged()
+                refresh()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        results.setOnItemClickListener { _, _, index, _ ->
+            val group = visible[index].first
+            if (!group.available) return@setOnItemClickListener
+            dialog.dismiss()
+            val app = context.applicationContext
+            CharacterModels.prepareGroup(app, group) { success ->
+                if (success) {
+                    CharacterSettings.setGroup(app, group.id)
+                    RearHostActivity.swipesChanged()
+                } else {
+                    Toast.makeText(app, R.string.character_download_failed, Toast.LENGTH_SHORT).show()
+                }
+                refresh()
+            }
+            refresh()
+        }
+        filter("")
+        search.doAfterTextChanged { filter(it?.toString().orEmpty()) }
+        dialog.show()
+        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
     }
 
     private fun updateList(resetScroll: Boolean = false) {

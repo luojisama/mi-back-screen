@@ -5,6 +5,7 @@ import android.util.AtomicFile
 import com.backscreen.wallpaper.core.BackScreen
 import com.backscreen.wallpaper.core.FeatureSettings
 import org.json.JSONObject
+import org.json.JSONArray
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -30,6 +31,11 @@ internal object CharacterSettings : FeatureSettings("character") {
     var selectionVersion = 0
         private set
     fun selected(context: Context): String? = prefs(context).getString("model", null)
+    fun group(context: Context): String? = prefs(context).getString("interaction_group", null)
+
+    fun setGroup(context: Context, id: String?) {
+        prefs(context).edit().putString("interaction_group", id).apply()
+    }
 
     fun select(context: Context, model: CharacterModel) {
         selectionVersion++
@@ -37,9 +43,19 @@ internal object CharacterSettings : FeatureSettings("character") {
     }
 }
 
+internal data class CharacterGroup(
+    val id: String,
+    val members: List<CharacterModel>,
+    val name: String,
+    val nameEn: String,
+) {
+    val available get() = members.size > 1
+}
+
 internal object CharacterModels {
     private val worker = Executors.newSingleThreadExecutor()
     private var catalog: List<CharacterModel>? = null
+    private var groups: List<CharacterGroup>? = null
 
     @Volatile var downloading: String? = null
         private set
@@ -71,6 +87,31 @@ internal object CharacterModels {
 
     fun selected(context: Context) =
         catalog(context).firstOrNull { it.id == CharacterSettings.selected(context) && installed(context, it) }
+
+    fun groups(context: Context): List<CharacterGroup> {
+        groups?.let { return it }
+        val byId = catalog(context).associateBy { it.id }
+        val rows = context.assets.open("character/groups.json").bufferedReader().use { JSONArray(it.readText()) }
+        return List(rows.length()) { index ->
+            val row = rows.getJSONObject(index)
+            CharacterGroup(row.getString("id"), row.strings("members").map(byId::getValue),
+                row.optString("name"), row.optString("nameEn"))
+        }.also { groups = it }
+    }
+
+    fun selectedGroup(context: Context): CharacterGroup? {
+        val id = CharacterSettings.group(context) ?: return null
+        return groups(context).firstOrNull { it.id == id && it.available }
+            ?.takeIf { group -> group.members.all { installed(context, it) } }
+    }
+
+    fun prepareGroup(context: Context, group: CharacterGroup, onComplete: (Boolean) -> Unit) {
+        val missing = group.members.firstOrNull { !installed(context, it) }
+        if (missing == null) onComplete(true)
+        else download(context, missing) { success ->
+            if (success) prepareGroup(context, group, onComplete) else onComplete(false)
+        }
+    }
 
     fun installed(context: Context, model: CharacterModel) = file(context, model).length() == model.bytes
 

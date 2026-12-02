@@ -69,8 +69,16 @@ function useTextureColors(model) {
   });
 }
 
-async function start() {
-  const { scene: model, animations } = await new GLTFLoader().loadAsync("model.glb");
+function hasBodyMotion(clip) {
+  return clip.tracks.some(({ name, values, times }) => {
+    if (times.length < 2 || !/\.(?:quaternion|position)$/.test(name) ||
+        !/(?:spine|pelvis|upper.?arm|clavicle|thigh|neck|head|hips)/i.test(name)) return false;
+    const stride = values.length / times.length;
+    return values.some((value, index) => Math.abs(value - values[index % stride]) > .0001);
+  });
+}
+
+function createActor({ scene: model, animations }, interactive) {
   const clips = new Map(animations.filter((clip) => clip.duration > .03).map((clip) => [clip.name, clip]));
   const names = [...clips.keys()];
   const idleClip = ["Cafe_Idle", "Formation_Idle", "Normal_Idle"].find((name) => clips.has(name))
@@ -78,33 +86,26 @@ async function start() {
   const liftClip = clips.has("Formation_Pickup") ? "Formation_Pickup" : names.find((name) => /pickup/i.test(name));
   const tapClips = [...new Set([...tapCandidates.filter((name) => clips.has(name)),
     ...names.filter((name) => /reaction|greet|hello|public|callsign|victory/i.test(name))])]
-    .filter((name) => name !== idleClip && name !== liftClip);
-  if (!tapClips.length) tapClips.push(...names.filter((name) => name !== idleClip && name !== liftClip));
-  const nextTap = animationQueue(tapClips.slice(0, 8), "Cafe_Reaction");
+    .filter((name) => name !== idleClip && name !== liftClip && hasBodyMotion(clips.get(name)));
+  const extraClips = names.filter((name) => /^(?:Exs(?:_Cutin(?:_\d+)?)?|Normal_Reload)$/i.test(name)
+    && hasBodyMotion(clips.get(name)));
+  const nextTap = animationQueue(interactive ? [...tapClips, ...extraClips] : tapClips.slice(0, 8), "Cafe_Reaction");
+  const nextReply = animationQueue(tapClips.filter((name) => /reaction|greet|hello|callsign|formation/i.test(name)));
   const variants = [...new Set([
     ...idleCandidates.filter((name) => clips.has(name)),
     ...names.filter((name) => /^(?:Cafe|Formation|Normal)_Idle_(?:Random|\d+)$/i.test(name)),
-  ])].filter((name) => name !== idleClip);
+  ])].filter((name) => name !== idleClip && hasBodyMotion(clips.get(name)));
   const nextVariation = animationQueue(variants);
   useTextureColors(model);
 
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false });
-  renderer.setClearColor(0, 0);
-  const canvas = renderer.domElement;
-  canvas.setAttribute("aria-label", chinese ? "互动角色" : "Interactive character");
-  stage.prepend(canvas);
-
-  const scene = new THREE.Scene();
+  const slot = new THREE.Group();
   const rig = new THREE.Group();
   const anchor = new THREE.Group();
-  scene.add(rig);
+  slot.add(rig);
   rig.add(anchor);
   anchor.add(model);
   const mixer = new THREE.AnimationMixer(model);
-  const camera = new THREE.OrthographicCamera();
   const box = new THREE.Box3();
-  const ray = new THREE.Raycaster();
-  const ndc = new THREE.Vector2();
   const target = new THREE.Vector3();
 
   const initialPose = idleClip ? mixer.clipAction(clips.get(idleClip)).play() : null;
@@ -116,42 +117,17 @@ async function start() {
   const height = Math.max(size.y, .6 * size.x, .6 * size.z, .01);
   const center = box.getCenter(new THREE.Vector3());
   anchor.position.set(-center.x, -box.min.y, -center.z);
+  slot.scale.setScalar(1 / height);
   initialPose?.stop();
-  camera.position.set(.14 * height, height * .72, 4.5 * height);
-  camera.lookAt(0, height * .56, 0);
 
   let active;
   let phase;
-  let press;
+  let track;
   let tilt = 0;
+  let turn = 0;
   let nextVariationAt = Infinity;
   let gestureStarted = -Infinity;
-  let lastFrame;
-  let expanded = false;
-  let viewportReady = false;
   const fading = new Map();
-
-  function resize() {
-    const width = stage.clientWidth;
-    const heightPx = stage.clientHeight;
-    viewportReady = width > 1 && heightPx > 1;
-    if (!viewportReady) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(1_350_000 / (width * heightPx))));
-    renderer.setSize(width, heightPx, false);
-    const aspect = width / heightPx;
-    const vertical = expanded
-      ? Math.max(1.2 * height, 1.12 * Math.max(size.x, .65 * size.z) / aspect)
-      : height * Math.max(1.37, 1.15 / aspect);
-    camera.lookAt(0, height * (expanded ? .52 : .56), 0);
-    camera.left = -vertical * aspect / 2;
-    camera.right = -camera.left;
-    camera.top = vertical / 2;
-    camera.bottom = -camera.top;
-    camera.near = height * .01;
-    camera.far = height * 12;
-    camera.updateProjectionMatrix();
-    renderer.render(scene, camera);
-  }
 
   function play(name, state, loop) {
     const next = name ? mixer.clipAction(clips.get(name)) : null;
@@ -169,8 +145,7 @@ async function start() {
     next?.play();
     active = next;
     phase = state;
-    stage.dataset.mode = state;
-    stage.dataset.track = name ?? (state === "reaction" ? "gesture" : "bind");
+    track = name ?? (state === "reaction" ? "gesture" : "bind");
   }
 
   function scheduleVariation() {
@@ -183,53 +158,169 @@ async function start() {
     gestureStarted = -Infinity;
     target.set(0, 0, 0);
     tilt = 0;
+    turn = 0;
     play(idleClip, "idle", true);
     scheduleVariation();
   }
 
-  function vary() {
-    if (phase !== "idle" || press || mixer.time < nextVariationAt) return;
-    play(nextVariation(), "variation", false);
+  function react(name, direction) {
+    if (!name) gestureStarted = mixer.time;
+    turn = direction * .25;
+    play(name, "reaction", false);
   }
 
-  function hitsModel(event) {
+  mixer.addEventListener("finished", (event) => {
+    if (event.action === active) idle();
+  });
+  idle();
+
+  return {
+    slot,
+    width: Math.max(size.x, .65 * size.z) / height,
+    get phase() { return phase; },
+    get track() { return track; },
+    idle,
+    scheduleVariation,
+    hits(ray) {
+      box.setFromObject(model, true).expandByScalar(.035);
+      return ray.intersectsBox(box);
+    },
+    drag(dx, dy, unit, edge) {
+      if (phase !== "held") {
+        gestureStarted = -Infinity;
+        turn = 0;
+        play(liftClip ?? idleClip, "held", true);
+      }
+      const left = Math.min(-.10, -edge - slot.position.x + .4);
+      const right = Math.max(.10, edge - slot.position.x - .4);
+      target.x = height * THREE.MathUtils.clamp(dx * unit, left, right);
+      target.y = height * THREE.MathUtils.clamp(.12 - dy * unit, -.09, .28);
+      tilt = THREE.MathUtils.clamp(-dx * .0015, -.16, .16);
+    },
+    tap(direction) { react(nextTap(), direction); },
+    reply(direction) {
+      if (phase === "idle" || phase === "variation") react(nextReply(), direction);
+    },
+    advance(dt, pressed) {
+      mixer.update(dt);
+      if (phase === "reaction" && !active) {
+        const progress = (mixer.time - gestureStarted) / .52;
+        if (progress >= 1) idle();
+        else target.y = height * .12 * Math.sin(progress * Math.PI);
+      }
+      if (phase === "idle" && !pressed && mixer.time >= nextVariationAt) play(nextVariation(), "variation", false);
+      for (const [action, end] of fading) {
+        if (mixer.time >= end) {
+          action.stop();
+          fading.delete(action);
+        }
+      }
+      const easing = 1 - Math.exp(-18 * dt);
+      rig.position.lerp(target, easing);
+      rig.rotation.y = THREE.MathUtils.lerp(rig.rotation.y, turn, easing);
+      rig.rotation.z = THREE.MathUtils.lerp(rig.rotation.z, tilt, easing);
+    },
+  };
+}
+
+async function start() {
+  const options = new URLSearchParams(location.search);
+  const count = Number(options.get("actors")) || 1;
+  const loader = new GLTFLoader();
+  const actors = await Promise.all(Array.from({ length: count }, async (_, index) =>
+    createActor(await loader.loadAsync(index === 0 ? "model.glb" : `model-${index}.glb`),
+      options.get("interactive") === "1")));
+
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false });
+  renderer.setClearColor(0, 0);
+  const canvas = renderer.domElement;
+  canvas.setAttribute("aria-label", chinese ? "互动角色" : "Interactive character");
+  stage.prepend(canvas);
+  const scene = new THREE.Scene();
+  scene.add(...actors.map((actor) => actor.slot));
+  const camera = new THREE.OrthographicCamera();
+  camera.position.set(.14, .72, 4.5);
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  let lastFrame;
+  let expanded = false;
+  let viewportReady = false;
+  let focus = -1;
+  let visible = actors;
+  let activeActor = actors[0];
+  let press;
+  let replies = [];
+  let time = 0;
+
+  function resize() {
+    const width = stage.clientWidth;
+    const height = stage.clientHeight;
+    viewportReady = width > 1 && height > 1;
+    if (!viewportReady) return;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(1_350_000 / (width * height))));
+    renderer.setSize(width, height, false);
+    const aspect = width / height;
+    let vertical = expanded ? Math.max(1.2, 1.12 * visible[0].width / aspect) : Math.max(1.37, 1.15 / aspect);
+    if (visible.length > 1) {
+      const widths = visible.map((actor) => Math.max(.65, actor.width) + .06);
+      const total = widths.reduce((sum, width) => sum + width, 0);
+      let x = -total / 2;
+      visible.forEach((actor, index) => {
+        actor.slot.position.x = x + widths[index] / 2;
+        x += widths[index];
+      });
+      vertical = Math.max(1.23, (total + .14) / aspect);
+    } else {
+      visible[0].slot.position.x = 0;
+    }
+    camera.lookAt(0, expanded ? .52 : .56, 0);
+    camera.left = -vertical * aspect / 2;
+    camera.right = -camera.left;
+    camera.top = vertical / 2;
+    camera.bottom = -camera.top;
+    camera.near = .01;
+    camera.far = 12;
+    camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
+  }
+
+  function actorAt(event) {
+    if (expanded && visible.length === 1) return visible[0];
     const bounds = canvas.getBoundingClientRect();
     ndc.set(
       (event.clientX - bounds.left) / bounds.width * 2 - 1,
       1 - (event.clientY - bounds.top) / bounds.height * 2,
     );
     ray.setFromCamera(ndc, camera);
-    model.updateWorldMatrix(true, true);
-    box.setFromObject(model, true).expandByScalar(height * .035);
-    return ray.ray.intersectsBox(box);
+    const x = ndc.x * camera.right;
+    return visible.filter((actor) => actor.hits(ray.ray))
+      .sort((a, b) => Math.abs(x - a.slot.position.x) - Math.abs(x - b.slot.position.x))[0];
   }
 
   canvas.addEventListener("pointerdown", (event) => {
-    if (window.characterPlaying === false || press || !event.isPrimary || event.button !== 0 ||
-        (!expanded && !hitsModel(event))) return;
+    if (window.characterPlaying === false || press || !event.isPrimary || event.button !== 0) return;
+    const actor = actorAt(event);
+    if (!actor) return;
+    replies = [];
     event.preventDefault();
     canvas.setPointerCapture(event.pointerId);
-    press = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, swiped: false };
+    press = { actor, id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, swiped: false };
   });
 
   canvas.addEventListener("pointermove", (event) => {
     if (press?.id !== event.pointerId || (event.buttons & 1) === 0) return;
     const dx = event.clientX - press.x;
     const dy = event.clientY - press.y;
-    if (phase !== "held") {
+    if (press.actor.phase !== "held") {
       if (press.swiped || Math.hypot(dx, dy) < touchSlop) return;
       if (event.timeStamp - press.time < longPressMs) {
         press.swiped = true;
         return;
       }
-      gestureStarted = -Infinity;
-      play(liftClip ?? idleClip, "held", true);
     }
     const unit = (camera.top - camera.bottom) / canvas.clientHeight;
-    const side = Math.max(height * .1, camera.right - height * .4);
-    target.x = THREE.MathUtils.clamp(dx * unit, -side, side);
-    target.y = THREE.MathUtils.clamp(height * .12 - dy * unit, -height * .09, height * .28);
-    tilt = THREE.MathUtils.clamp(-dx * .0015, -.16, .16);
+    activeActor = press.actor;
+    activeActor.drag(dx, dy, unit, camera.right);
   });
 
   function release(event) {
@@ -237,45 +328,43 @@ async function start() {
     const last = press;
     press = null;
     if (canvas.hasPointerCapture(last.id)) canvas.releasePointerCapture(last.id);
-    if (phase === "held") {
-      idle();
+    const actor = last.actor;
+    if (actor.phase === "held") {
+      actor.idle();
     } else if (event?.type === "pointerup" && !last.swiped && event.timeStamp - last.time < longPressMs
         && Math.hypot(event.clientX - last.x, event.clientY - last.y) < touchSlop) {
-      const name = nextTap();
-      if (!name) gestureStarted = mixer.time;
-      play(name, "reaction", false);
-    } else if (phase === "idle") {
-      scheduleVariation();
+      activeActor = actor;
+      actor.tap(visible.length > 1 ? -Math.sign(actor.slot.position.x) : 0);
+      replies = visible.filter((other) => other !== actor).map((other, index) => ({
+        actor: other,
+        direction: Math.sign(actor.slot.position.x - other.slot.position.x),
+        at: time + .32 + index * .20,
+      }));
+    } else if (actor.phase === "idle") {
+      actor.scheduleVariation();
     }
   }
 
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(type, release);
   canvas.addEventListener("contextmenu", (event) => event.preventDefault());
   window.addEventListener("blur", () => release());
-  mixer.addEventListener("finished", (event) => {
-    if (event.action === active) idle();
-  });
+
+  function describe() {
+    if (stage.dataset.mode !== activeActor.phase) stage.dataset.mode = activeActor.phase;
+    if (stage.dataset.track !== activeActor.track) stage.dataset.track = activeActor.track;
+  }
 
   function frame(now, maxStep = .05) {
     if (!viewportReady) return;
-    const dt = lastFrame === undefined ? 0 : Math.min(maxStep, (now - lastFrame) / 1000);
+    const dt = lastFrame === undefined ? 0 : THREE.MathUtils.clamp((now - lastFrame) / 1000, 0, maxStep);
     lastFrame = now;
-    mixer.update(dt);
-    if (phase === "reaction" && !active) {
-      const progress = (mixer.time - gestureStarted) / .52;
-      if (progress >= 1) idle();
-      else target.y = height * .12 * Math.sin(progress * Math.PI);
+    time += dt;
+    while (replies.length && replies[0].at <= time) {
+      const reply = replies.shift();
+      reply.actor.reply(reply.direction);
     }
-    vary();
-    for (const [action, end] of fading) {
-      if (mixer.time >= end) {
-        action.stop();
-        fading.delete(action);
-      }
-    }
-    const easing = 1 - Math.exp(-18 * dt);
-    rig.position.lerp(target, easing);
-    rig.rotation.z = THREE.MathUtils.lerp(rig.rotation.z, tilt, easing);
+    for (const actor of visible) actor.advance(dt, press?.actor === actor);
+    describe();
     renderer.render(scene, camera);
   }
 
@@ -283,6 +372,19 @@ async function start() {
     if (!playing) release();
     lastFrame = undefined;
     renderer.setAnimationLoop(playing ? (time) => frame(time) : null);
+  };
+  window.cycleCharacterFocus = (direction) => {
+    if (actors.length < 2 || !expanded) return;
+    release();
+    replies = [];
+    const pages = actors.length + 1;
+    focus = ((focus + 1 + direction + pages) % pages) - 1;
+    visible = focus === -1 ? actors : [actors[focus]];
+    actors.forEach((actor) => { actor.slot.visible = visible.includes(actor); });
+    activeActor = visible[0];
+    stage.dataset.focus = String(focus);
+    describe();
+    resize();
   };
   window.setCharacterExpanded = (value) => {
     expanded = value;
@@ -300,7 +402,9 @@ async function start() {
     message.hidden = retry.hidden = true;
     resize();
   });
-  idle();
+  stage.dataset.members = String(actors.length);
+  stage.dataset.focus = String(focus);
+  describe();
   new ResizeObserver(resize).observe(stage);
   window.setCharacterExpanded(window.characterExpanded === true);
   message.hidden = true;

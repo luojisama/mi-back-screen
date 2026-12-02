@@ -16,6 +16,15 @@ class SwipesTest {
         Swipes.classify(x0.toFloat(), y0.toFloat(), x1.toFloat(), y1.toFloat(), ms, w, h)
 
     @Test
+    fun verticalSwipesCycleTheGroupOnlyWhenEnabled() {
+        assertNull(swipe(500, 460, 505, 225, ms = 180))
+        assertEquals(Swipe.UP, Swipes.classify(500f, 460f, 505f, 225f, 180, w, h, allowCharacterVertical = true))
+        assertNull(swipe(500, 320, 505, 505, ms = 180))
+        assertEquals(Swipe.DOWN, Swipes.classify(500f, 320f, 505f, 505f, 180, w, h, allowCharacterVertical = true))
+        assertNull(Swipes.classify(500f, 550f, 505f, 225f, 180, w, h, allowCharacterVertical = true))
+    }
+
+    @Test
     fun swipesMeasuredOnThePhoneCount() {
         // Left from the middle: 34-46% of the width at 2.3-3.3 px/ms.
         assertEquals(Swipe.LEFT, swipe(700, 300, 368, 310, ms = 145))

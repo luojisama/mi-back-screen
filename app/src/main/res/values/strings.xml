@@ -490,6 +490,11 @@
     <string name="character_use">Use this model</string>
     <string name="character_using">In use</string>
     <string name="character_preview">Preview</string>
+    <string name="character_group_choose">Choose an interaction group</string>
+    <string name="character_group_current">Full-screen group · %1$s</string>
+    <string name="character_group_single">Turn off group</string>
+    <string name="character_group_unavailable">%1$s · Models unavailable</string>
+    <string name="character_group_ready">Swipe right twice on the rear screen. Swipe up or down to cycle through the group and its members.</string>
     <string name="character_preview_download">Download to preview</string>
     <string name="character_downloading">Downloading model…</string>
     <string name="character_progress">%1$s · %2$s / %3$s</string>

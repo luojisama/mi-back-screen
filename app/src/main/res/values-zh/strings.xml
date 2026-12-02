@@ -456,6 +456,11 @@
     <string name="character_use">使用此模型</string>
     <string name="character_using">正在使用</string>
     <string name="character_preview">本地预览</string>
+    <string name="character_group_choose">选择多人互动组合</string>
+    <string name="character_group_current">全屏组合 · %1$s</string>
+    <string name="character_group_single">关闭多人</string>
+    <string name="character_group_unavailable">%1$s · 模型暂缺</string>
+    <string name="character_group_ready">背屏连右滑两次进入全屏，上下滑切换整队和单人</string>
     <string name="character_preview_download">下载预览</string>
     <string name="character_downloading">正在下载模型…</string>
     <string name="character_progress">%1$s · %2$s / %3$s</string>

@@ -21,20 +21,25 @@ import java.io.IOException
 /** One local WebView, allocated only while the character page is open. */
 internal class CharacterLayer(context: Context) : FrameLayout(context) {
     private var web: WebView? = null
-    private var shownModel: CharacterModel? = null
+    private var shownModels = emptyList<CharacterModel>()
+    private var interactiveActions = false
+    val hasGroup get() = shownModels.size > 1
     private var playing = true
     private var ambient = false
     private var pendingAmbientDraw: WebView? = null
     private var expanded = false
     private var accent: Int? = null
 
+    fun show(model: CharacterModel) = show(listOf(model))
+
     @SuppressLint("SetJavaScriptEnabled")
-    fun show(model: CharacterModel) {
-        if (shownModel?.id == model.id) return
+    fun show(models: List<CharacterModel>, interactive: Boolean = false) {
+        if (shownModels == models && interactiveActions == interactive) return
         close()
         val view = WebView(context)
         web = view
-        shownModel = model
+        shownModels = models
+        interactiveActions = interactive
         view.setBackgroundColor(SURFACE)
         view.overScrollMode = OVER_SCROLL_NEVER
         view.isHapticFeedbackEnabled = false
@@ -45,20 +50,25 @@ internal class CharacterLayer(context: Context) : FrameLayout(context) {
             useWideViewPort = true
             cacheMode = WebSettings.LOAD_NO_CACHE
         }
-        val modelFile = CharacterModels.file(context, model)
+        val entry = "$ENTRY?actors=${models.size}&interactive=${if (interactive) 1 else 0}"
+        val files = models.mapIndexed { index, model ->
+            val name = if (index == 0) "model.glb" else "model-$index.glb"
+            "$ORIGIN/character/$name" to CharacterModels.file(context, model)
+        }.toMap()
         view.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
-                !request.isForMainFrame || request.url.toString() != ENTRY
+                !request.isForMainFrame || request.url.toString() != entry
 
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
                 return try {
-                    when (request.url.toString()) {
-                        ENTRY -> WebResourceResponse("text/html", "utf-8", context.assets.open("character/viewer.html"))
+                    when (val url = request.url.toString()) {
+                        entry -> WebResourceResponse("text/html", "utf-8", context.assets.open("character/viewer.html"))
                         SCRIPT -> WebResourceResponse("text/javascript", "utf-8", context.assets.open("character/viewer.js"))
-                        MODEL -> WebResourceResponse("model/gltf-binary", null, 200, "OK",
-                            mapOf("Cache-Control" to "no-store", "Content-Length" to modelFile.length().toString()),
-                            modelFile.inputStream())
-                        else -> blocked()
+                        else -> files[url]?.let { file ->
+                            WebResourceResponse("model/gltf-binary", null, 200, "OK",
+                                mapOf("Cache-Control" to "no-store", "Content-Length" to file.length().toString()),
+                                file.inputStream())
+                        } ?: blocked()
                     }
                 } catch (_: IOException) {
                     blocked()
@@ -88,15 +98,20 @@ internal class CharacterLayer(context: Context) : FrameLayout(context) {
             }
         }
         addView(view, MATCH_PARENT, MATCH_PARENT)
-        view.loadUrl(ENTRY)
+        view.loadUrl(entry)
         applyPresentation()
         applyPlayback()
     }
 
     fun reload() {
-        val model = shownModel ?: return
-        shownModel = null
-        show(model)
+        val models = shownModels
+        if (models.isEmpty()) return
+        shownModels = emptyList()
+        show(models, interactiveActions)
+    }
+
+    fun cycleFocus(direction: Int) {
+        if (hasGroup) web?.evaluateJavascript("window.cycleCharacterFocus?.($direction)", null)
     }
 
     fun setExpanded(value: Boolean) {
@@ -150,7 +165,7 @@ internal class CharacterLayer(context: Context) : FrameLayout(context) {
         val view = web
         web = null
         pendingAmbientDraw = null
-        shownModel = null
+        shownModels = emptyList()
         removeAllViews()
         view?.destroy()
     }
@@ -160,7 +175,6 @@ internal class CharacterLayer(context: Context) : FrameLayout(context) {
         const val ORIGIN = "https://appassets.androidplatform.net"
         const val ENTRY = "$ORIGIN/character/index.html"
         const val SCRIPT = "$ORIGIN/character/viewer.js"
-        const val MODEL = "$ORIGIN/character/model.glb"
 
         fun blocked() = WebResourceResponse(
             "text/plain", "utf-8", 404, "Not Found", emptyMap(), ByteArrayInputStream(ByteArray(0)),

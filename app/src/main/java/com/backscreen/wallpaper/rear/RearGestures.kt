@@ -12,7 +12,7 @@ import kotlin.math.abs
 import kotlin.math.hypot
 
 /** A swipe on the back screen that means something. */
-enum class Swipe { LEFT, RIGHT, DOWN }
+enum class Swipe { LEFT, RIGHT, DOWN, UP }
 
 /**
  * Which swipe a touch was, from where it started and ended. Plain Kotlin, so it's unit tested.
@@ -35,6 +35,7 @@ object Swipes {
     fun classify(
         x0: Float, y0: Float, x1: Float, y1: Float, durationMs: Long, width: Int, height: Int,
         allowRight: Boolean = false,
+        allowCharacterVertical: Boolean = false,
     ): Swipe? {
         if (width <= 0 || height <= 0 || durationMs > MAX_DURATION_MS) return null
         if (y0 > height * (1 - HOME_STRIP)) return null
@@ -44,6 +45,8 @@ object Swipes {
         return when {
             -dx >= width * LEFT_TRAVEL && -dx >= 2 * abs(dy) && x0 <= width * LEFT_START_MAX -> Swipe.LEFT
             allowRight && dx >= width * LEFT_TRAVEL && dx >= 2 * abs(dy) -> Swipe.RIGHT
+            allowCharacterVertical && -dy >= height * DOWN_TRAVEL && -dy >= 2 * abs(dx) -> Swipe.UP
+            allowCharacterVertical && dy >= height * DOWN_TRAVEL && dy >= 2 * abs(dx) -> Swipe.DOWN
             dy >= height * DOWN_TRAVEL && dy >= 2 * abs(dx) && y0 <= height / 2f -> Swipe.DOWN
             else -> null
         }
@@ -155,6 +158,7 @@ class RearGestures(context: Context, private val listener: Listener) : SensorEve
     /** While the character is interactive, a hold followed by a drag belongs to the model. */
     var characterPage = false
     var swipeToCharacter = false
+    var characterVertical = false
 
     private var lit = false
     private val sensors = context.getSystemService(SensorManager::class.java)
@@ -217,7 +221,8 @@ class RearGestures(context: Context, private val listener: Listener) : SensorEve
                     if (release == PullRelease.SWIPE_RIGHT) listener.onSwipe(Swipe.RIGHT)
                     return
                 }
-                val swipe = Swipes.classify(startX, startY, event.x, event.y, ms, width, height, swipeToCharacter)
+                val swipe = Swipes.classify(startX, startY, event.x, event.y, ms, width, height,
+                    swipeToCharacter, characterVertical)
                 // For tuning: where each touch that moved went, and whether it counted.
                 if (abs(event.x - startX) > slop || abs(event.y - startY) > slop) {
                     BackScreen.trace(
