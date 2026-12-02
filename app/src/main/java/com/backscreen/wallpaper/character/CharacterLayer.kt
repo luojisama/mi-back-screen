@@ -144,20 +144,24 @@ internal class CharacterLayer(context: Context) : FrameLayout(context) {
         applyPlayback()
     }
 
-    fun drawAmbient(drawn: () -> Unit) {
+    fun drawAmbient(drawn: (Boolean) -> Unit) {
         val view = web ?: return
         if (!ambient || pendingAmbientDraw == view) return
         pendingAmbientDraw = view
-        view.evaluateJavascript("window.drawAmbientCharacter?.()") {
+        view.evaluateJavascript("window.drawAmbientCharacter?.()") { result ->
             if (pendingAmbientDraw == view) pendingAmbientDraw = null
-            if (ambient && web == view) drawn()
+            if (ambient && web == view) drawn(result == "true")
         }
     }
 
     private fun applyPlayback() {
         val view = web ?: return
         if (playing || ambient) view.onResume()
-        view.evaluateJavascript("window.characterPlaying = $playing; window.setCharacterPlaying?.($playing);", null)
+        view.evaluateJavascript(
+            "window.characterPlaying = $playing; window.characterAmbient = $ambient;" +
+                "window.setCharacterPlaying?.($playing,$ambient);",
+            null,
+        )
         if (!playing && !ambient) view.onPause()
     }
 

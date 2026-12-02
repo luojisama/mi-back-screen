@@ -283,6 +283,9 @@ async function start() {
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   let lastFrame;
+  let nextAmbientFrame = 0;
+  let ambientPlayback = false;
+  const ambientInterval = 1000 / 30;
   let expanded = false;
   let viewportReady = false;
   let focus = -1;
@@ -437,13 +440,25 @@ async function start() {
     renderer.render(scene, camera);
   }
 
-  window.setCharacterPlaying = (playing) => {
+  function ambientFrame(now) {
+    if (!viewportReady || now + 0.75 < nextAmbientFrame) return false;
+    // Keep the cadence across small VSync variations. Start fresh after a missed frame.
+    nextAmbientFrame = nextAmbientFrame > 0 && now - nextAmbientFrame < ambientInterval
+      ? nextAmbientFrame + ambientInterval
+      : now + ambientInterval;
+    frame(now, 2 * ambientInterval / 1000);
+    return true;
+  }
+
+  window.setCharacterPlaying = (playing, ambient = false) => {
     if (!playing) {
       release();
       replies = [];
     }
+    ambientPlayback = !playing && ambient;
     lastFrame = undefined;
-    renderer.setAnimationLoop(playing ? (time) => frame(time) : null);
+    nextAmbientFrame = 0;
+    renderer.setAnimationLoop(playing ? (now) => frame(now) : ambientPlayback ? ambientFrame : null);
   };
   window.cycleCharacterFocus = (direction) => {
     if (actors.length < 2 || !expanded) return;
@@ -464,7 +479,10 @@ async function start() {
     resize();
   };
   window.drawAmbientCharacter = () => {
-    if (window.characterPlaying === false) frame(performance.now(), .25);
+    const now = performance.now();
+    // Android can stop delivering VSync to the WebView in a suspended display state.
+    if (!ambientPlayback || (lastFrame !== undefined && now - lastFrame < 45)) return false;
+    return ambientFrame(now);
   };
   canvas.addEventListener("webglcontextlost", () => {
     message.textContent = chinese ? "模型渲染中断" : "Model rendering stopped";
@@ -480,7 +498,7 @@ async function start() {
   new ResizeObserver(resize).observe(stage);
   window.setCharacterExpanded(window.characterExpanded === true);
   message.hidden = true;
-  window.setCharacterPlaying(window.characterPlaying !== false);
+  window.setCharacterPlaying(window.characterPlaying !== false, window.characterAmbient === true);
 }
 
 start().catch((error) => {

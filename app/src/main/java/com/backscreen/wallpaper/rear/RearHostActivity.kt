@@ -126,10 +126,10 @@ class RearHostActivity : Activity() {
             keepAmbientDrawable()
             // A WebView can be replaced while a frame is pending, so retry if no callback arrives.
             BackScreen.mainHandler.postDelayed(this, AMBIENT_FRAME_RETRY_MS)
-            character?.drawAmbient {
+            character?.drawAmbient { rendered ->
                 if (!characterInAmbient()) return@drawAmbient
                 BackScreen.mainHandler.removeCallbacks(this)
-                redraw.run()
+                if (rendered) redraw.run()
                 BackScreen.mainHandler.postAtTime(this, nextFrameAt)
             }
         }
@@ -1039,7 +1039,7 @@ class RearHostActivity : Activity() {
         // The rear switches to DOZE about 10 ms after the lock is taken.
         private const val REDRAW_DELAY_MS = 50L
         private const val PUSH_HOLD_MS = 300L
-        private const val AMBIENT_FRAME_MS = 80L
+        private const val AMBIENT_FRAME_MS = 50L
         private const val AMBIENT_FRAME_RETRY_MS = 320L
         private const val AMBIENT_LOCK_MS = 4000L
 
