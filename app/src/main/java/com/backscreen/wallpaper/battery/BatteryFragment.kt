@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
@@ -32,9 +33,12 @@ import com.backscreen.wallpaper.wallpaper.PreviewBackdrop
 import com.backscreen.wallpaper.wallpaper.WallpaperSettings
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.snackbar.Snackbar
 import java.util.Locale
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
  * The Battery tab: the charging animation's switch, a preview shaped like the back screen with
@@ -105,6 +109,7 @@ class BatteryFragment : Fragment(R.layout.fragment_battery), Refreshable {
         }
 
         setUpStyle()
+        setUpDetails(view)
         SwitchRow.bind(lightUpRow, lightUpSwitch)
         lightUpSwitch.isChecked = BatterySettings.lightUp(ctx)
         lightUpSwitch.setOnCheckedChangeListener { _, checked -> BatterySettings.setLightUp(ctx, checked) }
@@ -126,6 +131,67 @@ class BatteryFragment : Fragment(R.layout.fragment_battery), Refreshable {
         status = ChargingStatus.read(ctx) ?: status
         charging.showStill(status)
         showStyle()
+    }
+
+    private fun setUpDetails(view: View) {
+        val enabled = view.findViewById<MaterialSwitch>(R.id.chargeDetailEnabled)
+        val auto = view.findViewById<MaterialSwitch>(R.id.chargeDetailAuto)
+        enabled.isChecked = BatterySettings.showsDetails(ctx)
+        auto.isChecked = BatterySettings.prefersAutoDetails(ctx)
+        auto.isEnabled = enabled.isChecked
+        enabled.setOnCheckedChangeListener { _, on ->
+            BatterySettings.setShowsDetails(ctx, on)
+            auto.isEnabled = on
+            KeeperService.instance?.chargeTelemetry?.sample()
+            RearHostActivity.chargeDetailSettingsChanged()
+            refresh()
+        }
+        auto.setOnCheckedChangeListener { _, on ->
+            BatterySettings.setAutoDetails(ctx, on)
+            RearHostActivity.chargeDetailSettingsChanged()
+            refresh()
+        }
+        view.findViewById<ChipGroup>(R.id.chargeDetailStyles).addChoiceChips(
+            ChargeDetailStyle.entries, BatterySettings.detailStyle(ctx), { getString(it.label) },
+        ) {
+            BatterySettings.setDetailStyle(ctx, it)
+            RearHostActivity.chargeDetailSettingsChanged()
+        }
+        view.findViewById<View>(R.id.chargeDetailFields).setOnClickListener {
+            val fields = ChargeField.entries
+            val current = BatterySettings.detailFields(ctx)
+            val choices = BooleanArray(fields.size) { fields[it] in current }
+            MaterialAlertDialogBuilder(ctx)
+                .setTitle(R.string.charge_detail_fields)
+                .setMultiChoiceItems(fields.map { getString(it.label) }.toTypedArray(), choices) { _, which, checked ->
+                    choices[which] = checked
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    BatterySettings.setDetailFields(ctx, fields.filterIndexed { index, _ -> choices[index] }.toSet())
+                    RearHostActivity.chargeDetailSettingsChanged()
+                }
+                .show()
+        }
+        view.findViewById<View>(R.id.chargeDetailPreview).setOnClickListener { previewDetails() }
+    }
+
+    private fun previewDetails() {
+        val pane = ChargeDetailView(ctx).apply {
+            minimumHeight = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 246f, resources.displayMetrics).toInt()
+            configure(ChargeDetailView.defaultAccent(ctx))
+            val curve = List(61) { index ->
+                val watts = 29 - index * .155 + 2.2 * sin(index * .2) + .65 * cos(index * .77)
+                ChargePowerPoint(index * 2_000L, watts)
+            }
+            show(ChargeDetails(0L, ChargeReadings(ChargePhase.CHARGING, 63, 4.28, 4.72, 34.6, 24 * 60_000L),
+                12 * 60_000L + 34_000L, 31.6, 25.1, curve))
+        }
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.charge_detail_preview_note)
+            .setView(pane)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     /** The style chips and the colour row. */
@@ -188,9 +254,14 @@ class BatteryFragment : Fragment(R.layout.fragment_battery), Refreshable {
             }
         )
         // The style and options are for while it's on.
-        for (card in listOf(styleCard, optionsCard)) card.alpha = if (on) 1f else DISABLED_ALPHA
+        val wakesForDetails = BatterySettings.autoDetails(ctx)
+        styleCard.alpha = if (on) 1f else DISABLED_ALPHA
+        optionsCard.alpha = if (on || wakesForDetails) 1f else DISABLED_ALPHA
+        overXiaomiRow.alpha = if (!on && wakesForDetails) DISABLED_ALPHA else 1f
         styleChips.setChipsEnabled(on)
-        for (v in listOf(colorRow, lightUpRow, lightUpSwitch, overXiaomiRow, overXiaomiSwitch)) v.isEnabled = on
+        for (v in listOf(colorRow, overXiaomiRow, overXiaomiSwitch)) v.isEnabled = on
+        lightUpRow.isEnabled = on || wakesForDetails
+        lightUpSwitch.isEnabled = lightUpRow.isEnabled
 
         backdrop.refresh()
         // A pop-over has no clock: Minimal is centred there.

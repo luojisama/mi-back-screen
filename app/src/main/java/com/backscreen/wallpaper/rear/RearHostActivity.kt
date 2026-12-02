@@ -17,6 +17,9 @@ import android.widget.FrameLayout
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import com.backscreen.wallpaper.battery.BatterySettings
+import com.backscreen.wallpaper.battery.ChargeDetails
+import com.backscreen.wallpaper.battery.ChargeDetailView
+import com.backscreen.wallpaper.battery.ChargePhase
 import com.backscreen.wallpaper.battery.ChargingLayer
 import com.backscreen.wallpaper.battery.ChargingStatus
 import com.backscreen.wallpaper.battery.ChargingStyle
@@ -80,6 +83,8 @@ class RearHostActivity : Activity() {
     private var wallpaper: WallpaperLayer? = null
     private var clock: ClockLayer? = null
     private var charging: ChargingLayer? = null
+    private var chargePane: ChargeDetailView? = null
+    private var automaticChargePane = false
     private var notifications: NotificationLayer? = null
     private var character: CharacterLayer? = null
     private var characterExpanded = false
@@ -147,7 +152,18 @@ class RearHostActivity : Activity() {
     }
 
     private val swipes = object : RearGestures.Listener {
-        override fun onSwipe(swipe: Swipe) {
+        override fun onSwipe(swipe: Swipe, fromTop: Boolean) {
+            if (chargePane != null) {
+                if (swipe == Swipe.UP) closeChargeDetails(manual = true)
+                return
+            }
+            if (swipe == Swipe.DOWN && BatterySettings.showsDetails(this@RearHostActivity) &&
+                (!gestures.characterVertical || fromTop) &&
+                (!gestures.pullDown || !fromTop)
+            ) {
+                openChargeDetails(automatic = false)
+                return
+            }
             if (musicPane != null) {
                 if (swipe == Swipe.LEFT || swipe == Swipe.RIGHT) closeMusic(manual = true)
                 return
@@ -380,6 +396,7 @@ class RearHostActivity : Activity() {
             CharacterPalette.prepare(this)
             applyCharacterAccent()
             playDueCharging()
+            refreshChargeDetails()
             // Plugged or unplugged while another app was in front.
             refreshFaint()
             showDueNotification()
@@ -462,6 +479,7 @@ class RearHostActivity : Activity() {
     // always did.
     private fun onBack() {
         when {
+            chargePane != null -> closeChargeDetails(manual = true)
             notifications?.isShadeOpen == true -> notifications?.closeShade(animate = true)
             !started || !isLit() -> {}
             musicPane != null -> closeMusic(manual = true)
@@ -628,6 +646,7 @@ class RearHostActivity : Activity() {
         charging?.accent = color ?: BatterySettings.color(this)
         character?.setAccent(color)
         musicPane?.setAccent(color ?: CharacterPalette.defaultAccent)
+        chargePane?.configure(ChargeDetailView.defaultAccent(this))
     }
 
     private fun expandCharacter(expanded: Boolean) {
@@ -661,7 +680,9 @@ class RearHostActivity : Activity() {
         // While the notification list is down, it takes every touch: to go back up, or stay.
         val layer = notifications
         if (layer != null && layer.isShadeOpen && !pulling) return layer.onShadeTouch(event)
+        val detailsShowing = chargePane != null
         gestures.onTouchEvent(event, window.decorView.width, window.decorView.height)
+        if (detailsShowing || chargePane != null) return true
         return super.dispatchTouchEvent(event)
     }
 
@@ -674,20 +695,23 @@ class RearHostActivity : Activity() {
         val shade = !popover && NotificationSettings.isEnabled(this) && NotificationSettings.swipeDown(this) &&
             RearNotificationListener.isListening &&
             NotificationFormatter.showsAny(PhoneLock.hidesContent(this), NotificationAccess.lockScreen(this))
-        gestures.characterPage = character != null
-        gestures.characterVertical = musicPane == null && characterExpanded && character?.hasGroup == true
+        val details = !popover && BatterySettings.showsDetails(this)
+        gestures.panelVertical = details || chargePane != null
+        gestures.characterPage = character != null && chargePane == null
+        gestures.characterVertical = chargePane == null && musicPane == null && characterExpanded && character?.hasGroup == true
         gestures.swipeToCharacter = musicPane != null ||
             (!characterExpanded && CharacterSettings.isEnabled(this))
         gestures.enabled = !popover && (CameraSettings.isEnabled(this) || shade ||
-            gestures.swipeToCharacter || character != null)
-        gestures.pullDown = shade && character == null && musicPane == null
+            gestures.swipeToCharacter || character != null || gestures.panelVertical)
+        gestures.pullDown = shade && character == null && musicPane == null && chargePane == null
+        gestures.topPullOnly = details
         gestures.setLit(started && isLit())
         if (!shade) notifications?.closeShade(animate = false)
     }
 
     /** Images pan and GIFs play only while the rear is lit: a dimmed one shows none of it. */
     private fun updateMotion() {
-        val moving = started && isLit()
+        val moving = started && isLit() && chargePane == null
         val ambient = characterInAmbient()
         wallpaper?.moving = moving && character == null && musicPane == null
         character?.setPlaying(moving, ambient)
@@ -695,7 +719,7 @@ class RearHostActivity : Activity() {
         else if (!BackScreen.mainHandler.hasCallbacks(ambientFrame)) BackScreen.mainHandler.post(ambientFrame)
     }
 
-    private fun characterInAmbient() = started && character != null &&
+    private fun characterInAmbient() = started && character != null && chargePane == null &&
         (rearState == Display.STATE_DOZE || rearState == Display.STATE_DOZE_SUSPEND)
 
     private fun keepAmbientDrawable() {
@@ -868,6 +892,7 @@ class RearHostActivity : Activity() {
         }
         // Nothing to see while it's off, so the clock alarm stops until it wakes.
         if (wasOff != (state == Display.STATE_OFF)) ClockAlarm.update(this)
+        if (started && (lit || wasOff)) refreshChargeDetails()
     }
 
     private fun applyClock() {
@@ -878,6 +903,60 @@ class RearHostActivity : Activity() {
     }
 
     private fun isLit() = display?.state == Display.STATE_ON
+
+    private fun refreshChargeDetails(data: ChargeDetails? = KeeperService.instance?.chargeTelemetry?.snapshot) {
+        if (!started || popover) return
+        val telemetry = KeeperService.instance?.chargeTelemetry
+        val pane = chargePane
+        if (!BatterySettings.showsDetails(this) ||
+            (automaticChargePane && (!BatterySettings.autoDetails(this) || data?.sessionId == null))
+        ) {
+            closeChargeDetails(manual = false)
+            return
+        }
+        if (pane != null) {
+            pane.show(data)
+            onShownChanged()
+        } else if (data?.readings?.phase == ChargePhase.CHARGING && data.sessionId != telemetry?.dismissedSession &&
+            BatterySettings.autoDetails(this) && notifications?.isShadeOpen != true && !pulling
+        ) {
+            openChargeDetails(automatic = true)
+        }
+    }
+
+    private fun openChargeDetails(automatic: Boolean) {
+        if (popover || !started || chargePane != null || !BatterySettings.showsDetails(this)) return
+        val rear = display ?: return
+        if (rear.state == Display.STATE_OFF || (!automatic && !isLit())) return
+        val root = wallpaper?.parent as? FrameLayout ?: return
+        val camera = BackScreen.cameraInsets(rear)
+        val size = BackScreen.naturalSize(rear)
+        val pane = ChargeDetailView(this).apply {
+            setPadding(camera.left, camera.top, camera.right, maxOf(camera.bottom, (size.height * Swipes.HOME_STRIP).toInt()))
+            translationZ = 3f
+            configure(ChargeDetailView.defaultAccent(this@RearHostActivity))
+            show(KeeperService.instance?.chargeTelemetry?.snapshot)
+        }
+        chargePane = pane
+        automaticChargePane = automatic
+        root.addView(pane, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+        if (charging?.isPlaying == true) charging?.translationZ = 4f
+        updateGestures()
+        updateMotion()
+        onShownChanged()
+    }
+
+    private fun closeChargeDetails(manual: Boolean) {
+        val pane = chargePane ?: return
+        if (manual) KeeperService.instance?.chargeTelemetry?.dismiss()
+        chargePane = null
+        automaticChargePane = false
+        (pane.parent as? FrameLayout)?.removeView(pane)
+        charging?.translationZ = 0f
+        updateGestures()
+        updateMotion()
+        onShownChanged()
+    }
 
     /**
      * Stay fully lit while unlocked: the window keeps the back screen on while it's in front.
@@ -909,6 +988,7 @@ class RearHostActivity : Activity() {
         chargingDue = null
         BackScreen.mainHandler.removeCallbacks(chargingGiveUp)
         matchCharging(layer)
+        if (chargePane != null) layer.translationZ = 4f
         layer.play(status)
         chargingPlaying = status
         BackScreen.log("Charging animation on back screen (${BatterySettings.style(this).name.lowercase()}, ${status.level}%)")
@@ -982,6 +1062,7 @@ class RearHostActivity : Activity() {
     /** The charging animation ended, or one due was dropped: a pop-over has done what it was up for. */
     private fun onChargingDone() {
         chargingPlaying = null
+        charging?.translationZ = 0f
         if (popover) KeeperService.instance?.onPopoverFinished()
     }
 
@@ -1134,6 +1215,17 @@ class RearHostActivity : Activity() {
             val host = showingWallpaper() ?: return
             host.charging?.takeIf { it.isFaint }?.let(host::matchCharging)
             host.refreshFaint()
+        }
+
+        fun chargeReadingsChanged(data: ChargeDetails?) {
+            showingWallpaper()?.refreshChargeDetails(data)
+        }
+
+        fun chargeDetailSettingsChanged() {
+            val host = showingWallpaper() ?: return
+            host.chargePane?.configure(ChargeDetailView.defaultAccent(host))
+            host.updateGestures()
+            host.refreshChargeDetails()
         }
 
         private fun takePendingCharging(): ChargingStatus? {

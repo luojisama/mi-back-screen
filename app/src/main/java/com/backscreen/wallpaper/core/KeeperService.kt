@@ -25,6 +25,7 @@ import android.view.Surface
 import com.backscreen.wallpaper.LaunchCommand
 import com.backscreen.wallpaper.R
 import com.backscreen.wallpaper.battery.BatterySettings
+import com.backscreen.wallpaper.battery.ChargeTelemetry
 import com.backscreen.wallpaper.battery.ChargingMonitor
 import com.backscreen.wallpaper.battery.ChargingStatus
 import com.backscreen.wallpaper.camera.XiaomiCamera
@@ -148,6 +149,7 @@ class KeeperService : Service() {
         onHeldBack = { RearHostActivity.chargingChanged() },
         onSourceChanged = RearHostActivity::chargingSourceChanged,
     )
+    internal val chargeTelemetry = ChargeTelemetry(this, RearHostActivity::chargeReadingsChanged)
     private val wakes = WakeThrottle()
     private val appWakes = AppWakeLimit()
 
@@ -265,6 +267,7 @@ class KeeperService : Service() {
         registerReceiver(userPresent, IntentFilter(Intent.ACTION_USER_PRESENT), RECEIVER_NOT_EXPORTED)
         for (uri in NotificationAccess.lockScreenSettings) contentResolver.registerContentObserver(uri, false, lockScreenSettings)
         BackScreen.logRearDisplay(this)
+        chargeTelemetry.start()
         charging.start()
         val lend = (RearState.owner(this) as? RearOwner.Lent)?.lend
         if (lend != null) {
@@ -360,6 +363,7 @@ class KeeperService : Service() {
         unregisterReceiver(userPresent)
         contentResolver.unregisterContentObserver(lockScreenSettings)
         charging.stop()
+        chargeTelemetry.stop()
         super.onDestroy()
     }
 
@@ -896,7 +900,9 @@ class KeeperService : Service() {
     private fun onPluggedIn(status: ChargingStatus) {
         val owner = RearState.owner(this)
         if (owner is RearOwner.Lent) return BackScreen.log("Plugged in; ${owner.lend.packageName} has the back screen")
-        if (chargingRoute() == OverlayRoute.DROP) return BackScreen.log("Plugged in; no charging animation while the wallpaper is off")
+        val animation = BatterySettings.isEnabled(this)
+        val route = chargingRoute()
+        if (route == OverlayRoute.DROP || (!animation && route != OverlayRoute.HOST)) return
         // The broadcast's wake lock ends when it returns; stay awake for the sensor and the launch.
         stayAwake(SENSOR_AWAKE_MS, "BackScreen:charging")
         BackSensor.check(this) { covered ->
@@ -905,7 +911,13 @@ class KeeperService : Service() {
             val wake = BatterySettings.lightUp(this) && !covered && !sideways &&
                 wakes.allow(SystemClock.elapsedRealtime(), lit)
             when {
-                lit || wake -> return@check showCharging(status, wake)
+                lit || wake -> {
+                    if (animation && BatterySettings.isEnabled(this)) showCharging(status, wake)
+                    else if (wake && BatterySettings.autoDetails(this) && chargingRoute() == OverlayRoute.HOST) {
+                        lightRear("Wake back screen for charging details")
+                    }
+                    return@check
+                }
                 covered -> BackScreen.log("Plugged in; the back is covered, so no charging animation")
                 sideways -> BackScreen.log("Plugged in; the main screen is on sideways, so no charging animation")
                 else -> BackScreen.log("Plugged in; the back screen is dark, so no charging animation")

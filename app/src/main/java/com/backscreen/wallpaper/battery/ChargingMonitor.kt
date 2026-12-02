@@ -55,7 +55,7 @@ class ChargingMonitor(
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_POWER_CONNECTED -> {
-                    if (!BatterySettings.isEnabled(context)) return
+                    if (!BatterySettings.isEnabled(context) && !BatterySettings.autoDetails(context)) return
                     if (!gate.onPlugged(SystemClock.elapsedRealtime())) {
                         BackScreen.log("Plugged in again within moments; no animation")
                         onHeldBack()

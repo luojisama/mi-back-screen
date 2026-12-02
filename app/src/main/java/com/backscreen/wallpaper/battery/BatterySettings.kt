@@ -22,6 +22,42 @@ object BatterySettings : FeatureSettings("battery") {
     private const val KEY_OVER_XIAOMI = "over_xiaomi"
     private const val KEY_STYLE = "style"
     private const val KEY_COLOR = "color"
+    private const val KEY_DETAILS = "details"
+    private const val KEY_AUTO_DETAILS = "auto_details"
+    private const val KEY_DETAILS_STYLE = "details_style"
+    private const val KEY_DETAILS_FIELDS = "details_fields"
+
+    fun showsDetails(context: Context) = prefs(context).getBoolean(KEY_DETAILS, true)
+
+    fun setShowsDetails(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean(KEY_DETAILS, on).apply()
+    }
+
+    fun autoDetails(context: Context) = showsDetails(context) && prefersAutoDetails(context)
+
+    fun prefersAutoDetails(context: Context) = prefs(context).getBoolean(KEY_AUTO_DETAILS, true)
+
+    fun setAutoDetails(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean(KEY_AUTO_DETAILS, on).apply()
+    }
+
+    fun detailStyle(context: Context): ChargeDetailStyle {
+        val name = prefs(context).getString(KEY_DETAILS_STYLE, null)
+        return ChargeDetailStyle.entries.firstOrNull { it.name == name } ?: ChargeDetailStyle.PLAIN
+    }
+
+    fun setDetailStyle(context: Context, style: ChargeDetailStyle) {
+        prefs(context).edit().putString(KEY_DETAILS_STYLE, style.name).apply()
+    }
+
+    fun detailFields(context: Context): Set<ChargeField> {
+        val names = prefs(context).getStringSet(KEY_DETAILS_FIELDS, null)
+        return ChargeField.entries.filterTo(linkedSetOf()) { names == null || it.name in names }
+    }
+
+    fun setDetailFields(context: Context, fields: Set<ChargeField>) {
+        prefs(context).edit().putStringSet(KEY_DETAILS_FIELDS, fields.mapTo(mutableSetOf()) { it.name }).apply()
+    }
 
     /**
      * Light up the back screen to play it, if it's dark when you plug in. On by default: a

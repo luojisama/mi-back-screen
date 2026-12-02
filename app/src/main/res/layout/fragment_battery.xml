@@ -32,6 +32,8 @@
             android:paddingTop="8dp"
             android:paddingBottom="24dp">
 
+            <include layout="@layout/battery_charge_details" />
+
             <!--
                 What the back screen shows when you plug in: the animation over the wallpaper,
                 or over black while the wallpaper is off. At rest it shows the animation's

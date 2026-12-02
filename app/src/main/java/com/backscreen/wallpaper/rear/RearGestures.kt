@@ -136,7 +136,7 @@ object EdgeSwipe {
 class RearGestures(context: Context, private val listener: Listener) : SensorEventListener {
 
     interface Listener {
-        fun onSwipe(swipe: Swipe)
+        fun onSwipe(swipe: Swipe, fromTop: Boolean)
 
         /** A pull down from the top half, [dy] px so far. Only while [pullDown] is on. */
         fun onPull(dy: Float)
@@ -154,6 +154,8 @@ class RearGestures(context: Context, private val listener: Listener) : SensorEve
 
     /** A swipe down follows the finger, as a pull (see [Listener.onPull]). */
     var pullDown = false
+    var topPullOnly = false
+    var panelVertical = false
 
     /** While the character is interactive, a hold followed by a drag belongs to the model. */
     var characterPage = false
@@ -202,6 +204,7 @@ class RearGestures(context: Context, private val listener: Listener) : SensorEve
                 if (!pullDown) return
                 if (!pulling) {
                     if (startY > height * (1 - Swipes.HOME_STRIP)) return
+                    if (topPullOnly && startY > height * TOP_SHARE) return
                     pulling = Swipes.startsPull(startX, startY, event.x, event.y, slop, height)
                 }
                 if (pulling) listener.onPull((event.y - startY).coerceAtLeast(0f))
@@ -217,12 +220,12 @@ class RearGestures(context: Context, private val listener: Listener) : SensorEve
                     pulling = false
                     val release = Swipes.release(startX, startY, event.x, event.y, ms, width, height, swipeToCharacter)
                     listener.onPullEnd(release == PullRelease.OPEN)
-                    if (release == PullRelease.SWIPE_LEFT) listener.onSwipe(Swipe.LEFT)
-                    if (release == PullRelease.SWIPE_RIGHT) listener.onSwipe(Swipe.RIGHT)
+                    if (release == PullRelease.SWIPE_LEFT) listener.onSwipe(Swipe.LEFT, false)
+                    if (release == PullRelease.SWIPE_RIGHT) listener.onSwipe(Swipe.RIGHT, false)
                     return
                 }
                 val swipe = Swipes.classify(startX, startY, event.x, event.y, ms, width, height,
-                    swipeToCharacter, characterVertical)
+                    swipeToCharacter, characterVertical || panelVertical)
                 // For tuning: where each touch that moved went, and whether it counted.
                 if (abs(event.x - startX) > slop || abs(event.y - startY) > slop) {
                     BackScreen.trace(
@@ -230,7 +233,7 @@ class RearGestures(context: Context, private val listener: Listener) : SensorEve
                             "to (${event.x.toInt()}, ${event.y.toInt()}) in $ms ms"
                     )
                 }
-                listener.onSwipe(swipe ?: return)
+                listener.onSwipe(swipe ?: return, startY <= height * TOP_SHARE)
             }
         }
     }
@@ -275,5 +278,6 @@ class RearGestures(context: Context, private val listener: Listener) : SensorEve
     private companion object {
         // Matches the renderer's long press threshold.
         const val CHARACTER_HOLD_MS = 350L
+        const val TOP_SHARE = .18f
     }
 }

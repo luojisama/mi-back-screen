@@ -78,6 +78,11 @@ The five original tabs each have their own switch.
 
 **Battery** — plug in and the back screen plays a short charging animation with the level: **Ring**, **Edge glow** or **Minimal**, in a colour taken from the image or one you pick.
 
+Swipe down from the middle of the rear screen for **Charging details**, or enable the automatic page in Battery.
+Swipe up to return. Notifications still open from the top of the wallpaper when enabled.
+The page uses the shared theme accent and offers standard or dot-matrix text, with independent toggles for each reading and the 10-minute curve.
+Watts are net battery-side power from Android's current and voltage readings. Peak and average begin when the app detects the current plug-in.
+
 **Mirror** — **Quick Switch**, a Quick Settings tile, moves the app you're using to the back screen and back. It can show smaller or in portrait there, and Xiaomi's settings are put back when it leaves. With **Bring back when the phone locks** (on by default), an app left there comes back to the main screen once the locked phone's back screen has been dark for 5 seconds.
 
 **Camera** — swipe left on the wallpaper and Xiaomi Camera opens on the back screen in its own back-screen mode, locked or unlocked. Cover the camera, use Xiaomi's back strip or tap the notification to close it.
