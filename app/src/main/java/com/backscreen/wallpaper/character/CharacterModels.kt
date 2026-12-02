@@ -25,6 +25,7 @@ internal data class CharacterModel(
     val revision: String,
     val aliases: List<String>,
     val variantAliases: List<String>,
+    val repository: String = "lihaohong6/BlueArchiveModels",
 )
 
 internal object CharacterSettings : FeatureSettings("character") {
@@ -43,14 +44,7 @@ internal object CharacterSettings : FeatureSettings("character") {
     }
 }
 
-internal data class CharacterGroup(
-    val id: String,
-    val members: List<CharacterModel>,
-    val name: String,
-    val nameEn: String,
-) {
-    val available get() = members.size > 1
-}
+internal data class CharacterGroup(val id: String, val members: List<CharacterModel>)
 
 internal object CharacterModels {
     private val worker = Executors.newSingleThreadExecutor()
@@ -74,8 +68,9 @@ internal object CharacterModels {
             CharacterModel(
                 item.getString("id"), item.getString("name"), item.getString("nameEn"),
                 item.getString("variant"), item.getString("variantZh"), item.getString("path"),
-                item.getLong("bytes"), item.getString("gitBlob"), revision,
+                item.getLong("bytes"), item.getString("gitBlob"), item.optString("revision", revision),
                 item.strings("aliases"), item.strings("variantAliases"),
+                item.optString("repository", "lihaohong6/BlueArchiveModels"),
             )
         }.also { catalog = it }
     }
@@ -94,14 +89,13 @@ internal object CharacterModels {
         val rows = context.assets.open("character/groups.json").bufferedReader().use { JSONArray(it.readText()) }
         return List(rows.length()) { index ->
             val row = rows.getJSONObject(index)
-            CharacterGroup(row.getString("id"), row.strings("members").map(byId::getValue),
-                row.optString("name"), row.optString("nameEn"))
+            CharacterGroup(row.getString("id"), row.strings("members").map(byId::getValue))
         }.also { groups = it }
     }
 
     fun selectedGroup(context: Context): CharacterGroup? {
         val id = CharacterSettings.group(context) ?: return null
-        return groups(context).firstOrNull { it.id == id && it.available }
+        return groups(context).firstOrNull { it.id == id }
             ?.takeIf { group -> group.members.all { installed(context, it) } }
     }
 
@@ -134,8 +128,8 @@ internal object CharacterModels {
         failed = null
         worker.execute {
             val sources = listOf(
-                "https://cdn.jsdelivr.net/gh/lihaohong6/BlueArchiveModels@${model.revision}/",
-                "https://raw.githubusercontent.com/lihaohong6/BlueArchiveModels/${model.revision}/",
+                "https://cdn.jsdelivr.net/gh/${model.repository}@${model.revision}/",
+                "https://raw.githubusercontent.com/${model.repository}/${model.revision}/",
             )
             val success = sources.any { source ->
                 downloadedBytes = 0

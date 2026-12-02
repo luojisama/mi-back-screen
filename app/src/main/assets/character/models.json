@@ -4700,6 +4700,121 @@
         "女仆服",
         "女仆装"
       ]
+    },
+    {
+      "id": "wiki-4c876574747fb6fa",
+      "name": "伊吕波",
+      "nameEn": "Iroha",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Iroha%20%28Swimsuit%29.glb",
+      "bytes": 27981096,
+      "gitBlob": "8a8dda5cf423dd5ce64247716faa6429fb335817",
+      "aliases": [
+        "枣伊吕波"
+      ],
+      "variantAliases": [
+        "水着",
+        "泳衣",
+        "Swimwear"
+      ],
+      "repository": "kotonbu/BlueArchiveModels",
+      "revision": "fa32a4716f11012d594f01f42d31126abb3dd683"
+    },
+    {
+      "id": "wiki-7f509f7a64513348",
+      "name": "伊吹",
+      "nameEn": "Ibuki",
+      "variant": "Swimsuit",
+      "variantZh": "泳装",
+      "path": "Ibuki%20%28Swimsuit%29.glb",
+      "bytes": 19854672,
+      "gitBlob": "082cb061f1008ba04b9101ca57937f7e154f4f5c",
+      "aliases": [
+        "丹花伊吹"
+      ],
+      "variantAliases": [
+        "水着",
+        "泳衣",
+        "Swimwear"
+      ],
+      "repository": "kotonbu/BlueArchiveModels",
+      "revision": "fa32a4716f11012d594f01f42d31126abb3dd683"
+    },
+    {
+      "id": "wiki-f4dd377cea115e10",
+      "name": "日富美",
+      "nameEn": "Hifumi",
+      "variant": "Racing",
+      "variantZh": "竞速",
+      "path": "Hifumi%20%28Racing%29.glb",
+      "bytes": 18475000,
+      "gitBlob": "ac10249b35d7c383be8d677ce270526be59f0644",
+      "aliases": [
+        "阿慈谷日富美"
+      ],
+      "variantAliases": [
+        "赛车",
+        "赛服",
+        "レーシング",
+        "Race Queen"
+      ],
+      "repository": "kotonbu/BlueArchiveModels",
+      "revision": "fa32a4716f11012d594f01f42d31126abb3dd683"
+    },
+    {
+      "id": "wiki-53b27bc11868b7ae",
+      "name": "梓",
+      "nameEn": "Azusa",
+      "variant": "Racing",
+      "variantZh": "竞速",
+      "path": "Azusa%20%28Racing%29.glb",
+      "bytes": 12900688,
+      "gitBlob": "d7fe00abd7001e6dfb04f61d47af5e6123eee263",
+      "aliases": [
+        "白洲梓"
+      ],
+      "variantAliases": [
+        "赛车",
+        "赛服",
+        "レーシング",
+        "Race Queen"
+      ],
+      "repository": "kotonbu/BlueArchiveModels",
+      "revision": "fa32a4716f11012d594f01f42d31126abb3dd683"
+    },
+    {
+      "id": "wiki-0bc6669b5fba2dd3",
+      "name": "心",
+      "nameEn": "Kokoro",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Kokoro.glb",
+      "bytes": 18371952,
+      "gitBlob": "6c0162199e77540492fbcfa2d807e60c6fced66a",
+      "aliases": [
+        "Cocoro",
+        "ココロ"
+      ],
+      "variantAliases": [],
+      "repository": "kotonbu/BlueArchiveModels",
+      "revision": "fa32a4716f11012d594f01f42d31126abb3dd683"
+    },
+    {
+      "id": "wiki-f78e7527e2dbfc96",
+      "name": "琴音",
+      "nameEn": "Kotone",
+      "variant": "Default",
+      "variantZh": "默认",
+      "path": "Kotone.glb",
+      "bytes": 17456960,
+      "gitBlob": "6d5dd80957aae463a1f59386bf73246cc120e8d2",
+      "aliases": [
+        "コトネ"
+      ],
+      "variantAliases": [],
+      "repository": "kotonbu/BlueArchiveModels",
+      "revision": "fa32a4716f11012d594f01f42d31126abb3dd683"
     }
   ]
 }

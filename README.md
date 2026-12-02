@@ -53,6 +53,8 @@ members. Touching one member can prompt the others to respond.
 The group list follows the client tables for joint victories and shared café furniture. Its source
 snapshots are the [Japanese client tables](https://github.com/arisu-archive/bluearchive-data/tree/b1617a749602dacaee7fbb6587794e74c1eb1b98/ExcelDB)
 and the [global victory table](https://github.com/arisu-archive/bluearchive-data/blob/c99245ef2a88a4dc872703538fb9a0ae69a06bf9/ExcelDB/CharacterVictoryInteractionExcel.json).
+The six models added to complete the last three groups have individual source revisions in the
+catalog. [Supplemental model snapshot](https://github.com/kotonbu/BlueArchiveModels/tree/fa32a4716f11012d594f01f42d31126abb3dd683)
 
 Automatic lyrics are off by default. Enable them in the Character tab and grant Android
 Notification access for playback state, progress and media controls. The lyrics reader uses

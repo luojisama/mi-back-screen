@@ -15,8 +15,8 @@
   {"id":"victory-15","members":["TK02","wiki-de3aa5835f18dce6"]},
   {"id":"victory-16","members":["wiki-fdc5f2630f5e3d88","wiki-8cecd660957b6ccc"]},
   {"id":"victory-17","members":["wiki-bcb6cd27ddeabff4","wiki-a87eda7f86d4b9a1"]},
-  {"id":"victory-18","members":[],"name":"伊吕波（泳装） + 伊吹（泳装）","nameEn":"Iroha (Swimsuit) + Ibuki (Swimsuit)"},
-  {"id":"victory-20","members":[],"name":"日富美（竞速） + 梓（竞速）","nameEn":"Hifumi (Racing) + Azusa (Racing)"},
+  {"id":"victory-18","members":["wiki-4c876574747fb6fa","wiki-7f509f7a64513348"]},
+  {"id":"victory-20","members":["wiki-f4dd377cea115e10","wiki-53b27bc11868b7ae"]},
   {"id":"cafe-2301","members":["wiki-19d99f39efa259e3","wiki-8d2cacfcba12db23"]},
   {"id":"cafe-7201","members":["wiki-c5c1392212d2a37c","wiki-ad863e0819e7b718"]},
   {"id":"cafe-10302","members":["wiki-9bf3ce5606993e53","wiki-920dc08ddfe40736"]},
@@ -24,5 +24,5 @@
   {"id":"cafe-210315","members":["wiki-00eb7d96cc68b8dd","wiki-56c2f41cac4870e6"]},
   {"id":"cafe-210333","members":["wiki-21ac524b94950415","wiki-3a293363f99f369e"]},
   {"id":"cafe-210376","members":["wiki-da8f336fe46e873d","wiki-81bdd42fd882de7f"]},
-  {"id":"cafe-211314","members":[],"name":"Kokoro + Kotone","nameEn":"Kokoro + Kotone"}
+  {"id":"cafe-211314","members":["wiki-0bc6669b5fba2dd3","wiki-f78e7527e2dbfc96"]}
 ]

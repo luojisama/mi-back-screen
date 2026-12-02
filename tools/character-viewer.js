@@ -86,9 +86,10 @@ function createActor({ scene: model, animations }, interactive) {
   const liftClip = clips.has("Formation_Pickup") ? "Formation_Pickup" : names.find((name) => /pickup/i.test(name));
   const tapClips = [...new Set([...tapCandidates.filter((name) => clips.has(name)),
     ...names.filter((name) => /reaction|greet|hello|public|callsign|victory/i.test(name))])]
-    .filter((name) => name !== idleClip && name !== liftClip && hasBodyMotion(clips.get(name)));
-  const extraClips = names.filter((name) => /^(?:Exs(?:_Cutin(?:_\d+)?)?|Normal_Reload)$/i.test(name)
-    && hasBodyMotion(clips.get(name)));
+    .filter((name) => name !== idleClip && name !== liftClip &&
+      !/(?:^|_)Interaction(?:_|$)/i.test(name) && hasBodyMotion(clips.get(name)));
+  const extraClips = names.filter((name) =>
+    /^(?:Exs(?:_?\d+|_Cutin(?:_?\d+(?:_\d+)*)?)?|Normal_Reload)$/i.test(name) && hasBodyMotion(clips.get(name)));
   const nextTap = animationQueue(interactive ? [...tapClips, ...extraClips] : tapClips.slice(0, 8), "Cafe_Reaction");
   const nextReply = animationQueue(tapClips.filter((name) => /reaction|greet|hello|callsign|formation/i.test(name)));
   const variants = [...new Set([

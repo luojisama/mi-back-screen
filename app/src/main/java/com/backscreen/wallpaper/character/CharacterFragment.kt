@@ -132,7 +132,6 @@ class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
 
     private fun groupName(group: CharacterGroup): String {
         val chinese = resources.configuration.locales[0].language == "zh"
-        if (!group.available) return if (chinese) group.name else group.nameEn
         return group.members.joinToString(" + ") { model ->
             val name = if (chinese) model.name else model.nameEn
             val variant = if (chinese) model.variantZh else model.variant
@@ -162,15 +161,13 @@ class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
         fun filter(query: String) {
             val tokens = query.trim().split(Regex("\\s+")).filter(String::isNotEmpty)
             visible = options.filter { (group, title) ->
-                val keywords = "$title ${group.name} ${group.nameEn}" + group.members.joinToString(" ", prefix = " ") {
+                val keywords = title + group.members.joinToString(" ", prefix = " ") {
                     "${it.name} ${it.nameEn} ${it.variant} ${it.aliases.joinToString(" ")} ${it.variantAliases.joinToString(" ")}"
                 }
                 tokens.all { keywords.contains(it, ignoreCase = true) }
             }
             rows.clear()
-            rows.addAll(visible.map { (group, title) ->
-                if (group.available) title else getString(R.string.character_group_unavailable, title)
-            })
+            rows.addAll(visible.map { it.second })
         }
         val dialog = MaterialAlertDialogBuilder(context)
             .setTitle(R.string.character_group_choose)
@@ -184,7 +181,6 @@ class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
             .create()
         results.setOnItemClickListener { _, _, index, _ ->
             val group = visible[index].first
-            if (!group.available) return@setOnItemClickListener
             dialog.dismiss()
             val app = context.applicationContext
             CharacterModels.prepareGroup(app, group) { success ->
