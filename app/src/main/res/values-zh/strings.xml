@@ -458,6 +458,7 @@
     <string name="character_preview">本地预览</string>
     <string name="character_preview_download">下载预览</string>
     <string name="character_downloading">正在下载模型…</string>
+    <string name="character_progress">%1$s · %2$s / %3$s</string>
     <string name="character_local_info">%1$s · 可离线 · %2$s</string>
     <string name="character_remote_info">%1$s · %2$s</string>
     <string name="character_download_failed">下载失败，点按重试。</string>
@@ -469,4 +470,12 @@
     <string name="character_preview_reload">重新加载模型</string>
     <string name="character_preview_missing">本机模型文件缺失，请回目录重新下载。</string>
     <string name="character_render_retry">模型渲染中断，点按重试。</string>
+    <string name="music_auto_switch">音乐播放时自动显示歌词</string>
+    <string name="music_access_hint">点按授权通知读取，以识别播放状态和控制音乐</string>
+    <string name="music_waiting_lyrics">等待 SuperLyric 提供歌词</string>
+    <string name="music_previous">上一首</string>
+    <string name="music_next">下一首</string>
+    <string name="music_play">播放</string>
+    <string name="music_pause">暂停</string>
+    <string name="music_position">%1$s / %2$s</string>
 </resources>

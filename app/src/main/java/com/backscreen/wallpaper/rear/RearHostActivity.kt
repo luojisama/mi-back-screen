@@ -23,7 +23,12 @@ import com.backscreen.wallpaper.battery.ChargingStyle
 import com.backscreen.wallpaper.camera.CameraSettings
 import com.backscreen.wallpaper.character.CharacterLayer
 import com.backscreen.wallpaper.character.CharacterModels
+import com.backscreen.wallpaper.character.CharacterPalette
 import com.backscreen.wallpaper.character.CharacterSettings
+import com.backscreen.wallpaper.music.MusicPane
+import com.backscreen.wallpaper.music.MusicSettings
+import com.backscreen.wallpaper.music.PlayingSong
+import com.backscreen.wallpaper.music.RearMusic
 import com.backscreen.wallpaper.core.BackScreen
 import com.backscreen.wallpaper.core.HostMode
 import com.backscreen.wallpaper.core.KeeperService
@@ -78,6 +83,11 @@ class RearHostActivity : Activity() {
     private var notifications: NotificationLayer? = null
     private var character: CharacterLayer? = null
     private var characterExpanded = false
+    private var music: RearMusic? = null
+    private var musicPane: MusicPane? = null
+    private var musicOnlyCharacter = false
+    private var lastSong: PlayingSong? = null
+    private var dismissedSong: String? = null
 
     private var onRear = false
     private var popover = false
@@ -107,6 +117,14 @@ class RearHostActivity : Activity() {
     private val redraw = Runnable {
         if (!isDestroyed) window.decorView.invalidate()
     }
+    private val ambientFrame = object : Runnable {
+        override fun run() {
+            if (!characterInAmbient()) return
+            pushFrame()
+            character?.drawAmbient()
+            if (characterInAmbient()) BackScreen.mainHandler.postDelayed(this, 333)
+        }
+    }
     private val chargingGiveUp = Runnable { giveUpCharging() }
 
     // Holding the window's first draw until the first image is up (see holdFirstDraw).
@@ -121,6 +139,10 @@ class RearHostActivity : Activity() {
 
     private val swipes = object : RearGestures.Listener {
         override fun onSwipe(swipe: Swipe) {
+            if (musicPane != null && swipe != Swipe.DOWN) {
+                closeMusic(manual = true)
+                return
+            }
             when (swipe) {
                 Swipe.LEFT -> if (character != null) backFromCharacter() else openCamera("swipe left")
                 Swipe.RIGHT -> if (character == null) openCharacter() else expandCharacter(true)
@@ -343,6 +365,9 @@ class RearHostActivity : Activity() {
             onRearStateChanged()
             updateGestures()
             updateMotion()
+            refreshMusic()
+            CharacterPalette.prepare(this)
+            applyCharacterAccent()
             playDueCharging()
             // Plugged or unplugged while another app was in front.
             refreshFaint()
@@ -371,6 +396,7 @@ class RearHostActivity : Activity() {
             wallpaper?.pause()
             updateGestures()
             updateMotion()
+            stopMusic()
             // Covered, or the back screen went off: the list doesn't stay down behind it.
             notifications?.closeShade(animate = false)
             if (!isFinishing) KeeperService.instance?.onHostHidden()
@@ -384,6 +410,7 @@ class RearHostActivity : Activity() {
             visibleOnRear = false
         }
         BackScreen.mainHandler.removeCallbacks(redraw)
+        BackScreen.mainHandler.removeCallbacks(ambientFrame)
         BackScreen.mainHandler.removeCallbacks(chargingGiveUp)
         BackScreen.mainHandler.removeCallbacks(notificationGiveUp)
         BackScreen.mainHandler.removeCallbacks(strandedOnMain)
@@ -392,6 +419,8 @@ class RearHostActivity : Activity() {
             getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener)
             wallpaper?.release()
             character?.close()
+            music?.close()
+            music = null
             gestures.release()
             ClockAlarm.update(this)
             // Closed by someone else: Xiaomi's back screen service taking the rear back.
@@ -424,6 +453,7 @@ class RearHostActivity : Activity() {
         when {
             notifications?.isShadeOpen == true -> notifications?.closeShade(animate = true)
             !started || !isLit() -> {}
+            musicPane != null -> closeMusic(manual = true)
             character != null -> backFromCharacter()
             !popover && EdgeSwipe.opensCamera(SystemClock.uptimeMillis() - startedAt) ->
                 openCamera("swipe left from the back strip")
@@ -443,15 +473,17 @@ class RearHostActivity : Activity() {
         KeeperService.instance?.openCamera(why)
     }
 
-    private fun openCharacter() {
-        if (popover || !started || !isLit() || !CharacterSettings.isEnabled(this)) return
+    private fun openCharacter(automatic: Boolean = false) {
+        if (popover || !started || (!automatic && !isLit()) || !CharacterSettings.isEnabled(this)) return
         val model = CharacterModels.selected(this) ?: return
         val root = wallpaper?.parent as? FrameLayout ?: return
         val layer = CharacterLayer(this)
         if (!layoutCharacter(layer, root, expanded = false)) return
         root.addView(layer, root.indexOfChild(clock))
         character = layer
+        layer.setAccent(CharacterPalette.accent(this))
         layer.show(model)
+        CharacterPalette.prepare(this)
         updateGestures()
         updateMotion()
         BackScreen.log("Character page opened")
@@ -478,6 +510,99 @@ class RearHostActivity : Activity() {
         layer.translationZ = if (expanded) 1f else 0f
         layer.setExpanded(expanded)
         return true
+    }
+
+    private fun layoutMusicCharacter(layer: CharacterLayer, root: FrameLayout) {
+        val camera = BackScreen.cameraInsets(display ?: return)
+        val width = root.width - camera.left - camera.right
+        val height = root.height - camera.top - camera.bottom
+        if (width <= 0 || height <= 0) return
+        layer.layoutParams = FrameLayout.LayoutParams((width * .40f).toInt(), (height * .79f).toInt(),
+            Gravity.LEFT or Gravity.CENTER_VERTICAL).apply {
+            leftMargin = camera.left + (width * .015f).toInt()
+            topMargin = camera.top
+            bottomMargin = camera.bottom
+        }
+        layer.translationZ = 2f
+        layer.setPadding(0, 0, 0, 0)
+        layer.setExpanded(false)
+    }
+
+    private fun refreshMusic() {
+        val enabled = started && !popover && MusicSettings.isEnabled(this)
+        if (!enabled) stopMusic()
+        else if (music == null) music = RearMusic(this, ::musicChanged)
+    }
+
+    private fun stopMusic() {
+        music?.close()
+        music = null
+        closeMusic(manual = false)
+        dismissedSong = null
+        lastSong = null
+    }
+
+    private fun musicChanged(song: PlayingSong?) {
+        val previous = lastSong
+        lastSong = song
+        if (song == null) {
+            closeMusic(manual = false)
+            dismissedSong = null
+            return
+        }
+        if (song.key != previous?.key || (song.playing && previous?.playing != true)) dismissedSong = null
+        if (musicPane == null && song.playing && dismissedSong != song.key) openMusic()
+        musicPane?.show(song)
+    }
+
+    private fun openMusic() {
+        val playback = music ?: return
+        val root = wallpaper?.parent as? FrameLayout ?: return
+        val rear = display ?: return
+        if (!started || rear.state !in listOf(Display.STATE_ON, Display.STATE_DOZE, Display.STATE_DOZE_SUSPEND)
+            || root.width <= 0 || root.height <= 0) return
+        val camera = BackScreen.cameraInsets(rear)
+        val pane = MusicPane(this, playback).apply {
+            setPadding(camera.left, camera.top, camera.right, camera.bottom)
+            translationZ = 1.5f
+            alpha = 0f
+        }
+        root.addView(pane, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+        musicPane = pane
+        if (character == null) {
+            openCharacter(automatic = true)
+            musicOnlyCharacter = character != null
+        }
+        character?.let { layoutMusicCharacter(it, root) }
+        pane.geometry(character != null)
+        applyCharacterAccent()
+        pane.animate().alpha(1f).setDuration(220).start()
+        updateGestures()
+        updateMotion()
+        onShownChanged()
+    }
+
+    private fun closeMusic(manual: Boolean) {
+        if (manual) dismissedSong = lastSong?.key
+        val pane = musicPane ?: return
+        musicPane = null
+        (pane.parent as? FrameLayout)?.removeView(pane)
+        if (musicOnlyCharacter) closeCharacter()
+        else character?.let { layer ->
+            (layer.parent as? FrameLayout)?.let { root -> layoutCharacter(layer, root, characterExpanded) }
+        }
+        musicOnlyCharacter = false
+        updateGestures()
+        updateMotion()
+        onShownChanged()
+    }
+
+    private fun applyCharacterAccent() {
+        val color = CharacterPalette.accent(this)
+        clock?.characterAccent = color
+        charging?.accent = color ?: BatterySettings.color(this)
+        character?.setAccent(color)
+        musicPane?.setAccent(color ?: CharacterPalette.defaultAccent)
     }
 
     private fun expandCharacter(expanded: Boolean) {
@@ -523,10 +648,11 @@ class RearHostActivity : Activity() {
             RearNotificationListener.isListening &&
             NotificationFormatter.showsAny(PhoneLock.hidesContent(this), NotificationAccess.lockScreen(this))
         gestures.characterPage = character != null
-        gestures.swipeToCharacter = !characterExpanded && CharacterSettings.isEnabled(this)
+        gestures.swipeToCharacter = musicPane != null ||
+            (!characterExpanded && CharacterSettings.isEnabled(this))
         gestures.enabled = !popover && (CameraSettings.isEnabled(this) || shade ||
             gestures.swipeToCharacter || character != null)
-        gestures.pullDown = shade && character == null
+        gestures.pullDown = shade && character == null && musicPane == null
         gestures.setLit(started && isLit())
         if (!shade) notifications?.closeShade(animate = false)
     }
@@ -534,9 +660,15 @@ class RearHostActivity : Activity() {
     /** Images pan and GIFs play only while the rear is lit: a dimmed one shows none of it. */
     private fun updateMotion() {
         val moving = started && isLit()
-        wallpaper?.moving = moving && character == null
-        character?.setPlaying(moving)
+        val ambient = characterInAmbient()
+        wallpaper?.moving = moving && character == null && musicPane == null
+        character?.setPlaying(moving, ambient)
+        if (!ambient) BackScreen.mainHandler.removeCallbacks(ambientFrame)
+        else if (!BackScreen.mainHandler.hasCallbacks(ambientFrame)) BackScreen.mainHandler.post(ambientFrame)
     }
+
+    private fun characterInAmbient() = started && character != null &&
+        (rearState == Display.STATE_DOZE || rearState == Display.STATE_DOZE_SUSPEND)
 
     /** The notification list starts coming down, if it may. */
     private fun startShade(): Boolean {
@@ -736,7 +868,7 @@ class RearHostActivity : Activity() {
     /** The chosen style and colour, and the clock's colours for the text and veil ([overlayColors]). */
     private fun matchCharging(layer: ChargingLayer) {
         layer.style = BatterySettings.style(this)
-        layer.accent = BatterySettings.color(this)
+        layer.accent = CharacterPalette.accent(this) ?: BatterySettings.color(this)
         val colors = overlayColors()
         layer.setColors(colors.text, colors.background)
     }
@@ -1011,7 +1143,27 @@ class RearHostActivity : Activity() {
                 if (!CharacterSettings.isEnabled(host) || model == null) host.closeCharacter()
                 else layer.show(model)
             }
+            if (host.musicPane != null) {
+                if (host.character == null) {
+                    host.openCharacter(automatic = true)
+                    host.musicOnlyCharacter = host.character != null
+                }
+                host.character?.let { layer ->
+                    (layer.parent as? FrameLayout)?.let { root -> host.layoutMusicCharacter(layer, root) }
+                }
+                host.musicPane?.geometry(host.character != null)
+            }
+            CharacterPalette.prepare(host)
+            host.applyCharacterAccent()
             host.updateGestures()
+        }
+
+        fun musicSettingsChanged() {
+            showingWallpaper()?.refreshMusic()
+        }
+
+        fun paletteChanged() {
+            current?.get()?.applyCharacterAccent()
         }
 
         /**

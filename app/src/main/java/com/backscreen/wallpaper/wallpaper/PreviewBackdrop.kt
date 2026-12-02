@@ -114,6 +114,7 @@ class PreviewBackdrop(
         }
         val settings = WallpaperSettings.clockSettings(context)
         if (clock.settings != settings) clock.settings = settings
+        clock.characterAccent = com.backscreen.wallpaper.character.CharacterPalette.accent(context)
     }
 
     /** The faint Edge glow, while charging with that style in the wallpaper, as on the back screen. */
@@ -133,7 +134,7 @@ class PreviewBackdrop(
     /** The glow's colour: the chosen one, or the image's, or the clock's. */
     private fun matchGlow() {
         val glow = glow ?: return
-        glow.accent = BatterySettings.color(context)
+        glow.accent = com.backscreen.wallpaper.character.CharacterPalette.accent(context) ?: BatterySettings.color(context)
         glow.setAutoAccent(colour)
         val colors = OverlayColors.of(clock.takeIf { clockShown })
         glow.setColors(colors.text, colors.background)

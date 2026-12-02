@@ -124,11 +124,20 @@ class ClockLayer @JvmOverloads constructor(
     val autoTextColor get() = if (lightText) shadeLight else shadeDark
     val textColor: Int
         get() {
-            if (settings.style != ClockStyle.DOT) return settings.color ?: autoTextColor
+            if (settings.style != ClockStyle.DOT) {
+                val base = settings.color ?: autoTextColor
+                return characterAccent?.let { ColorUtils.blendARGB(base, it, .28f) } ?: base
+            }
             val base = autoTextColor
             return ColorUtils.blendARGB(base, dotAccent, 0.28f)
         }
-    private val dotAccent get() = settings.dotTheme.accent(autoTextColor, settings.dotCustomColor)
+    var characterAccent: Int? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            applyColors()
+        }
+    private val dotAccent get() = characterAccent ?: settings.dotTheme.accent(autoTextColor, settings.dotCustomColor)
     val autoBgColor get() = if (isLight(textColor)) shadeDark else shadeLight
     val bgColor get() = settings.bgColor ?: autoBgColor
 

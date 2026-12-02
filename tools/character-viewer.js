@@ -244,9 +244,9 @@ async function start() {
     if (event.action === active) idle();
   });
 
-  function frame(now) {
+  function frame(now, ambientStep) {
     if (!viewportReady) return;
-    const dt = lastFrame === undefined ? 0 : Math.min(.05, (now - lastFrame) / 1000);
+    const dt = ambientStep ?? (lastFrame === undefined ? 0 : Math.min(.05, (now - lastFrame) / 1000));
     lastFrame = now;
     mixer.update(dt);
     if (phase === "reaction" && !active) {
@@ -270,12 +270,15 @@ async function start() {
   window.setCharacterPlaying = (playing) => {
     if (!playing) release();
     lastFrame = undefined;
-    renderer.setAnimationLoop(playing ? frame : null);
+    renderer.setAnimationLoop(playing ? (time) => frame(time) : null);
   };
   window.setCharacterExpanded = (value) => {
     expanded = value;
     stage.dataset.expanded = String(value);
     resize();
+  };
+  window.drawAmbientCharacter = () => {
+    if (window.characterPlaying === false) frame(performance.now(), .33);
   };
   canvas.addEventListener("webglcontextlost", () => {
     message.textContent = chinese ? "模型渲染中断" : "Model rendering stopped";

@@ -24,8 +24,8 @@ android {
         applicationId = "com.backscreen.wallpaper.zh"
         minSdk = 35 // Android 15 and up; the one phone it's for runs Android 16 (HyperOS 3)
         targetSdk = 36
-        versionCode = 16
-        versionName = "2.1-zh.7"
+        versionCode = 17
+        versionName = "2.1-zh.8"
     }
 
     signingConfigs {
@@ -74,6 +74,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":superlyric"))
     // Material 3 UI components (Google's design system). No network code.
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("com.google.android.material:material:1.14.0")

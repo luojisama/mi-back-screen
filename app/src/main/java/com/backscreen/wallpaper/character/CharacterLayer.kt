@@ -23,7 +23,9 @@ internal class CharacterLayer(context: Context) : FrameLayout(context) {
     private var web: WebView? = null
     private var shownModel: CharacterModel? = null
     private var playing = true
+    private var ambient = false
     private var expanded = false
+    private var accent: Int? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     fun show(model: CharacterModel) {
@@ -102,24 +104,38 @@ internal class CharacterLayer(context: Context) : FrameLayout(context) {
         applyPresentation()
     }
 
+    fun setAccent(color: Int?) {
+        if (accent == color) return
+        accent = color
+        applyPresentation()
+    }
+
     private fun applyPresentation() {
+        val glow = accent?.let { "rgba(${Color.red(it)},${Color.green(it)},${Color.blue(it)},0.17)" }
+            ?: "#1d2a42"
         web?.evaluateJavascript(
-            "window.characterExpanded = $expanded; window.setCharacterExpanded?.($expanded);",
+            "document.documentElement?.style.setProperty('--stage-glow','$glow');" +
+                "window.characterExpanded = $expanded; window.setCharacterExpanded?.($expanded);",
             null,
         )
     }
 
-    fun setPlaying(value: Boolean) {
-        if (playing == value) return
+    fun setPlaying(value: Boolean, ambient: Boolean = false) {
+        if (playing == value && this.ambient == ambient) return
         playing = value
+        this.ambient = ambient
         applyPlayback()
+    }
+
+    fun drawAmbient() {
+        if (ambient) web?.evaluateJavascript("window.drawAmbientCharacter?.()", null)
     }
 
     private fun applyPlayback() {
         val view = web ?: return
-        if (playing) view.onResume()
+        if (playing || ambient) view.onResume()
         view.evaluateJavascript("window.characterPlaying = $playing; window.setCharacterPlaying?.($playing);", null)
-        if (!playing) view.onPause()
+        if (!playing && !ambient) view.onPause()
     }
 
     fun close() {

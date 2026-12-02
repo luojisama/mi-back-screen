@@ -46,6 +46,13 @@ To regenerate the catalog, pass the Wiki Models HTML, the pinned GitHub tree JSO
 Schale DB English and Chinese student JSON files to `tools/update-character-catalog.py` in
 that order. The final argument is `app/src/main/assets/character/models.json`.
 
+Automatic lyrics are off by default. Enable them in the Character tab and grant Android
+Notification access for playback state, progress and media controls. The lyrics reader uses
+[HChenX’s SuperLyricApi 4.0](https://github.com/HChenX/SuperLyricApi/tree/4.0) under LGPL-2.1.
+The app includes the license text. Use JDK 21 to build and change the dependency in
+`superlyric/build.gradle.kts` to rebuild with a compatible replacement of the library.
+On a rear display in Android's ambient state, the model uses a 3 FPS animation path.
+
 The five original tabs each have their own switch.
 
 **Wallpaper**

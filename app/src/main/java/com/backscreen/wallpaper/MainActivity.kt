@@ -2,6 +2,7 @@ package com.backscreen.wallpaper
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
@@ -12,12 +13,14 @@ import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.backscreen.wallpaper.battery.BatteryFragment
 import com.backscreen.wallpaper.camera.CameraFragment
 import com.backscreen.wallpaper.character.CharacterFragment
+import com.backscreen.wallpaper.character.CharacterPalette
 import com.backscreen.wallpaper.core.BackScreen
 import com.backscreen.wallpaper.core.KeeperService
 import com.backscreen.wallpaper.core.RearCommands
@@ -36,6 +39,7 @@ import com.backscreen.wallpaper.wallpaper.WallpaperSettings
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.navigation.NavigationBarView
 import com.google.android.material.snackbar.Snackbar
 import rikka.shizuku.Shizuku
@@ -47,6 +51,9 @@ import rikka.shizuku.Shizuku
 class MainActivity : AppCompatActivity() {
 
     private lateinit var nav: NavigationBarView
+    private lateinit var toolbar: MaterialToolbar
+    private var defaultIndicator: ColorStateList? = null
+    private var previousAccent: Int? = null
     private lateinit var banner: View
     private lateinit var bannerTitle: TextView
     private lateinit var bannerText: TextView
@@ -88,8 +95,9 @@ class MainActivity : AppCompatActivity() {
         createdAt = savedInstanceState?.getLong(KEY_CREATED_AT)?.takeIf { it >= Process.getStartUptimeMillis() }
             ?: SystemClock.uptimeMillis()
 
-        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        toolbar = findViewById(R.id.toolbar)
         nav = findViewById(R.id.nav)
+        defaultIndicator = nav.itemActiveIndicatorColor
         banner = findViewById(R.id.shizukuBanner)
         bannerTitle = findViewById(R.id.shizukuBannerTitle)
         bannerText = findViewById(R.id.shizukuBannerText)
@@ -231,6 +239,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refresh() {
+        CharacterPalette.prepare(this)
+        val accent = CharacterPalette.accent(this)
+        if (accent != previousAccent) {
+            previousAccent = accent
+            val text = MaterialColors.getColor(toolbar, com.google.android.material.R.attr.colorOnSurface)
+            toolbar.setTitleTextColor(accent?.let { ColorUtils.blendARGB(text, it, .32f) } ?: text)
+            nav.itemActiveIndicatorColor = accent?.let { ColorStateList.valueOf(it) } ?: defaultIndicator
+        }
         refreshBanner()
         (supportFragmentManager.findFragmentByTag(current.name) as? Refreshable)?.refresh()
     }

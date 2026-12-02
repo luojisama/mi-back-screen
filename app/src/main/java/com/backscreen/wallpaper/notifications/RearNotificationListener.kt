@@ -14,6 +14,7 @@ import androidx.annotation.MainThread
 import com.backscreen.wallpaper.core.BackScreen
 import com.backscreen.wallpaper.core.KeeperService
 import com.backscreen.wallpaper.core.VersionedCache
+import com.backscreen.wallpaper.music.MusicSettings
 import com.backscreen.wallpaper.rear.RearHostActivity
 import java.io.File
 import java.security.MessageDigest
@@ -45,6 +46,7 @@ class RearNotificationListener : NotificationListenerService() {
     override fun onListenerConnected() {
         instance = this
         if (!NotificationSettings.isEnabled(this)) {
+            if (MusicSettings.isEnabled(this)) return
             BackScreen.log("Notifications are off; letting go of notification access")
             requestUnbind()
             return
@@ -293,7 +295,7 @@ class RearNotificationListener : NotificationListenerService() {
             if (!on) {
                 shade.clear()
                 RearHostActivity.notificationsChanged()
-                instance?.requestUnbind()
+                if (!MusicSettings.isEnabled(context)) instance?.requestUnbind()
                 return
             }
             if (instance != null || !NotificationAccess.isGranted(context)) return

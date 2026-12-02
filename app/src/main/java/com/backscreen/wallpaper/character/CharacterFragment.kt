@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.ProgressBar
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -16,11 +17,16 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.backscreen.wallpaper.R
 import com.backscreen.wallpaper.rear.RearHostActivity
+import com.backscreen.wallpaper.music.MusicSettings
+import com.backscreen.wallpaper.notifications.NotificationAccess
+import com.backscreen.wallpaper.notifications.NotificationSettings
+import com.backscreen.wallpaper.notifications.RearNotificationListener
 import com.backscreen.wallpaper.ui.MainSwitchBar
 import com.backscreen.wallpaper.ui.Refreshable
 import com.backscreen.wallpaper.wallpaper.WallpaperSettings
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
 
 class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
@@ -31,6 +37,9 @@ class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
     private lateinit var results: RecyclerView
     private lateinit var resultCount: TextView
     private lateinit var empty: TextView
+    private lateinit var progress: ProgressBar
+    private lateinit var downloadStatus: TextView
+    private lateinit var musicStatus: TextView
     private lateinit var adapter: ModelAdapter
     private var lastState: CatalogState? = null
     private var saved = emptySet<String>()
@@ -48,6 +57,9 @@ class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
         results = view.findViewById(R.id.characterResults)
         resultCount = view.findViewById(R.id.characterResultCount)
         empty = view.findViewById(R.id.characterEmpty)
+        progress = view.findViewById(R.id.characterProgress)
+        downloadStatus = view.findViewById(R.id.characterDownloadStatus)
+        musicStatus = view.findViewById(R.id.musicAccessHint)
         adapter = ModelAdapter()
         results.layoutManager = LinearLayoutManager(context)
         results.adapter = adapter
@@ -56,6 +68,17 @@ class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
             RearHostActivity.swipesChanged()
             refresh()
         }
+        view.findViewById<MaterialSwitch>(R.id.musicAutoSwitch).apply {
+            isChecked = MusicSettings.isEnabled(context)
+            setOnCheckedChangeListener { _, enabled ->
+                MusicSettings.setEnabled(context, enabled)
+                RearNotificationListener.switched(context, enabled || NotificationSettings.isEnabled(context))
+                RearHostActivity.musicSettingsChanged()
+                if (enabled && !NotificationAccess.isGranted(context)) NotificationAccess.openSettings(context)
+                refresh()
+            }
+        }
+        musicStatus.setOnClickListener { NotificationAccess.openSettings(context) }
         search.doAfterTextChanged { updateList(resetScroll = true) }
         localOnly.setOnCheckedChangeListener { _, _ -> updateList(resetScroll = true) }
         lastState = null
@@ -65,6 +88,7 @@ class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
     override fun refresh() {
         val context = view?.context ?: return
         val enabled = CharacterSettings.isEnabled(context)
+        musicStatus.isVisible = MusicSettings.isEnabled(context) && !NotificationAccess.isGranted(context)
         val state = CatalogState(
             CharacterSettings.selected(context), CharacterModels.downloading, CharacterModels.failed,
         )
@@ -72,6 +96,16 @@ class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
             saved = CharacterModels.installedIds(context)
             lastState = state
             updateList()
+        }
+        val downloading = CharacterModels.catalog(context).firstOrNull { it.id == state.downloading }
+        progress.isVisible = downloading != null
+        downloadStatus.isVisible = downloading != null
+        if (downloading != null) {
+            val bytes = CharacterModels.downloadedBytes.coerceIn(0, downloading.bytes)
+            progress.progress = (1000 * bytes / downloading.bytes).toInt()
+            CharacterPalette.accent(context)?.let { progress.progressTintList = android.content.res.ColorStateList.valueOf(it) }
+            downloadStatus.text = getString(R.string.character_progress, displayName(downloading),
+                Formatter.formatFileSize(context, bytes), Formatter.formatFileSize(context, downloading.bytes))
         }
         mainSwitch.isChecked = enabled
         mainSwitch.setSummary(when {
@@ -100,11 +134,17 @@ class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
         val context = requireContext().applicationContext
         val activate = {
             CharacterSettings.select(context, model)
+            CharacterPalette.prepare(context)
             RearHostActivity.swipesChanged()
             refresh()
         }
         if (CharacterModels.installed(context, model)) activate()
-        else CharacterModels.download(context, model) { if (it) activate() else refresh() }
+        else {
+            val version = CharacterSettings.selectionVersion
+            CharacterModels.download(context, model) { success ->
+                if (success && version == CharacterSettings.selectionVersion) activate() else refresh()
+            }
+        }
         refresh()
     }
 
@@ -167,7 +207,7 @@ class CharacterFragment : Fragment(R.layout.fragment_character), Refreshable {
                 row.downloaded -> R.string.character_use
                 else -> R.string.character_download
             })
-            action.isEnabled = !row.active && !busy
+            action.isEnabled = !row.active && (row.downloaded || !busy)
             action.setOnClickListener { use(model) }
         }
     }

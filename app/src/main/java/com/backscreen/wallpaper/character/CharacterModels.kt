@@ -27,9 +27,12 @@ internal data class CharacterModel(
 )
 
 internal object CharacterSettings : FeatureSettings("character") {
+    var selectionVersion = 0
+        private set
     fun selected(context: Context): String? = prefs(context).getString("model", null)
 
     fun select(context: Context, model: CharacterModel) {
+        selectionVersion++
         prefs(context).edit().putString("model", model.id).apply()
     }
 }
@@ -41,6 +44,8 @@ internal object CharacterModels {
     @Volatile var downloading: String? = null
         private set
     @Volatile var failed: String? = null
+        private set
+    @Volatile var downloadedBytes: Long = 0
         private set
 
     fun catalog(context: Context): List<CharacterModel> {
@@ -84,6 +89,7 @@ internal object CharacterModels {
         if (downloading != null) return
         val app = context.applicationContext
         downloading = model.id
+        downloadedBytes = 0
         failed = null
         worker.execute {
             val sources = listOf(
@@ -91,6 +97,7 @@ internal object CharacterModels {
                 "https://raw.githubusercontent.com/lihaohong6/BlueArchiveModels/${model.revision}/",
             )
             val success = sources.any { source ->
+                downloadedBytes = 0
                 try {
                     fetch(app, model, source)
                     true
@@ -133,6 +140,7 @@ internal object CharacterModels {
                         if (bytes > model.bytes) throw IOException("Model exceeds expected size")
                         digest.update(buffer, 0, count)
                         output.write(buffer, 0, count)
+                        downloadedBytes = bytes
                     }
                 }
                 val hash = digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
