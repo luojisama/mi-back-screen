@@ -22,7 +22,9 @@ internal data class PlayingSong(
     val duration: Long,
     val playing: Boolean,
     val actions: Long,
+    val previousCue: LyricConnection.Cue?,
     val cue: LyricConnection.Cue?,
+    val nextCue: LyricConnection.Cue?,
 )
 
 /** MediaSession is the playback clock and control endpoint. SuperLyric supplies timed text only. */
@@ -90,13 +92,12 @@ internal class RearMusic(
         val position = (state.position.coerceAtLeast(0) + elapsed).coerceIn(0, if (duration > 0) duration else Long.MAX_VALUE)
         val key = metadata.getString(MediaMetadata.METADATA_KEY_MEDIA_ID)
             ?: (title + "|" + metadata.getString(MediaMetadata.METADATA_KEY_ARTIST))
-        val cues = matching?.cues()
-        val cue = cues?.run {
-            val index = binarySearchBy(position) { it.start() }
-            getOrNull(if (index >= 0) index else -index - 2)
-        }
+        val cues = matching?.cues().orEmpty()
+        val found = cues.binarySearchBy(position) { it.start() }
+        val index = if (found >= 0) found else -found - 2
         changed(PlayingSong("${controller.sessionToken.hashCode()}:$key", title, position,
-            duration, playing, state.actions, cue))
+            duration, playing, state.actions,
+            cues.getOrNull(index - 1), cues.getOrNull(index), cues.getOrNull(index + 1)))
     }
 
     @Suppress("DEPRECATION")

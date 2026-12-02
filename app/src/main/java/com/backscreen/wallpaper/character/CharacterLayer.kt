@@ -24,6 +24,7 @@ internal class CharacterLayer(context: Context) : FrameLayout(context) {
     private var shownModel: CharacterModel? = null
     private var playing = true
     private var ambient = false
+    private var pendingAmbientDraw: WebView? = null
     private var expanded = false
     private var accent: Int? = null
 
@@ -74,6 +75,7 @@ internal class CharacterLayer(context: Context) : FrameLayout(context) {
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                 if (web === view) {
                     web = null
+                    pendingAmbientDraw = null
                     removeView(view)
                     view.destroy()
                     val retry = Button(context).apply {
@@ -127,8 +129,14 @@ internal class CharacterLayer(context: Context) : FrameLayout(context) {
         applyPlayback()
     }
 
-    fun drawAmbient() {
-        if (ambient) web?.evaluateJavascript("window.drawAmbientCharacter?.()", null)
+    fun drawAmbient(drawn: () -> Unit) {
+        val view = web ?: return
+        if (!ambient || pendingAmbientDraw == view) return
+        pendingAmbientDraw = view
+        view.evaluateJavascript("window.drawAmbientCharacter?.()") {
+            if (pendingAmbientDraw == view) pendingAmbientDraw = null
+            if (ambient && web == view) drawn()
+        }
     }
 
     private fun applyPlayback() {
@@ -141,6 +149,7 @@ internal class CharacterLayer(context: Context) : FrameLayout(context) {
     fun close() {
         val view = web
         web = null
+        pendingAmbientDraw = null
         shownModel = null
         removeAllViews()
         view?.destroy()

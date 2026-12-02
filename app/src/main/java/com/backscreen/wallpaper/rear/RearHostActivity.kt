@@ -117,12 +117,16 @@ class RearHostActivity : Activity() {
     private val redraw = Runnable {
         if (!isDestroyed) window.decorView.invalidate()
     }
+    private var ambientWakeLock: PowerManager.WakeLock? = null
+    private var renewAmbientLockAt = 0L
     private val ambientFrame = object : Runnable {
         override fun run() {
             if (!characterInAmbient()) return
-            pushFrame()
-            character?.drawAmbient()
-            if (characterInAmbient()) BackScreen.mainHandler.postDelayed(this, 333)
+            keepAmbientDrawable()
+            character?.drawAmbient {
+                if (characterInAmbient()) redraw.run()
+            }
+            BackScreen.mainHandler.postDelayed(this, AMBIENT_FRAME_MS)
         }
     }
     private val chargingGiveUp = Runnable { giveUpCharging() }
@@ -410,7 +414,7 @@ class RearHostActivity : Activity() {
             visibleOnRear = false
         }
         BackScreen.mainHandler.removeCallbacks(redraw)
-        BackScreen.mainHandler.removeCallbacks(ambientFrame)
+        stopAmbientFrames()
         BackScreen.mainHandler.removeCallbacks(chargingGiveUp)
         BackScreen.mainHandler.removeCallbacks(notificationGiveUp)
         BackScreen.mainHandler.removeCallbacks(strandedOnMain)
@@ -663,12 +667,33 @@ class RearHostActivity : Activity() {
         val ambient = characterInAmbient()
         wallpaper?.moving = moving && character == null && musicPane == null
         character?.setPlaying(moving, ambient)
-        if (!ambient) BackScreen.mainHandler.removeCallbacks(ambientFrame)
+        if (!ambient) stopAmbientFrames()
         else if (!BackScreen.mainHandler.hasCallbacks(ambientFrame)) BackScreen.mainHandler.post(ambientFrame)
     }
 
     private fun characterInAmbient() = started && character != null &&
         (rearState == Display.STATE_DOZE || rearState == Display.STATE_DOZE_SUSPEND)
+
+    private fun keepAmbientDrawable() {
+        val now = SystemClock.uptimeMillis()
+        if (now < renewAmbientLockAt) return
+        renewAmbientLockAt = now + AMBIENT_LOCK_MS / 2
+        try {
+            val lock = ambientWakeLock ?: getSystemService(PowerManager::class.java)
+                .newWakeLock(DRAW_WAKE_LOCK, "BackScreen:character-draw")
+                .apply { setReferenceCounted(false) }
+                .also { ambientWakeLock = it }
+            lock.acquire(AMBIENT_LOCK_MS)
+        } catch (e: RuntimeException) {
+            BackScreen.log("Couldn't keep drawing the ambient character: ${e.message}")
+        }
+    }
+
+    private fun stopAmbientFrames() {
+        BackScreen.mainHandler.removeCallbacks(ambientFrame)
+        ambientWakeLock?.let { if (it.isHeld) it.release() }
+        renewAmbientLockAt = 0L
+    }
 
     /** The notification list starts coming down, if it may. */
     private fun startShade(): Boolean {
@@ -990,6 +1015,8 @@ class RearHostActivity : Activity() {
         // The rear switches to DOZE about 10 ms after the lock is taken.
         private const val REDRAW_DELAY_MS = 50L
         private const val PUSH_HOLD_MS = 300L
+        private const val AMBIENT_FRAME_MS = 100L
+        private const val AMBIENT_LOCK_MS = 4000L
 
         // PowerManager.DRAW_WAKE_LOCK, hidden from the SDK but open to any app with WAKE_LOCK.
         private const val DRAW_WAKE_LOCK = 0x80
