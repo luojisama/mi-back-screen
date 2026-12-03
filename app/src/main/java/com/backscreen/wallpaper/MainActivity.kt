@@ -34,6 +34,7 @@ import com.backscreen.wallpaper.ui.DiagnosticsDialog
 import com.backscreen.wallpaper.ui.Feature
 import com.backscreen.wallpaper.ui.Refreshable
 import com.backscreen.wallpaper.ui.SetupHelpDialog
+import com.backscreen.wallpaper.update.UpdateController
 import com.backscreen.wallpaper.wallpaper.WallpaperFragment
 import com.backscreen.wallpaper.wallpaper.WallpaperSettings
 import com.google.android.material.appbar.MaterialToolbar
@@ -52,6 +53,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var nav: NavigationBarView
     private lateinit var toolbar: MaterialToolbar
+    private lateinit var updater: UpdateController
     private var defaultIndicator: ColorStateList? = null
     private var previousAccent: Int? = null
     private lateinit var banner: View
@@ -117,6 +119,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         helpItem = toolbar.menu.findItem(R.id.menu_help)
+        updater = UpdateController(this)
         toolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.menu_help -> AppDialogs.help(this, current)
@@ -124,6 +127,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.menu_diagnostics -> DiagnosticsDialog.show(supportFragmentManager)
                 R.id.menu_setup_help -> showSetupHelp()
                 R.id.menu_root -> requestRoot()
+                R.id.menu_updates -> updater.check()
                 R.id.menu_about -> AppDialogs.about(this)
                 else -> return@setOnMenuItemClickListener false
             }
@@ -198,14 +202,17 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         BackScreen.mainHandler.post(refresher)
+        updater.resume()
     }
 
     override fun onPause() {
+        updater.pause()
         BackScreen.mainHandler.removeCallbacks(refresher)
         super.onPause()
     }
 
     override fun onDestroy() {
+        updater.close()
         Shizuku.removeRequestPermissionResultListener(permissionListener)
         Shizuku.removeBinderReceivedListener(binderListener)
         super.onDestroy()

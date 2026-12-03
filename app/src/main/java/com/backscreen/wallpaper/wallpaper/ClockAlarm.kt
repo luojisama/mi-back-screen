@@ -45,7 +45,7 @@ object ClockAlarm {
         val alarms = context.getSystemService(AlarmManager::class.java)
         // Not while another app has the back screen: the clock is underneath it.
         val wanted = RearState.snapshot(context).guardsWallpaper && WallpaperSettings.showClock(context) &&
-            RearHostActivity.isClockVisible()
+            RearHostActivity.needsClockWakeup()
         val next = ClockTicker.nextMinute(System.currentTimeMillis())
         when (ClockAlarmPlan.decide(wanted, due, next)) {
             ClockAlarmStep.CANCEL -> {
@@ -66,6 +66,10 @@ object ClockAlarm {
     }
 
     fun onAlarm(context: Context) {
+        if (!RearHostActivity.needsClockWakeup()) {
+            update(context)
+            return
+        }
         context.getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "BackScreen:clock")
             .acquire(WAKE_LOCK_MS)

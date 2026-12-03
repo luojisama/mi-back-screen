@@ -45,6 +45,7 @@ class RearNotificationListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
         instance = this
+        RearHostActivity.musicSettingsChanged()
         if (!NotificationSettings.isEnabled(this)) {
             if (MusicSettings.isEnabled(this)) return
             BackScreen.log("Notifications are off; letting go of notification access")
@@ -65,6 +66,7 @@ class RearNotificationListener : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         if (instance === this) instance = null
+        RearHostActivity.musicSettingsChanged()
         shade.clear()
         RearHostActivity.notificationsChanged()
     }

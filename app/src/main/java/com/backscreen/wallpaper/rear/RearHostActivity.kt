@@ -1,6 +1,10 @@
 package com.backscreen.wallpaper.rear
 
 import android.app.Activity
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Color
 import android.hardware.display.DisplayManager
 import android.os.Bundle
@@ -20,6 +24,7 @@ import com.backscreen.wallpaper.battery.BatterySettings
 import com.backscreen.wallpaper.battery.ChargeDetails
 import com.backscreen.wallpaper.battery.ChargeDetailView
 import com.backscreen.wallpaper.battery.ChargePhase
+import com.backscreen.wallpaper.battery.ChargeSampling
 import com.backscreen.wallpaper.battery.ChargingLayer
 import com.backscreen.wallpaper.battery.ChargingStatus
 import com.backscreen.wallpaper.battery.ChargingStyle
@@ -33,6 +38,7 @@ import com.backscreen.wallpaper.music.MusicSettings
 import com.backscreen.wallpaper.music.PlayingSong
 import com.backscreen.wallpaper.music.RearMusic
 import com.backscreen.wallpaper.core.BackScreen
+import com.backscreen.wallpaper.core.DisplaySettings
 import com.backscreen.wallpaper.core.HostMode
 import com.backscreen.wallpaper.core.KeeperService
 import com.backscreen.wallpaper.core.PhoneLock
@@ -124,6 +130,15 @@ class RearHostActivity : Activity() {
     }
     private var ambientWakeLock: PowerManager.WakeLock? = null
     private var renewAmbientLockAt = 0L
+    private val powerManager by lazy { getSystemService(PowerManager::class.java) }
+    private var systemBatterySaver = false
+    private var animateWhenDimmed = false
+    private val powerSaverChanged = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            systemBatterySaver = powerManager.isPowerSaveMode
+            updateMotion()
+        }
+    }
     private val ambientFrame = object : Runnable {
         override fun run() {
             if (!characterInAmbient()) return
@@ -247,6 +262,8 @@ class RearHostActivity : Activity() {
         addCharging(root, display)
         if (!popover) addNotifications(root, display)
         gestures = RearGestures(this, swipes)
+        systemBatterySaver = powerManager.isPowerSaveMode
+        registerReceiver(powerSaverChanged, IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED), RECEIVER_NOT_EXPORTED)
         onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCallback)
 
         getSystemService(DisplayManager::class.java).registerDisplayListener(displayListener, BackScreen.mainHandler)
@@ -289,7 +306,7 @@ class RearHostActivity : Activity() {
         val clock = ClockLayer(this).apply {
             // The clock always keeps clear of the camera.
             setPadding(camera.left, camera.top, camera.right, camera.bottom)
-            onTextChanged = { if (visibility == View.VISIBLE) onShownChanged() }
+            onTextChanged = { if (hasVisibleClock()) onShownChanged() }
         }
         val images = WallpaperLayer(this, display).apply {
             if (WallpaperSettings.avoidCamera(context)) inset = camera
@@ -367,6 +384,8 @@ class RearHostActivity : Activity() {
             }
             onShadeClosed = {
                 pulling = false
+                updateMotion()
+                refreshChargeDetails()
                 if (RearState.owner(this@RearHostActivity) == RearOwner.Host(HostMode.SHADE)) BackScreen.log("Notification list closed")
                 RearState.closeShade(this@RearHostActivity)
             }
@@ -445,6 +464,7 @@ class RearHostActivity : Activity() {
         BackScreen.mainHandler.removeCallbacks(firstDrawWaited)
         if (onRear) {
             getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener)
+            unregisterReceiver(powerSaverChanged)
             wallpaper?.release()
             character?.close()
             music?.close()
@@ -571,9 +591,10 @@ class RearHostActivity : Activity() {
     }
 
     private fun refreshMusic() {
-        val enabled = started && !popover && MusicSettings.isEnabled(this)
+        val enabled = started && !popover && MusicSettings.isEnabled(this) && NotificationAccess.isGranted(this)
         if (!enabled) stopMusic()
         else if (music == null) music = RearMusic(this, ::musicChanged)
+        else music?.connect()
     }
 
     private fun stopMusic() {
@@ -711,23 +732,39 @@ class RearHostActivity : Activity() {
 
     /** Images pan and GIFs play only while the rear is lit: a dimmed one shows none of it. */
     private fun updateMotion() {
-        val moving = started && isLit() && chargePane == null
+        animateWhenDimmed = DisplaySettings.animateInAmbient(this) && !systemBatterySaver
+        val uncovered = chargePane == null && notifications?.isShadeOpen != true
+        val moving = started && rearState == Display.STATE_ON && uncovered
         val ambient = characterInAmbient()
         wallpaper?.moving = moving && character == null && musicPane == null
         character?.setPlaying(moving, ambient)
         if (!ambient) stopAmbientFrames()
         else if (!BackScreen.mainHandler.hasCallbacks(ambientFrame)) BackScreen.mainHandler.post(ambientFrame)
+        music?.setProgressVisible(moving && musicPane != null)
+        if (isCurrent()) {
+            ClockAlarm.update(this)
+            val sampling = when {
+                !started || chargePane == null || rearState == Display.STATE_OFF -> ChargeSampling.HIDDEN
+                rearState == Display.STATE_ON -> ChargeSampling.LIVE
+                else -> ChargeSampling.DIMMED
+            }
+            KeeperService.instance?.chargeTelemetry?.setSampling(sampling)
+        }
     }
 
-    private fun characterInAmbient() = started && character != null && chargePane == null &&
+    private fun characterInAmbient() = animateWhenDimmed && started && character != null && chargePane == null &&
+        notifications?.isShadeOpen != true &&
         (rearState == Display.STATE_DOZE || rearState == Display.STATE_DOZE_SUSPEND)
+
+    private fun hasVisibleClock() = started && clock?.visibility == View.VISIBLE &&
+        chargePane == null && musicPane == null && !characterExpanded && notifications?.isShadeOpen != true
 
     private fun keepAmbientDrawable() {
         val now = SystemClock.uptimeMillis()
         if (now < renewAmbientLockAt) return
         renewAmbientLockAt = now + AMBIENT_LOCK_MS / 2
         try {
-            val lock = ambientWakeLock ?: getSystemService(PowerManager::class.java)
+            val lock = ambientWakeLock ?: powerManager
                 .newWakeLock(DRAW_WAKE_LOCK, "BackScreen:character-draw")
                 .apply { setReferenceCounted(false) }
                 .also { ambientWakeLock = it }
@@ -747,6 +784,7 @@ class RearHostActivity : Activity() {
     private fun startShade(): Boolean {
         if (!RearState.openShade(this)) return false
         refreshShade()
+        updateMotion()
         return true
     }
 
@@ -874,6 +912,7 @@ class RearHostActivity : Activity() {
         if (lit) {
             playDueCharging()
             showDueNotification()
+            music?.catchUp()
         } else {
             if (charging?.isPlaying == true || charging?.isLeaving == true) {
                 // A dimmed back screen would keep a half-faded frame of it; show the wallpaper
@@ -1160,7 +1199,14 @@ class RearHostActivity : Activity() {
         fun isOnRear() = showing() != null
 
         /** The wallpaper is on the rear, and the rear is lit or dimmed rather than off, so the clock can be seen. */
-        fun isClockVisible() = showingWallpaper()?.let { it.rearState != Display.STATE_OFF } == true
+        fun needsClockWakeup() = showingWallpaper()?.let { host ->
+            (host.rearState == Display.STATE_DOZE || host.rearState == Display.STATE_DOZE_SUSPEND) &&
+                host.hasVisibleClock()
+        } == true
+
+        fun powerSettingsChanged() {
+            showingWallpaper()?.updateMotion()
+        }
 
         /** Moves the gallery on if it's time, and catches the clock up; the rear woke. */
         fun refreshImage() {

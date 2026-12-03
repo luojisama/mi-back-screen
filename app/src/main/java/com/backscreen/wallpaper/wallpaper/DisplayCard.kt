@@ -8,6 +8,7 @@ import com.backscreen.wallpaper.core.KeeperService
 import com.backscreen.wallpaper.core.LitTime
 import com.backscreen.wallpaper.core.RearCommands
 import com.backscreen.wallpaper.core.XiaomiLitTime
+import com.backscreen.wallpaper.rear.RearHostActivity
 import com.backscreen.wallpaper.ui.SwitchRow
 import com.backscreen.wallpaper.ui.addChoiceChips
 import com.backscreen.wallpaper.ui.setChipsEnabled
@@ -56,6 +57,13 @@ class DisplayCard(card: View) {
             DisplaySettings.setWakeOnPickUp(context, checked)
             BackScreen.log(if (checked) "Light up when picked up on" else "Light up when picked up off")
             KeeperService.instance?.displaySettingsChanged()
+        }
+        val ambient = card.findViewById<MaterialSwitch>(R.id.ambientAnimationSwitch)
+        SwitchRow.bind(card.findViewById(R.id.ambientAnimationRow), ambient)
+        ambient.isChecked = DisplaySettings.animateInAmbient(context)
+        ambient.setOnCheckedChangeListener { _, checked ->
+            DisplaySettings.setAnimateInAmbient(context, checked)
+            RearHostActivity.powerSettingsChanged()
         }
     }
 

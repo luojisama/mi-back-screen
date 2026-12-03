@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.media.MediaMetadata
 import android.media.session.MediaController
+import android.media.session.MediaSession
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.SystemClock
@@ -34,34 +35,76 @@ internal class RearMusic(
 ) : AutoCloseable {
     private var lyric: LyricConnection.Track? = null
     private var current: MediaController? = null
+    private var playback: Pair<PlaybackState, MediaMetadata>? = null
     private var sessions = emptyList<MediaController>()
-    private var refreshAt = 0L
     private val categories = mutableMapOf<String, Boolean>()
+    private val manager = context.getSystemService(MediaSessionManager::class.java)
+    private val listenerComponent = NotificationAccess.component(context)
+    private val handler = BackScreen.mainHandler
     private var closed = false
+    private var listening = false
+    private var progressVisible = false
     private val connection = LyricConnection { track ->
-        BackScreen.mainHandler.post { if (!closed) lyric = track }
-    }
-    private val poll = object : Runnable {
-        override fun run() {
-            if (closed) return
-            update()
-            if (!closed) BackScreen.mainHandler.postDelayed(this, 250)
-        }
-    }
-
-    init { BackScreen.mainHandler.post(poll) }
-
-    private fun update() {
-        val now = SystemClock.elapsedRealtime()
-        if (now >= refreshAt) {
-            refreshAt = now + 1250
-            sessions = try {
-                context.getSystemService(MediaSessionManager::class.java)
-                    .getActiveSessions(NotificationAccess.component(context))
-            } catch (_: SecurityException) {
-                emptyList()
+        handler.post {
+            if (!closed) {
+                lyric = track
+                select()
             }
         }
+    }
+    private val progress = Runnable { publish() }
+    private val sessionListener = MediaSessionManager.OnActiveSessionsChangedListener { replaceSessions(it.orEmpty()) }
+    private val sessionCallback = object : MediaController.Callback() {
+        override fun onPlaybackStateChanged(state: PlaybackState?) = select()
+        override fun onMetadataChanged(metadata: MediaMetadata?) = select()
+        override fun onSessionDestroyed() = refreshSessions()
+    }
+
+    init { handler.post { connect() } }
+
+    fun connect() {
+        if (closed || listening) return
+        try {
+            manager.addOnActiveSessionsChangedListener(sessionListener, listenerComponent, handler)
+            listening = true
+            refreshSessions()
+        } catch (_: SecurityException) {
+            // The notification-access setting can change while the host is visible.
+        }
+    }
+
+    private fun refreshSessions() {
+        if (closed) return
+        val active = try { manager.getActiveSessions(listenerComponent) } catch (_: SecurityException) { emptyList() }
+        replaceSessions(active)
+    }
+
+    private fun replaceSessions(active: List<MediaController>) {
+        if (closed) return
+        val old = sessions.associateBy(MediaController::getSessionToken)
+        val retained = mutableSetOf<MediaSession.Token>()
+        sessions = active.map { controller ->
+            val token = controller.sessionToken
+            retained.add(token)
+            old[token] ?: controller.also { it.registerCallback(sessionCallback, handler) }
+        }
+        for ((token, controller) in old) {
+            if (token !in retained) controller.unregisterCallback(sessionCallback)
+        }
+        select()
+    }
+
+    fun setProgressVisible(visible: Boolean) {
+        if (progressVisible == visible) return
+        progressVisible = visible
+        handler.removeCallbacks(progress)
+        if (visible) publish()
+    }
+
+    fun catchUp() = publish()
+
+    private fun select() {
+        if (closed) return
         val candidates = sessions.mapNotNull { controller ->
             val state = controller.playbackState ?: return@mapNotNull null
             val metadata = controller.metadata ?: return@mapNotNull null
@@ -73,11 +116,23 @@ internal class RearMusic(
         if (best == null || best.second.state == PlaybackState.STATE_STOPPED ||
             best.second.state == PlaybackState.STATE_NONE || best.second.state == PlaybackState.STATE_ERROR) {
             current = null
+            playback = null
+            handler.removeCallbacks(progress)
             changed(null)
             return
         }
         val (controller, state, metadata) = best
         current = controller
+        playback = state to metadata
+        publish()
+    }
+
+    private fun publish() {
+        handler.removeCallbacks(progress)
+        if (closed) return
+        val controller = current ?: return
+        val (state, metadata) = playback ?: return
+        val now = SystemClock.elapsedRealtime()
         val title = metadata.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty()
         val matching = lyric?.takeIf {
             (it.publisher().isNullOrBlank() || it.publisher() == controller.packageName) &&
@@ -98,6 +153,9 @@ internal class RearMusic(
         changed(PlayingSong("${controller.sessionToken.hashCode()}:$key", title, position,
             duration, playing, state.actions,
             cues.getOrNull(index - 1), cues.getOrNull(index), cues.getOrNull(index + 1)))
+        if (!closed && playing && progressVisible && !handler.hasCallbacks(progress)) {
+            handler.postDelayed(progress, 250L)
+        }
     }
 
     @Suppress("DEPRECATION")
@@ -121,10 +179,13 @@ internal class RearMusic(
 
     override fun close() {
         closed = true
-        BackScreen.mainHandler.removeCallbacks(poll)
+        handler.removeCallbacks(progress)
+        if (listening) manager.removeOnActiveSessionsChangedListener(sessionListener)
+        sessions.forEach { it.unregisterCallback(sessionCallback) }
         connection.close()
         sessions = emptyList()
         current = null
+        playback = null
     }
 
     private fun normalized(text: String) = text.lowercase(Locale.ROOT).filter(Char::isLetterOrDigit)

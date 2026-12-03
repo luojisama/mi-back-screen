@@ -23,6 +23,9 @@
         android:id="@+id/menu_root"
         android:title="@string/use_root" />
     <item
+        android:id="@+id/menu_updates"
+        android:title="@string/app_update_title" />
+    <item
         android:id="@+id/menu_about"
         android:title="@string/about_title" />
 </menu>

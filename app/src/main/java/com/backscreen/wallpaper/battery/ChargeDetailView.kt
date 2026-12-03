@@ -195,13 +195,18 @@ internal class ChargeDetailView(context: Context) : View(context) {
         curve.rewind()
         fill.rewind()
         var previousAt: Long? = null
+        var continuous = false
         var lastX = 0f
         var lastY = 0f
         for (point in points) {
-            val watts = point.watts ?: continue
+            val watts = point.watts
+            if (watts == null) {
+                continuous = false
+                continue
+            }
             val x = if (valid.size == 1) end else start + (end - start) * (point.at - first).toFloat() / span
             val y = y(watts)
-            if (previousAt?.let { point.at - it <= 3 * ChargeSession.SAMPLE_MS / 2 } == true) {
+            if (continuous && previousAt?.let { point.at - it <= 35_000L } == true) {
                 curve.lineTo(x, y)
                 fill.lineTo(x, y)
             } else {
@@ -212,8 +217,11 @@ internal class ChargeDetailView(context: Context) : View(context) {
                 curve.moveTo(x, y)
                 fill.moveTo(x, zero)
                 fill.lineTo(x, y)
+                paint.color = accent
+                canvas.drawCircle(x, y, 2f, paint)
             }
             previousAt = point.at
+            continuous = true
             lastX = x
             lastY = y
         }

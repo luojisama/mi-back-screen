@@ -3,6 +3,7 @@
 
     <!-- Optional local weather. Approximate location is requested while an app screen is visible. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- A small service keeps the wallpaper on the back screen while the app is closed. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -44,6 +45,16 @@
         android:label="@string/app_name"
         android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.BackScreen">
+
+        <provider
+            android:name=".update.UpdateFileProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_file_paths" />
+        </provider>
 
         <!--
             Xiaomi's opt-in for showing activities on the rear display (found in the open source

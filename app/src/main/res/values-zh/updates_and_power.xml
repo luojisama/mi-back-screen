@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_update_title">检查更新</string>
+    <string name="app_update_checking">正在检查 GitHub 发行版…</string>
+    <string name="app_update_current">当前版本 %1$s 已是最新。</string>
+    <string name="app_update_available">发现新版本 %1$s</string>
+    <string name="app_update_size">APK 下载 · %1$.1f MB</string>
+    <string name="app_update_view">查看更新</string>
+    <string name="app_update_download">下载更新</string>
+    <string name="app_update_downloading">正在下载更新</string>
+    <string name="app_update_progress">已下载 %1$d%%</string>
+    <string name="app_update_verifying">正在校验安装包…</string>
+    <string name="app_update_ready">更新可以安装了</string>
+    <string name="app_update_install_prompt">接下来会打开 Android 安装界面，请确认安装更新。</string>
+    <string name="app_update_permission_prompt">在系统设置中允许本应用安装更新，返回后继续。</string>
+    <string name="app_update_permission">允许安装</string>
+    <string name="app_update_install">安装更新</string>
+    <string name="app_update_check_failed">暂时无法检查 GitHub 发行版，可以重试或打开 GitHub 发行页。</string>
+    <string name="app_update_download_failed">下载失败或安装包未通过校验，可以重试或打开 GitHub 发行页。</string>
+    <string name="app_update_release_page">发行页</string>
+    <string name="app_update_retry">重试</string>
+    <string name="app_update_open_failed">系统暂时无法打开这个页面。</string>
+    <string name="ambient_animation">息屏播放角色动画</string>
+    <string name="ambient_animation_summary">关闭时保留最后一帧以节省电量。系统开启省电模式时会暂停息屏动画。</string>
+</resources>

@@ -29,6 +29,7 @@ object DisplaySettings {
     private const val KEY_XIAOMI_LIT_TIME = "xiaomi_lit_time"
     private const val KEY_STAY_LIT_UNLOCKED = "stay_lit_unlocked"
     private const val KEY_WAKE_ON_PICKUP = "wake_on_pickup"
+    private const val KEY_ANIMATE_IN_AMBIENT = "animate_in_ambient"
 
     // Saved for a setting that wasn't set at all, so it's unset again afterwards.
     private const val UNSET = "unset"
@@ -70,5 +71,11 @@ object DisplaySettings {
 
     fun setWakeOnPickUp(context: Context, on: Boolean) {
         prefs(context).edit().putBoolean(KEY_WAKE_ON_PICKUP, on).apply()
+    }
+
+    fun animateInAmbient(context: Context) = prefs(context).getBoolean(KEY_ANIMATE_IN_AMBIENT, false)
+
+    fun setAnimateInAmbient(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean(KEY_ANIMATE_IN_AMBIENT, on).apply()
     }
 }

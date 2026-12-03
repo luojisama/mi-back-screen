@@ -112,6 +112,10 @@ internal class ChargeSession {
         points.clear()
     }
 
+    fun markGap(now: Long) {
+        if (points.lastOrNull()?.watts != null) points.addLast(ChargePowerPoint(now, null))
+    }
+
     companion object {
         const val SAMPLE_MS = 2000L
         const val CURVE_MS = 600_000L

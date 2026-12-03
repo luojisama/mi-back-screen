@@ -61,8 +61,7 @@ Notification access for playback state, progress and media controls. The lyrics 
 [HChenX’s SuperLyricApi 4.0](https://github.com/HChenX/SuperLyricApi/tree/4.0) under LGPL-2.1.
 The app includes the license text. Use JDK 21 to build and change the dependency in
 `superlyric/build.gradle.kts` to rebuild with a compatible replacement of the library.
-In Android's ambient state, the model follows the WebView display callbacks at up to 30 fps.
-If Android suspends those callbacks, the app can continue drawing through its native fallback.
+The dimmed back screen holds the character's last frame by default. Wallpaper → Back screen display lets you opt into ambient animation at up to 30 fps. Android Battery Saver pauses it.
 Render resolution is the same in both the lit and ambient states.
 
 The five original tabs each have their own switch.
@@ -82,6 +81,10 @@ Swipe down from the middle of the rear screen for **Charging details**, or enabl
 Swipe up to return. Notifications still open from the top of the wallpaper when enabled.
 The page uses the shared theme accent and offers standard or dot-matrix text, with independent toggles for each reading and the 10-minute curve.
 Watts are net battery-side power from Android's current and voltage readings. Peak and average begin when the app detects the current plug-in.
+Charging telemetry samples every two seconds on the lit details page. Elsewhere it follows Android battery broadcasts, with no periodic polling.
+
+The app can check GitHub Releases from **⋮ → Check for updates**. It also checks at most once a day while the main app is opened. It verifies the new APK before opening Android's installer.
+When publishing, run `python tools/update-release-manifest.py MiBackScreen-<version>.apk release-notes.md update.json` and attach `update.json` alongside the signed APK before making that release latest.
 
 **Mirror** — **Quick Switch**, a Quick Settings tile, moves the app you're using to the back screen and back. It can show smaller or in portrait there, and Xiaomi's settings are put back when it leaves. With **Bring back when the phone locks** (on by default), an app left there comes back to the main screen once the locked phone's back screen has been dark for 5 seconds.
 
