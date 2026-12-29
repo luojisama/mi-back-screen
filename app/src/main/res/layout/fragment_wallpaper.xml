@@ -586,6 +586,13 @@
                         android:orientation="vertical"
                         android:visibility="gone">
 
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/clockBattery"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:text="@string/clock_battery" />
+
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"

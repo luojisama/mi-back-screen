@@ -14,6 +14,7 @@ import com.backscreen.wallpaper.core.Schedules
 object WallpaperSettings : FeatureSettings("backscreen") {
     private const val KEY_AVOID_CAMERA = "avoid_camera"
     private const val KEY_CLOCK = "clock"
+    private const val KEY_CLOCK_BATTERY = "clock_battery"
     private const val KEY_CLOCK_STYLE = "clock_style"
     private const val KEY_CLOCK_X = "clock_x"
     private const val KEY_CLOCK_Y = "clock_y"
@@ -92,6 +93,10 @@ object WallpaperSettings : FeatureSettings("backscreen") {
         prefs(context).edit().putBoolean(KEY_CLOCK, show).apply()
     }
 
+    fun setClockBattery(context: Context, show: Boolean) {
+        prefs(context).edit().putBoolean(KEY_CLOCK_BATTERY, show).apply()
+    }
+
     fun clockStyle(context: Context): ClockStyle {
         val name = prefs(context).getString(KEY_CLOCK_STYLE, null)
         return ClockStyle.entries.firstOrNull { it.name == name } ?: ClockStyle.CLASSIC
@@ -113,6 +118,7 @@ object WallpaperSettings : FeatureSettings("backscreen") {
             color = if (p.contains(KEY_CLOCK_COLOR)) p.getInt(KEY_CLOCK_COLOR, 0) else null,
             bgColor = if (p.contains(KEY_CLOCK_BG_COLOR)) p.getInt(KEY_CLOCK_BG_COLOR, 0) else null,
             bgOpacity = p.getInt(KEY_CLOCK_BG_OPACITY, 0),
+            showBattery = p.getBoolean(KEY_CLOCK_BATTERY, false),
         )
     }
 

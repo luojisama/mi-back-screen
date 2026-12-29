@@ -169,6 +169,7 @@
     <string name="images_removed">Images removed</string>
     <string name="cancel">Cancel</string>
     <string name="ok">OK</string>
+    <string name="clock_battery">Show battery percentage with date</string>
     <string name="clock_title">Clock</string>
     <string name="clock_summary">Show the time and date over the image</string>
     <string name="clock_classic">Classic</string>

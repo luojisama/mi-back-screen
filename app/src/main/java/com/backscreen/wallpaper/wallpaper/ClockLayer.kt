@@ -14,6 +14,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.BatteryManager
 import android.text.format.DateFormat
 import android.util.AttributeSet
 import android.util.TypedValue
@@ -54,6 +55,7 @@ data class ClockSettings(
     val color: Int? = null,
     val bgColor: Int? = null,
     val bgOpacity: Int = 0,
+    val showBattery: Boolean = false,
 )
 
 /**
@@ -86,7 +88,10 @@ class ClockLayer @JvmOverloads constructor(
         set(value) {
             val old = field
             field = value
-            if (value.style != old.style) build() else applyLook()
+            if (value.style != old.style) build() else {
+                applyLook()
+                if (value.showBattery != old.showBattery) updateTime()
+            }
             requestLayout()
         }
 
@@ -122,6 +127,7 @@ class ClockLayer @JvmOverloads constructor(
     private class Field(val view: TextView, val size: Float, val format12: String, val format24: String)
 
     private val fields = mutableListOf<Field>()
+    private lateinit var dateField: Field
 
     // The date formats depend on the language, so they're rebuilt when it changes.
     private var builtFor: Locale? = null
@@ -204,6 +210,7 @@ class ClockLayer @JvmOverloads constructor(
     private fun addDate(skeleton: String, size: Float, font: String, style: TextView.() -> Unit = {}) {
         val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), skeleton)
         add(pattern, pattern, size, font, style)
+        dateField = fields.last()
     }
 
     /**
@@ -216,7 +223,13 @@ class ClockLayer @JvmOverloads constructor(
         val is24 = DateFormat.is24HourFormat(context)
         var changed = false
         for (field in fields) {
-            val text = DateFormat.format(if (is24) field.format24 else field.format12, now).toString()
+            var text = DateFormat.format(if (is24) field.format24 else field.format12, now).toString()
+            // Reuse the clock tick, including on the dimmed display. No extra alarms or receiver.
+            if (field === dateField && settings.showBattery) {
+                val level = context.getSystemService(BatteryManager::class.java)
+                    ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+                if (level != null && level in 0..100) text += " · " + context.getString(R.string.percent, level)
+            }
             // Only a real change, so checking again doesn't re-measure or redraw anything.
             if (field.view.text.toString() != text) {
                 field.view.text = text

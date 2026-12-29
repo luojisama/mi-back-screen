@@ -610,6 +610,12 @@ class WallpaperFragment : Fragment(R.layout.fragment_wallpaper), Refreshable {
             WallpaperSettings.setShowClock(ctx, checked)
             clockChanged()
         }
+        val battery = view.findViewById<MaterialSwitch>(R.id.clockBattery)
+        battery.isChecked = WallpaperSettings.clockSettings(ctx).showBattery
+        battery.setOnCheckedChangeListener { _, checked ->
+            WallpaperSettings.setClockBattery(ctx, checked)
+            clockChanged()
+        }
         clockStyles.addChoiceChips(ClockStyle.entries, WallpaperSettings.clockStyle(ctx), { getString(it.label) }) { style ->
             WallpaperSettings.setClockStyle(ctx, style)
             clockChanged()

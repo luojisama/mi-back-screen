@@ -25,7 +25,7 @@ The app has five tabs, each with its own switch.
 **Wallpaper**
 - Images and looping GIFs from the photo picker, or a gallery (several images or a folder) that changes every 1 minute to 1 day, in order or shuffled. **Add images** adds to the ones you've picked; switching between them and a folder asks first.
 - Fill, Fit, Stretch or actual size. With **Panning** on, images that don't fit the screen's shape glide slowly across it while the back screen is lit, and **Skip short pans** keeps nearly-fitting ones still.
-- An optional clock in five styles: drag it anywhere, pick any colour (or Auto to stand out from the image) and an optional background. It stays on time on the dimmed back screen.
+- An optional clock in five styles: drag it anywhere, pick any colour (or Auto to stand out from the image) and an optional background. It stays on time on the dimmed back screen. Optionally show the battery percentage beside the date, updated with the clock.
 - **Back screen display:** choose how long it stays lit (5 s to 5 min), keep it fully lit while unlocked, and light it again when you pick the phone up.
 - A Quick Settings tile, a home-screen widget, and schedules (e.g. off overnight). It puts itself back after anything closes it, and after a restart once Shizuku is running.
 
